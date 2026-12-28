@@ -1,10 +1,12 @@
 // skiff.js : the carrier. One machine alone is too slow for the long hauls, so it calls a flying deck, stands on it and is carried
 (() => {
-const T = window.THREE, G = window.G, P = G.player, K = G.korea, O = G.orbit, Z = G.simu, cl = G.clamp, X = G.skiff = { st: 'off', on: false, open: 0, rush: 0 }, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), DECK = -8.05, COME = 1.9;
+const T = window.THREE, G = window.G, P = G.player, K = G.korea, O = G.orbit, Z = G.simu, cl = G.clamp, X = G.skiff = { st: 'off', on: false, open: 0, rush: 0 }, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), RIDE = .55, DECK = -8 + RIDE, COME = 1.9;
 let g = null, t = 0, then = null, hint = 0, solo = 0, low = 0; const a = V(), b = V(), q0 = new T.Quaternion(), eu = new T.Euler(), UP = V(0, 1, 0), from = V(), home = { x: 0, y: 0, z: 0 }, vel = V();
 const body = () => { if (!g) { g = O.carrier(); g.traverse(m => { if (m.isMesh && m.name !== 'plume') { m.castShadow = true; m.receiveShadow = true; } }); } if (!g.parent) G.scene.add(g); return g; };
-const jets = k => { O.jet.value = k * (.88 + .12 * Math.sin(G.time * 55)); };
-const seat = o => { o.copy(P.mech.root.position); o.add(a.set(0, DECK - P.spring * .5, 0).applyQuaternion(P.mech.root.quaternion)); return o; };
+/* the exhaust follows the throttle: what the pilot asks for, and the push it takes to change speed. Coasting shows nothing but a faint glow */
+let thr = 0; const jets = (k, dt = .016) => { thr += (k - thr) * (1 - Math.exp(-(k > thr ? 7 : 3.2) * dt)); X.thr = thr; O.burn(g, thr); };
+const drive = s => { if (s) return s.k === 'down' ? .1 : .3; const i = P.inp, ask = Math.min(1, Math.max(0, i.mz || 0) + Math.abs(i.mx || 0) * .35 + (i.up ? .4 : 0)), f = a.set(0, 0, -1).applyQuaternion(P.mech.root.quaternion), v = P.vel.length(); const acc = Math.max(0, b.copy(P.acc).dot(f)) / 90; return cl(ask * (.34 + .16 * Math.min(1, v / 300)) + acc * .5 + (P.boosting && ask ? .35 : 0) + .3 * (P.rush || 0) * ask, 0, 1); };
+const seat = o => { o.copy(P.mech.root.position); o.add(a.set(0, DECK + (P.squat || 0), 0).applyQuaternion(P.mech.root.quaternion)); return o; }; // the soles rest on the plates
 X.can = () => G.sim && Z.world && P.boot >= 4 && P.alive && !Z.dock && !Z.hold && !G.saga.seq;
 /* call it in: it comes from astern and low, and slips under the feet */
 X.call = f => { if (X.st === 'come' || X.on) { if (f) then = f; return true; } if (!X.can()) return false; then = f || null; start(); G.hud.alert('탑승기 접근 중'); return true; };
@@ -38,10 +40,10 @@ X.update = dt => {
   if (P.boosting && !P.landed && !X.on && !Z.fight && !s && X.st === 'off') { solo += dt; if (solo > 3 && G.time > hint) { hint = G.time + 60; G.hud.alert(`${G.touch ? '탑승기 버튼' : G.keys.name('ride')}로 탑승기를 부르면 훨씬 빨라집니다`); } } else solo = 0;
   if (X.st === 'off') return; body(); t += dt;
   const wide = s && s.k === 'down' ? G.smooth(1.9, 3.4, s.t) : 0; X.open = G.damp(X.open, X.st === 'park' ? (G.saga.data().shield ? 1 : 0) : wide, 5, dt); O.open(g, X.open);
-  if (X.st === 'park') { g.quaternion.setFromEuler(new T.Euler(0, P.yaw, 0)); g.position.set(-13, 0, -2).applyQuaternion(g.quaternion).add(P.pos); g.position.y = P.pos.y - 5.4; jets(0); return; }
+  if (X.st === 'park') { g.quaternion.setFromEuler(new T.Euler(0, P.yaw, 0)); g.position.set(-13, 0, -2).applyQuaternion(g.quaternion).add(P.pos); g.position.y = P.pos.y - 5.4; jets(0, dt); return; }
   if (X.st === 'come' || X.st === 'on') X.sit();
-  if (X.st === 'come') { jets(1); if (P.alive && t >= COME) board(); }
-  else if (X.st === 'on') { jets(s ? .25 : .4 + .3 * Math.min(1, P.vel.length() / 300) + .3 * (P.rush || 0)); if (then && t > .7) { const f = then; then = null; f(); } }
-  else if (X.st === 'leave') { vel.addScaledVector(G.fwd(P.yaw, .25, a), 190 * dt); home.x += vel.x * dt; home.y += vel.y * dt; home.z += vel.z * dt; g.position.set(home.x - K.ox, home.y, home.z - K.oz); g.quaternion.slerp(q0.setFromEuler(new T.Euler(.22, P.yaw, .3, 'YXZ')), 1 - Math.exp(-2 * dt)); jets(1); if (t > 5) X.reset(); }
+  if (X.st === 'come') { jets(1 - .85 * G.smooth(.35, .95, t / COME), dt); if (P.alive && t >= COME) board(); }
+  else if (X.st === 'on') { jets(drive(s), dt); if (then && t > .7) { const f = then; then = null; f(); } }
+  else if (X.st === 'leave') { vel.addScaledVector(G.fwd(P.yaw, .25, a), 190 * dt); home.x += vel.x * dt; home.y += vel.y * dt; home.z += vel.z * dt; g.position.set(home.x - K.ox, home.y, home.z - K.oz); g.quaternion.slerp(q0.setFromEuler(new T.Euler(.22, P.yaw, .3, 'YXZ')), 1 - Math.exp(-2 * dt)); jets(1, dt); if (t > 5) X.reset(); }
 };
 })();

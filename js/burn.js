@@ -1,0 +1,50 @@
+// burn.js : every flame on a machine comes out of a real nozzle, and only when that nozzle would help.
+// Main bells and sole jets answer the push the frame needs; the small attitude jets fire in short puffs, for sliding and turning in space
+(() => {
+const T = window.THREE, G = window.G, X = G.models, B = G.burn = {}, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), cl = G.clamp;
+const geo = (() => { const g = new T.CylinderGeometry(1, 1, 1, 18, 10, true).rotateX(Math.PI / 2).translate(0, 0, .5); return g; })();   // nozzle at z = 0, tail at z = 1
+const VS = 'varying float a;varying vec3 n,v;varying float c;void main(){a=position.z;c=atan(position.y,position.x);float w=mix(.86,1.12,smoothstep(0.,.16,a))*(1.-smoothstep(.12,1.,a)*.82);vec3 q=vec3(position.xy*w,position.z);n=normalize(mat3(modelViewMatrix)*vec3(position.xy,0.));vec4 p=modelViewMatrix*vec4(q,1.);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;}';
+const FS = `varying float a;varying vec3 n,v;varying float c;uniform float uK,uT,uD;uniform vec3 uC;
+void main(){float f=abs(dot(normalize(n),normalize(v)));float e=pow(f,1.7);float t=uT*46.;
+float fl=.84+.10*sin(a*23.-t+c*2.)+.08*sin(a*51.-t*1.9-c*3.);
+float dia=uD*pow(max(0.,cos(a*22.-.5)),6.)*exp(-a*3.6)*smoothstep(.55,1.,f);
+float body=pow(1.-a,1.9)*e*fl;float core=exp(-a*6.)*pow(f,5.);
+gl_FragColor=vec4((uC*(body*1.15+dia*.8)+(uC*.5+vec3(1.5))*core*1.15)*uK,1.);}`;
+const uT = { value: 0 }; B.time = uT;
+const cone = (r, len, col, dia = 1) => { const m = new T.Mesh(geo, new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, vertexShader: VS, fragmentShader: FS, uniforms: { uK: { value: 0 }, uT, uD: { value: dia }, uC: { value: new T.Color(...col) } } })); m.scale.set(r, r, len); m.renderOrder = 4; return m; };
+const GAS = [.62, .78, 1.0], z1 = V(0, 0, 1), e = V(), r = V(), w = V(), tq = V(), q = V(), aa = V(), dq = new T.Quaternion();
+/* attitude jets: [part, x, y, z, exhaust direction] in the part's own axes */
+const RCS = D => { const l = []; for (const s of ['L', 'R']) { const k = s === 'L' ? -1 : 1; l.push(['pad' + s, k * 1.0, .1, 0, [k, 0, 0]], ['pad' + s, k * .5, .1, -.85, [0, 0, -1]], ['pad' + s, k * .5, .1, .85, [0, 0, 1]], ['pad' + s, k * .5, .85, 0, [0, 1, 0]], ['shin' + s, k * .75, -1.2, 0, [k, 0, 0]], ['shin' + s, 0, -1.0, -.8, [0, 0, -1]]); } return l; };
+const add = (rig, part, x, y, z, rad, len, col, kind, dir, rx) => {
+  const wing = part[0] === 'w' && part.length === 2, host = wing ? rig.p.wings && rig.p.wings.children[+part[1]] : rig.p[part]; if (!host) return null;
+  const f = new T.Group(); f.add(cone(rad, len, col, kind === 'rcs' ? 0 : 1)); f.position.set(x, y, z); if (dir) f.quaternion.setFromUnitVectors(z1, V(...dir).normalize()); else f.rotation.x = rx || 0; host.add(f); f.visible = false;
+  Object.assign(f, { k: 0, kind, host, wing, u: f.children[0].material.uniforms.uK, d: V(0, 0, 1).applyQuaternion(f.quaternion), at: 0 }); return f;
+};
+B.fit = rig => {
+  const D = rig.D, L = rig.flames; const c = D.flame.map(v => v * .8);
+  for (const [part, x, y, z, rad, len, rx] of D.jets) L.push(add(rig, part, x, y, z, rad, len, c, 'main', null, rx));
+  if (rig.p.footL) for (const s of ['L', 'R']) for (const [x, y, z, rad, len] of D.soles || [[0, -.9, -.45, .3, 3.0], [0, -.9, .55, .24, 2.4]]) L.push(add(rig, 'foot' + s, x, y, z, rad, len, c, 'sole', null, Math.PI / 2));
+  if (rig.p.padL) for (const [part, x, y, z, d] of D.rcs || RCS(D)) { const f = add(rig, part, x, y, z, .19, 1.5, GAS, 'rcs', d); if (f) L.push(f); }
+};
+/* o: thrust, push, vel, air, slide, quiet (no engine at all), spin {y, p} turn rates, wing carriers etc. */
+B.run = (rig, o, dt) => {
+  const L = rig.flames, th = o.thrust || 0, live = !o.quiet && (o.air || o.slide || th > .5), sp = G.orbit && G.orbit.on, mo = o.morph || 0, D = rig.D, up = 1 - Math.exp(-dt * 22), dn = 1 - Math.exp(-dt * 9);
+  w.set(0, 0, 0); if (live) { if (o.push) w.copy(o.push).multiplyScalar(o.air || o.slide ? 1.25 : .5); if (o.vel) w.addScaledVector(rig.fv, th * (sp ? .55 : .9)); else if (o.air || o.slide) w.addScaledVector(o.push || w, th * .4); if (o.air && !sp) w.y += .34; }
+  // turning: the change of turn rate is what the attitude jets must supply
+  const s = o.spin; tq.set(0, 0, 0); if (s && dt) { rig.s0 = rig.s0 || { y: 0, p: 0 }; tq.set((s.p - rig.s0.p) / dt * .07, (s.y - rig.s0.y) / dt * .07, 0).clampLength(0, 1.2); rig.s0.y = s.y; rig.s0.p = s.p; }
+  const small = !o.quiet && mo < .2 && (sp || o.air && th > .25), g = 1 - .25 * Math.random();
+  for (let i = 0; i < L.length; i++) {
+    const f = L[i]; let t = 0;
+    if (f.kind === 'rcs') {
+      if (small && !f.off) { e.copy(f.d).applyQuaternion(f.host.quaternion); r.copy(f.position).applyQuaternion(f.host.quaternion).add(f.host.position); q.crossVectors(r, e).multiplyScalar(-.22); const lin = -(w.x * e.x * 1.1 + (sp ? w.y * e.y + Math.max(0, w.z) * Math.min(0, e.z) - Math.max(0, -w.z) * Math.max(0, e.z) * .5 : 0)), rot = q.dot(tq) * (sp ? 1 : .5);
+        const want = lin + rot; if (want > (sp ? .16 : .34) && f.at <= 0) f.at = .07 + Math.random() * .07 + Math.min(.12, want * .1); else if (sp && f.at <= 0 && Math.random() < dt * .05) f.at = .07; }
+      if (f.at > -.06) f.at -= dt; if (f.at > 0) { t = 1; if (f.k < .3) { f.fresh = true; } } f.k += (t - f.k) * (1 - Math.exp(-dt * 40));
+      if (f.fresh && f.k > .3) { f.fresh = false; if (o.gas) { f.updateWorldMatrix(true, false); f.getWorldPosition(aa); e.copy(f.d).applyQuaternion(f.host.getWorldQuaternion(dq)); for (let j = 0; j < 3; j++) G.fx.fire.add({ x: aa.x + e.x * j * .5, y: aa.y + e.y * j * .5, z: aa.z + e.z * j * .5, vx: o.gas.x + e.x * (13 + j * 5), vy: o.gas.y + e.y * (13 + j * 5), vz: o.gas.z + e.z * (13 + j * 5), drag: 0, life: .35 + .12 * j, s0: .3, s1: 1.7, a: .13, c: [.7, .82, 1], k: 1 }); rig.puff = (rig.puff || 0) + 1; } }
+    } else {
+      if (live && !f.off && !(mo > .4 && D.noJet && D.noJet.includes(i))) { if (mo > .4) t = f.kind === 'main' ? th : 0; else { e.copy(f.d).applyQuaternion(f.host.quaternion); const c = -w.dot(e); t = cl((c - .07) * (f.kind === 'sole' ? 1.35 : 1.9), 0, 1); } }
+      f.k += (t - f.k) * (t > f.k ? up : dn);
+    }
+    const v = f.k; f.visible = v > .03; if (!f.visible) continue; f.u.value = Math.min(1, v * 1.25) * (.9 + .1 * g); f.scale.set(.82 + v * .2, .82 + v * .2, Math.max(.05, (.18 + .82 * v) * (.92 + .16 * Math.random())));
+  }
+};
+})();

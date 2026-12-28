@@ -11,9 +11,10 @@ const all = () => { B.d.frames = Object.keys(B.FR); B.d.weps = Object.keys(G.WEA
 const hurt = P.hurt; P.hurt = (...a) => { if (D.on && D.god) return; hurt(...a); };
 /* go anywhere on the map that is picked */
 const can = S.canWarp, warp = S.warp, open = p => p && p.gx !== undefined && !S.seq && !Z.hold;
-S.canWarp = p => D.on ? open(p) && !!(p.sp || p.k === 'orb') === O.on : can(p);
+const far = p => Math.abs(p.gx - O.X0) < 2e5 && Math.abs(p.gz - O.X0) < 2e5; // a place in orbit
+S.canWarp = p => D.on ? !!open(p) : can(p);
 S.warp = p => D.on ? jump(p) : warp(p);
-const jump = async p => { if (!open(p)) return; Z.map(false); G.combat.clear(); G.skiff.reset(); P.rush = 0; if (O.on) { P.pos.set(p.gx, (p.alt || 0) + 60, p.gz + 260); P.vel.set(0, 0, 0); return; } await Z.begin({ gx: p.gx + 60, gz: p.gz + 260, yaw: 0 }); P.boot = 4; P.pos.y = Math.max(P.pos.y, K.floor(P.pos.x, P.pos.z, 1e5) + 60); P.landed = false; G.hud.alert(`${p.n || '목적지'} 도착`); };
+const jump = async p => { if (!open(p)) return; Z.map(false); G.combat.clear(); G.skiff.reset(); P.rush = 0; P.formOn = false; P.boot = 4; if (far(p)) { if (!O.on) await O.prepare(); const d = p.k === 'orb' && p.n.includes('헬리오스') ? 900 : 260; O.enter(p.gx - O.X0, (p.alt || 0) + 60, p.gz - O.X0 + d); P.vel.set(0, 0, 0); P.yaw = P.aimYaw = P.pitch = P.aimPitch = 0; P.landed = false; G.chase.cut(); Z.dest = null; S.guide(); G.hud.alert(`${p.n || '목적지'} 도착`); return; } if (O.on) O.off(); await Z.begin({ gx: p.gx + 60, gz: p.gz + 260, yaw: 0 }); P.boot = 4; P.pos.y = Math.max(P.pos.y, K.floor(P.pos.x, P.pos.z, 1e5) + 60); P.landed = false; G.hud.alert(`${p.n || '목적지'} 도착`); };
 const space = async () => { if (S.seq) return; G.combat.clear(); G.skiff.reset(); if (!O.on) { await O.prepare(); O.enter(0, 0, 0); P.pos.set(0, 900, -3000); P.landed = false; P.boot = 4; } else { O.off(); await Z.begin({ gx: K.ll(126.95, 37.51)[0], gz: K.ll(126.95, 37.51)[1], yaw: 0 }); P.boot = 4; P.pos.y += 300; P.landed = false; } S.guide(); };
 const kill = () => { for (const e of [...G.enemies]) if (e.alive) { e.hp = 0; e.kind === 'ace' ? e.die() : e.hurt(99999, e.mid(), e.hits()[0]); } };
 const done = () => { const id = S.track || S.act?.id, d = S.data(); if (!id || S.act) return G.hud.alert('추적 중인 퀘스트를 고르고, 진행 전에 누르세요'); if (!d.done.includes(id)) d.done.push(id); S.follow(null); G.hud.alert('완료로 처리했습니다'); };

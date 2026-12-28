@@ -122,8 +122,11 @@ P.tip = (dt, r) => {
   r.quaternion.multiply(attQ); P.bv = bv;
 };
 P.pose = dt => {
+  // guns stay up while there is anything to point them at, and for a moment after
+  P.hot = P.inp.fire || P.inp.heavy || P.charge > 0 || P.sb > .02 || P.guard > .02 || P.target && P.tDist < 700 || G.enemies.some(e => e.alive && e.pos.distanceTo(P.pos) < 260) || G.guns.rl > 0 || G.guns.sw > 0 ? 2.2 : Math.max(0, (P.hot || 0) - dt);
+  const ride = !!(G.skiff && G.skiff.on); if (ride) P.squat = G.damp(P.squat ?? .55, .55 + .75 * (P.rush || 0) + G.clamp(-P.spring, 0, 1.2) * .7 + Math.min(.5, P.push.length() * .5), 7, dt); else P.squat = .55;
   const m = P.mech, fp = G.view === 'cockpit', p = m.p, fl = P.flex, rs = P.boot >= 4 && fl < 3 ? Math.sin(G.clamp(fl / 3, 0, 1) * Math.PI) : 0;
-  m.pose(G.time, dt, { fp, air: !P.landed && !(G.skiff && G.skiff.on), phase: P.walk, stride: P.stride, hipYaw: P.hipYaw, crouch: P.landed ? Math.max(0, -P.spring) * .9 : G.skiff && G.skiff.on ? .8 + .5 * (P.rush || 0) : 0, slide: P.slide || G.skiff && G.skiff.on, cruise: P.cruise, thrust: P.thr, push: P.push, vel: fp ? null : P.bv, aim: fp ? P.aimB : aimO.copy(P.aimB).applyQuaternion(attI), recoil: P.recoil, lower: P.lower, melee: P.mel, morph: P.form, guard: P.guard, cutDir: P.cutDir, saber: P.sb || 0, spread: P.boosting ? 1 : P.landed ? .1 : .5, raise: rs, curl: rs > .1 ? (Math.sin(fl * 7) > 0 ? 1 : .05) : .4 });
+  m.pose(G.time, dt, { fp, air: !P.landed && !(G.skiff && G.skiff.on), phase: P.walk, stride: P.stride, hipYaw: P.hipYaw, crouch: P.landed ? Math.max(0, -P.spring) * .9 : ride ? P.squat : 0, slide: P.slide, ride, quiet: ride, spin: { y: P.yr, p: P.pr }, calm: P.hot > 0 || G.duel.live ? 0 : 1, gas: fp ? null : P.vel, cruise: P.cruise, thrust: P.thr, push: P.push, vel: fp ? null : P.bv, aim: fp ? P.aimB : aimO.copy(P.aimB).applyQuaternion(attI), recoil: P.recoil, lower: P.lower, melee: P.mel, morph: P.form, guard: P.guard, cutDir: P.cutDir, saber: P.sb || 0, spread: P.boosting ? 1 : P.landed ? .1 : .5, raise: rs, curl: rs > .1 ? (Math.sin(fl * 7) > 0 ? 1 : .05) : .4 });
   p.chest.visible = p.head.visible = p.pelvis.visible = !fp; if (p.nose) p.nose.visible = !fp; p.wings.visible = !fp || P.form > .3; p.padL.visible = p.padR.visible = !fp; { const h = !(fp && P.form > .25); for (const n of ['uarmL', 'uarmR', 'farmL', 'farmR', 'handL', 'handR', 'thighL', 'thighR', 'shinL', 'shinR', 'footL', 'footR']) p[n].visible = h; if (!h) p.wings.children.forEach(w => { w.position.y -= 5.4 * P.form; }); }
 };
 P.camera = (cam, dt) => {

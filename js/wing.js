@@ -1,8 +1,8 @@
 // wing.js : two friends from the same squadron. They come in on their own carriers when a real fight starts, take their share of it and leave when it is over
 (() => {
 const T = window.THREE, G = window.G, P = G.player, C = G.combat, K = G.korea, O = G.orbit, Z = G.simu, W = G.wing = { l: [], on: false }, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), R = (a, b) => a + Math.random() * (b - a), CY = [1, 3, 3.6], E = new T.Euler(0, 0, 0, 'YXZ');
-const CREW = [{ id: 'falcon', n: '우리엘 2', sd: -1 }, { id: 'longshore', n: '우리엘 3', sd: 1 }], rigs = {}; let after = 0, said = 0, base = null;
-const deck = () => { base = base || O.carrier(); const g = base.clone(true); g.petals = g.children.filter(c => c.userData.s); O.open(g, 0); return g; };
+const CREW = [{ id: 'falcon', n: '우리엘 2', sd: -1 }, { id: 'longshore', n: '우리엘 3', sd: 1 }], rigs = {}; let after = 0, said = 0;
+const deck = () => O.carrier();
 const wants = () => G.sim && Z.world && Z.fight && P.alive && !G.saga.seq && !G.saga.foe && !Z.dock && G.saga.wing();
 class Friend {
   constructor(q) {
@@ -19,7 +19,7 @@ class Friend {
     const to = (e && !leave ? e.mid() : this.goal.clone()).sub(this.pos), D = to.length(); this.yaw += G.wrap(G.yawTo(to.x, to.z) - this.yaw) * (1 - Math.exp(-3 * dt)); const c = Math.cos(this.yaw), s = Math.sin(this.yaw), L = v => V(v.x * c - v.z * s, v.y, v.x * s + v.z * c);
     this.push.lerp(L(this.vel.clone().sub(old).divideScalar((dt || .02) * 90)).clampLength(0, 1), 1 - Math.exp(-5 * dt)); const bv = L(this.vel).multiplyScalar(1 / 160).clampLength(0, 1); this.tilt.lerp(V(bv.z * .25 + this.push.z * .22, 0, -bv.x * .32 - this.push.x * .34), 1 - Math.exp(-4 * dt));
     this.root.position.copy(this.pos); this.root.rotation.copy(E.set(this.tilt.x, this.yaw, this.tilt.z, 'YXZ')); const am = L(to).normalize().applyQuaternion(new T.Quaternion().setFromEuler(new T.Euler(this.tilt.x, 0, this.tilt.z)).invert());
-    this.m.pose(this.t, dt, { air: false, slide: true, stride: 0, crouch: .9, thrust: .35, push: this.push, vel: bv, aim: am, recoil: this.rec, melee: -1, lower: leave ? 1 : 0, spread: .6 }); this.root.updateMatrixWorld(); this.deck.quaternion.copy(this.root.quaternion); this.deck.position.set(0, -8.05, 0).applyQuaternion(this.root.quaternion).add(this.pos);
+    this.m.pose(this.t, dt, { air: false, ride: true, quiet: true, stride: 0, crouch: .55, thrust: 0, push: this.push, vel: bv, aim: am, recoil: this.rec, melee: -1, lower: leave ? 1 : 0, spread: .6 }); this.root.updateMatrixWorld(); this.deck.quaternion.copy(this.root.quaternion); O.burn(this.deck, this.thr = G.damp(this.thr || .4, Math.min(1, .3 + Math.max(0, -this.push.z) * .8 + (leave ? .5 : 0)), 5, dt)); this.deck.position.set(0, -7.45, 0).applyQuaternion(this.root.quaternion).add(this.pos);
     if (e && !leave && D < 520) { this.gun -= dt; if (this.gun < 0 && G.world.los(this.pos, e.pos)) { this.gun = R(2, 4); this.burst = this.id === 'longshore' ? 1 : 4; this.bT = 0; } if (this.burst > 0 && (this.bT -= dt) < 0) { this.burst--; this.bT = .16; const big = this.id === 'longshore', p = this.m.muzzle.getWorldPosition(V()), sv = big ? 900 : 620, v = e.mid().addScaledVector(e.vel, D / sv).add(V(R(-1, 1), R(-1, 1), R(-1, 1)).multiplyScalar(D * .022)).sub(p).normalize().multiplyScalar(sv); const q = P.pos.clone().sub(p), u = v.clone().normalize(), al = q.dot(u); if (al > -20 && al < D && q.addScaledVector(u, -al).length() < 38) { this.goalT = 0; return; } C.bolt({ p, v, own: true, ally: true, dmg: big ? 34 : 7, w: big ? .7 : .34, len: big ? 40 : 18, c: CY, life: 1.4 }); this.rec = big ? 2 : .8; G.fx.flash(p, big ? 6 : 3, [1.6, 4, 5], .08); G.audio.play('raiderShot', { pos: this.pos, gain: .6, rate: big ? .7 : 1.25 }); } }
     else this.burst = 0;
   }
@@ -32,6 +32,6 @@ W.update = dt => {
   if (wants()) { after = 5; if (!W.on) { W.on = true; if (!W.l.length) { W.l = CREW.map(q => new Friend(q)); if (G.time > said) { said = G.time + 150; W.sayT = 5; } } else W.l.forEach(f => { f.gone = 0; }); } }
   else if (W.on && (after -= dt) < 0) W.on = false; else if (W.on && (G.saga.seq || !P.alive || Z.dock)) { W.clear(); return; }
   if (W.sayT > 0 && (W.sayT -= dt) <= 0 && W.on) G.hud.radio('우리엘 2', '우리엘 2, 3 합류. 옆을 맡겠다.', 3.5);
-  if (W.l.length && G.skiff.st === 'off') O.jet.value = .75; for (const f of W.l) f.update(dt); W.l = W.l.filter(f => { if (f.gone > 5) { f.drop(); return false; } return true; });
+  for (const f of W.l) f.update(dt); W.l = W.l.filter(f => { if (f.gone > 5) { f.drop(); return false; } return true; });
 };
 })();
