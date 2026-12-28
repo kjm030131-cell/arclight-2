@@ -102,7 +102,7 @@ const NOZ = [4.0, 1.0, 9.2];
 O.burn = (g, k) => { if (!g) return; const f = k * (.9 + .1 * Math.sin(G.time * 55 + g.id)); g.jetU.value = Math.min(1.1, f * 1.3); for (const c of g.plumes) { c.visible = k > .02; c.scale.y = .12 + .95 * k; } };
 const make = { boost() { // the ascent pack: a sculpted shroud with two rockets beside it and a canted core engine behind
   const g = new T.Group(); g.add(G.models.skin.piece('arms', 'booster')); const flame = (x, y, z, r, l, rx) => { const c = new T.Mesh(new T.CylinderGeometry(r, r * .12, l, 24, 6, true).translate(0, -l / 2, 0), plumeM); c.position.set(x, y, z); c.rotation.x = rx; c.name = 'plume'; c.visible = false; g.add(c); };
-  for (const s of [-1, 1]) flame(s * 2.8, -5.3, 4.1, .8, 14, 0); flame(0, -4.6, 6.2, .8, 13, -.7); return g; },
+  for (const s of [-1, 1]) flame(s * 2.8, -5.3, 4.1, .8, 14, 0); flame(0, -4.6, 6.2, .8, 13, -.7); const o = new T.Group(); g.scale.setScalar(.82); g.position.set(0, .4, .75); o.add(g); return o; },
 skiff() { // the carrier: a sculpted hull with a flat deck to stand on (top at y = 0), fans ahead, two square nozzles astern
   const g = new T.Group(), Q = pal(), H = Math.PI / 2, pts = L => L.flatMap(([z, x0, x1, y0, y1]) => [[x0, y0, z], [x1, y0, z], [x0, y1, z], [x1, y1, z]]), SK = G.models.skin, lod = new T.LOD(); lod.addLevel(SK.piece('carrier', 'carrier'), 0); lod.addLevel(SK.piece('carrier', 'carrierfar'), 150, .08); g.add(lod);
   g.jetU = { value: 0 }; g.plumes = []; const m = jetM.clone(); m.uniforms.uNoise = U.uNoise; m.uniforms.uT = U.uT; m.uniforms.uK = g.jetU;
