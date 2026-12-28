@@ -20,22 +20,22 @@ const grip = A => A.b('D', [[-.2, .2, .13], [.24, .2, .13], [.36, -.72, .12], [.
 const M = window.SKINS.arms, cache = {}, build = (id, P) => { const g = new T.Group(), K = X.skin; g.add(K.piece('arms', id)); if (id === 'gatling') { const s = new T.Group(); s.name = 'spin'; s.position.y = M.spin; s.add(K.piece('arms', 'gatspin')); g.add(s); } if (id === 'bazooka') { const k = new G.Kit(.34); grip(X.forge.bench(k, P, 1)); g.add(k.build()); } return g; };
 for (const k in W) W[k].muz = M.muz[k][1] - .1;
 /* put a gun in a rig's right hand */
-X.wield = (rig, id) => { const fid = rig.frame, h = rig.p.handR; if (rig.gun === id) return; const old = h.getObjectByName('gun'); if (old) h.remove(old); const g = (cache[fid + id] ||= build(id, { W: G.mat.steelg, S: G.mat.gold, L: G.mat.cyan, ...X.palettes[fid] })).clone(true); g.name = 'gun'; h.add(g); rig.gun = id; rig.spin = g.getObjectByName('spin'); rig.muzzle.position.set(0, M.muz[id][0], W[id].muz); };
+X.wield = (rig, id) => { const fid = rig.frame, h = rig.lefty ? rig.p.handL : rig.p.handR; if (rig.gun === id) return; const old = h.getObjectByName('gun'); if (old) h.remove(old); const g = (cache[fid + id] ||= build(id, { W: G.mat.steelg, S: G.mat.gold, L: G.mat.cyan, ...X.palettes[fid] })).clone(true); g.name = 'gun'; h.add(g); rig.gun = id; rig.spin = g.getObjectByName('spin'); rig.muzzle.position.set(0, M.muz[id][0], W[id].muz); };
 
 /* ---------- carrying two ---------- */
-const P = () => G.player, Q = G.guns = { ids: ['beam', 'rifle'], i: 0, am: [], rl: 0, sw: 0, t: 0, spin: 0, hum: 0 };
+const P = () => G.player, Q = G.guns = { ids: ['beam', 'rifle'], i: 0, am: [], rl: 0, sw: 0, t: 0, spin: 0, hum: 0, gone: new Set() };
 Q.cur = () => W[Q.ids[Q.i]]; Q.mag = w => Math.round(w.mag * (1 + .12 * (P().upMag || 0))); Q.left = () => Q.am[Q.i];
 Q.fit = (a, b) => { Q.ids = [W[a] ? a : 'beam', W[b] && b !== a ? b : a === 'rifle' ? 'beam' : 'rifle']; Q.i = 0; Q.fill(); show(); };
 Q.fill = () => { Q.am = Q.ids.map(k => Q.mag(W[k])); Q.rl = Q.sw = Q.t = 0; Q.next = null; };
-const show = Q.show = () => { const m = P().mech; if (m) X.wield(m, Q.ids[Q.i]); G.gear?.paint?.(); };
-Q.pick = n => { const p = P(); if (p.boot < 4 || G.duel.only() || !p.alive) return; if (p.saber) { G.sword.draw(false); if (n !== Q.i && !Q.sw) { Q.i = n; Q.rl = 0; show(); G.audio.play('swap', { gain: .6 }); } return; } if (n === Q.i && !Q.sw) return Q.reload(); if (Q.sw) return; Q.next = n; Q.sw = .56; Q.rl = 0; G.audio.play('swap', { gain: .8 }); };
-Q.reload = () => { const w = Q.cur(); if (Q.rl > 0 || Q.sw || Q.am[Q.i] >= Q.mag(w)) return; Q.rl = w.rl / (1 + .1 * (P().upMag || 0)); G.audio.play('reload', { gain: .8, rate: 2 / Q.rl }); };
+const show = Q.show = () => { const m = P().mech; if (m) { X.wield(m, Q.ids[Q.i]); const g = (m.lefty ? m.p.handL : m.p.handR).getObjectByName('gun'); if (g) g.visible = !Q.gone.has(Q.i); } G.gear?.paint?.(); };
+Q.pick = n => { const p = P(); if (p.boot < 4 || G.duel.only() || !p.alive) return; if (Q.gone.has(n)) return G.hud.alert('팔과 함께 잃어버린 무장입니다'); if (p.saber) { G.sword.draw(false); if (n !== Q.i && !Q.sw) { Q.i = n; Q.rl = 0; show(); G.audio.play('swap', { gain: .6 }); } return; } if (n === Q.i && !Q.sw) return Q.reload(); if (Q.sw) return; Q.next = n; Q.sw = .56; Q.rl = 0; G.audio.play('swap', { gain: .8 }); };
+Q.reload = () => { const w = Q.cur(); if (Q.gone.has(Q.i) || Q.rl > 0 || Q.sw || Q.am[Q.i] >= Q.mag(w)) return; Q.rl = w.rl / (1 + .1 * (P().upMag || 0)); G.audio.play('reload', { gain: .8, rate: 2 / Q.rl }); };
 /* c: { on, fire, mz, pt, spread, aim } worked out by the machine's own arms step */
 Q.update = (dt, c) => {
   const p = P(), w = Q.cur(), i = p.inp; Q.t -= dt;
   if (Q.sw > 0) { const o = Q.sw; Q.sw -= dt; if (o > .28 && Q.sw <= .28) { Q.i = Q.next; show(); } if (Q.sw <= 0) { Q.sw = 0; if (!Q.am[Q.i]) Q.reload(); } }
   if (Q.rl > 0 && (Q.rl -= dt * (G.desk.power === 2 ? 1.4 : 1)) <= 0) { Q.rl = 0; Q.am[Q.i] = Q.mag(Q.cur()); G.audio.play('ready', { gain: .5, rate: 1.3 }); }
-  const can = c.on && !Q.sw && Q.rl <= 0 && p.charge < .05, want = can && c.fire; if (w.spin) { Q.spin = G.clamp(Q.spin + (want ? dt / w.spin : -dt / 1.1), 0, 1); if (want && Q.spin < .2 && !Q.hum) { Q.hum = 1; G.audio.play('spinUp', { gain: .7 }); } if (!want) Q.hum = 0; } else Q.spin = 0;
+  const can = c.on && !Q.gone.has(Q.i) && !Q.sw && Q.rl <= 0 && p.charge < .05, want = can && c.fire; if (w.spin) { Q.spin = G.clamp(Q.spin + (want ? dt / w.spin : -dt / 1.1), 0, 1); if (want && Q.spin < .2 && !Q.hum) { Q.hum = 1; G.audio.play('spinUp', { gain: .7 }); } if (!want) Q.hum = 0; } else Q.spin = 0;
   if (p.mech.spin) p.mech.spin.rotation.z += Q.spin * 34 * dt;
   if (!want || p.lower > .35 || w.spin && Q.spin < .95) return; if (Q.am[Q.i] <= 0) return Q.reload(); if (Q.t > 0) return;
   Q.t = w.dt; const n = Q.am[Q.i]--; p.recoil = Math.max(p.recoil, w.rec); const d = c.pt.clone().sub(c.mz).normalize(), sp = c.spread + w.sp, k = p.gk || 1, col = p.beamC && w.kind === 'beam' ? p.beamC : w.c;
@@ -47,5 +47,5 @@ Q.update = (dt, c) => {
   p.kick(.1 * big); p.sv -= Math.max(0, big - 1) * .8; p.yr -= .08 * big; if (big > 1.6 && !p.landed) p.vel.addScaledVector(d, -2.6 * big); G.audio.play(w.snd, { gain: .78, rate: (w.rate || 1) * R(.95, 1.05) }); if (big > 2) G.audio.play('dash', { gain: .3, rate: .7 });
   if (n <= 1) { G.av?.say('Reloading.', 9); Q.reload(); }
 };
-Q.busy = () => Q.sw > 0 || Q.rl > 0; Q.label = n => { const w = W[Q.ids[n]]; return { w, n: Q.am[n], rl: n === Q.i && Q.rl > 0 ? 1 - Q.rl / w.rl : 0, on: n === (Q.sw && Q.next !== null ? Q.next : Q.i) }; };
+Q.busy = () => Q.sw > 0 || Q.rl > 0; Q.label = n => { const w = W[Q.ids[n]]; return { w: Q.gone.has(n) ? { ...w, name: '무장 상실' } : w, n: Q.gone.has(n) ? 0 : Q.am[n], rl: n === Q.i && Q.rl > 0 ? 1 - Q.rl / w.rl : 0, on: n === (Q.sw && Q.next !== null ? Q.next : Q.i) }; };
 })();

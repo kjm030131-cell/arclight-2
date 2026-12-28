@@ -1,0 +1,15 @@
+// losing pieces: node wr.js out|in|two  films each loss from outside or from the seat -> /tmp/wr_<mode>.jpg
+(async()=>{const md=process.argv[2]||'out',s=await require('./shot.js')({vp:{width:800,height:500},keep:1});
+await s.p.evaluate(async md=>{for(const k in SKINS)await G.models.skin.set(k).ready;const w=ms=>new Promise(r=>setTimeout(r,ms));window.w=w;document.querySelector('[name=op][value=port]').click();document.getElementById('go').click();G.mission.it=null;const P=G.player;P.boot=4;P.flex=9;P.lower=0;G.cockpit.hatch=1;G.cockpit.wt=99;G.cockpit.cal=2;P.pos.set(44,8.27,300);for(let i=0;i<60;i++)G.step(.02);G.mission.safe=true;G.view=md==='in'?'cockpit':'drone';if(md!=='in')document.querySelectorAll('canvas').forEach(c=>{if(c!==G.renderer.domElement)c.style.opacity=0});
+window.kd=(t,c)=>window.dispatchEvent(new KeyboardEvent(t,{code:c,key:c,bubbles:true}));
+window.run=async(t,cam)=>{for(let i=0;i<t/.025;i++){G.step(.025);if(i%15==0)await w(0)}const c=G.camera;if(cam){P.mech.root.updateMatrixWorld(true);c.position.copy(new THREE.Vector3(...cam).applyEuler(new THREE.Euler(0,P.yaw,0)).add(P.pos));c.lookAt(P.pos.x,P.pos.y,P.pos.z);c.fov=45;c.updateProjectionMatrix();c.updateMatrixWorld()}for(let i=0;i<4;i++)G.render(.2);return{off:Object.keys(G.wreck.off).join(),l:!!P.mech.lefty,gun:G.guns.i,am:G.guns.am.join(),eye:+G.wreck.eye.toFixed(2),sb:+(P.sb||0).toFixed(1),v:Math.round(P.vel.length()),nan:!isFinite(P.pos.x),shots:G.stats.shots}}},md);
+const A=[14,2,-20],B=[-13,3,-20],out=[
+['armR',()=>{G.player.hp.armR=0},.35,A],['left',()=>{G.player.inp.fire=1;kd('keydown','KeyR')},1.2,B],['aim',()=>{G.wreck.hot=1;G.player.hot=2},.9,B],['sword',()=>{kd('keydown','KeyF');kd('keyup','KeyF')},1.4,B],['both',()=>{G.player.hp.armL=0},.35,B],
+['heal',()=>{for(const k in G.player.hp)G.player.hp[k]=G.PARTS[k][1]},.8,A],['leg',()=>{G.player.hp.leg=0},.3,A],['stand',()=>{},1.5,A],['limp',()=>kd('keydown','KeyW'),1.2,A],['fly',()=>{kd('keyup','KeyW');kd('keydown','Space')},1.2,A],['head',()=>{kd('keyup','Space');G.player.hp.head=0},.3,A],['hatch',()=>{},2.4,[3,4,-13]]],
+in_=[['noise',()=>{G.player.hp.head=0},.25],['dark',()=>{},.5],['open',()=>{},.55],['eye',()=>{},.9],['walk',()=>kd('keydown','KeyW'),1],['armR',()=>{kd('keyup','KeyW');G.player.hp.armR=0},.8],['fire',()=>{G.player.hot=2;G.player.inp.fire=1},.5],['sword',()=>{kd('keydown','KeyF');kd('keyup','KeyF')},1.4],['heal',()=>{for(const k in G.player.hp)G.player.hp[k]=G.PARTS[k][1]},1.8]];
+const L=md==='in'?in_:out;for(const[n,f,t,c]of L){await s.p.evaluate(`(${f})()`);console.log(n,JSON.stringify(await s.p.evaluate(([t,c])=>run(t,c),[t,c])));await s.p.screenshot({path:`/tmp/wr_${md}_${n}.jpg`,type:'jpeg',quality:82})}
+await s.done();require('child_process').execSync(`python3 -c "
+from PIL import Image
+L='${L.map(q=>q[0]).join()}'.split(',');w=4;h=-(-len(L)//w);o=Image.new('RGB',(w*500,h*312))
+for i,n in enumerate(L):o.paste(Image.open(f'/tmp/wr_${md}_{n}.jpg').resize((500,312)),(i%w*500,i//w*312))
+o.save('/tmp/wr_${md}.jpg',quality=86)"`)})()

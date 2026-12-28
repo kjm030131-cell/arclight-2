@@ -31,7 +31,7 @@ A.said = []; A.say = (s, gap = 5, now = false) => { if (last[s] !== undefined &&
 A.hush = () => { try { speechSynthesis.cancel(); } catch (e) {} };
 
 /* ---------- fault list: every line is something that has really changed in how the machine behaves ---------- */
-const FAIL = { head: ['머리 고장', '락온 느려짐', 'Sensor failure.'], armR: ['오른팔 고장', '차지샷 불가', 'Right arm failure.'], armL: ['왼팔 고장', '검 약해짐', 'Left arm failure.'], wing: ['추진기 고장', '속도 감소', 'Thruster failure.'], leg: ['다리 고장', '걸음 느려짐', 'Leg failure.'] };
+const FAIL = { head: ['메인 카메라 상실', '맨눈 조종', 'Main camera failure.'], armR: ['오른팔 상실', '왼손 사용', 'Right arm lost.'], armL: ['왼팔 상실', '쉴드 없음', 'Left arm lost.'], wing: ['추진기 파손', '속도 감소', 'Thruster failure.'], leg: ['다리 상실', '걸음 느려짐', 'Leg lost.'] };
 let was = {};
 A.reset = () => { P.pref = null; was = {}; A.L = A.R = A.M = 0; A.scanT = A.scanC = 0; A.sweep = 9; A.faults = []; for (const k in last) delete last[k]; A.bt = 0; A.b0 = -1; A.hush(); };
 A.update = dt => {
@@ -159,7 +159,7 @@ const hot = new T.ShaderMaterial({ vertexShader: 'varying vec3 n;void main(){n=n
 A.screen = new T.ShaderMaterial({ uniforms: { t: { value: rt.texture }, uT: { value: 0 }, uB: { value: 0 }, uK: { value: 5.2 } }, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec2 u;uniform sampler2D t;uniform float uT,uB,uK;float h(vec2 p){return fract(sin(dot(p,vec2(12.99,78.23)))*43758.5);}
   void main(){vec2 p=u; p.x+=uB*(h(vec2(floor(u.y*60.),floor(uT*20.)))-.5)*.12; vec3 c=max(texture2D(t,p).rgb,0.); float l=dot(c,vec3(.35,.5,.15)); l=1.-exp(-l*uK); l=pow(l,.72)*.62+.02; l+=(h(floor(u*vec2(480.,308.))+fract(uT)*91.)-.5)*(.05+uB*.4); l*=.90+.10*step(.5,fract(u.y*154.)); gl_FragColor=vec4(vec3(l)*vec3(.86,1.,.97),1.);}` });
 A.shoot = R => {
-  if (G.free || P.boot < 4 || A.R !== 0 || !P.alive || G.view !== 'cockpit') return; A.screen.uniforms.uT.value = G.time % 100; A.screen.uniforms.uK.value = 5.2 - 4.2 * G.world.day; A.screen.uniforms.uB.value = P.hp.head <= 0 ? .5 : G.world.static > 0 ? .8 : 0; if (n++ % (G.quality === 'low' ? 6 : 3)) return;
+  if (G.free || P.boot < 4 || A.R !== 0 || !P.alive || G.view !== 'cockpit') return; A.screen.uniforms.uT.value = G.time % 100; A.screen.uniforms.uK.value = 5.2 - 4.2 * G.world.day; A.screen.uniforms.uB.value = P.hp.head <= 0 ? 1 : G.world.static > 0 ? .8 : 0; if (n++ % (G.quality === 'low' ? 6 : 3)) return;
   const e = P.target, W = G.camera; cam.position.copy(W.position); G.fwd(P.aimYaw, P.aimPitch, v); if (e) v.copy(e.mid()).sub(cam.position); const D = v.length(); M4.lookAt(cam.position, cam.position.clone().add(v), UP); Q.setFromRotationMatrix(M4); cam.quaternion.slerp(Q, first ? 1 : e ? .5 : .3); first = false;
   const want = e ? cl(2 * Math.atan((e.kind === 'jang' ? 34 : e.kind === 'wisp' ? 9 : 17) / D) * 180 / Math.PI, 1.6, 40) : 14; A.fov += (cl(want / [1, 2, 4, .5][A.zm || 0], 1.2, 60) - A.fov) * .3; cam.fov = A.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
   const S = G.scene, m = P.mech.root, vis = m.visible, bg = S.background, sh = R.shadowMap.autoUpdate; const rf = G.world.u.uReflOn; rf.value = 0; m.visible = false; R.shadowMap.autoUpdate = false; R.setRenderTarget(rt); R.clear(); R.render(S, cam);

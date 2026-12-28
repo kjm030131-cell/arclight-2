@@ -101,7 +101,7 @@ Z.cover = (rig, o, S) => { const g = o.guard || 0, s = rig.shield; if (!s) retur
 const TIME = { h: .80, r: .74, v: .98, s: .92 }, CUT = { h: .72, r: .72, v: 1.3, s: 1.05 }, GO = .63;
 Z.reset = () => { const p = P(); Object.assign(p, { saber: false, sb: 0, gOn: false, gAt: -9, combo: 0, comboT: 9, melQ: 0, melSet: new Set(), flash: 0 }); p.shB = 0; p.shHp = SH[Z.id].hp; p.shT = 9; };
 Z.id = 'none'; Z.fit = id => { Z.id = SH[id] ? id : 'none'; const p = P(); if (p.mech) X.bear(p.mech, Z.id); p.shHp = SH[Z.id].hp; p.shB = 0; if (p.mech) G.arms.fit(G.arms.id); };
-Z.draw = v => { const p = P(); if (p.saber === v) return; p.saber = v; p.charge = 0; G.audio.stop('chargeUp'); G.audio.play('servoUp', { gain: .5, rate: 1.3 }); if (v) p.sbS = false; else G.audio.play('saberOff', { gain: .6 }); };
+Z.draw = v => { const p = P(); if (p.saber === v) return; if (v && !G.wreck.hands()) return G.hud.alert('광선검을 쥘 팔이 없습니다'); p.saber = v; p.charge = 0; G.audio.stop('chargeUp'); G.audio.play('servoUp', { gain: .5, rate: 1.3 }); if (v) p.sbS = false; else G.audio.play('saberOff', { gain: .6 }); };
 Z.ready = () => !!P().saber && P().sb > .9;
 const swing = (dir, reach) => {
   const p = P(), i = p.inp, chain = p.mel >= 0, fwd = G.camera.getWorldDirection(V()); if (!dir) { if (p.comboT > .55) p.combo = 0; dir = ['h', 'r', 'v'][p.combo % 3]; p.combo++; } else p.combo = 1; p.cutDir = dir; p.mel = chain ? .10 : 0; p.melN++; p.melHit = false; p.melSet.clear(); p.melWait = 0; p.melQ = 0; p.comboT = 0; p.kick(.08); G.audio.play('servoUp', { gain: .5, rate: 1.4 });
@@ -111,14 +111,14 @@ const land = (e, dir) => { const p = P(); p.melSet.add(e); const at = e.mid().le
 /* before the guns: with the sword out the trigger cuts and the missile button blocks */
 Z.pre = (dt, on) => {
   const p = P(), i = p.inp, only = G.duel.only(), s = SH[Z.id]; p.comboT += p.mel < 0 ? dt : 0; p.flash = Math.max(0, p.flash - dt * 4);
-  p.shT += dt; if (p.shB > 0) { if ((p.shB -= dt) <= 0) { p.shHp = s.hp * .5; G.hud.alert('쉴드 복구'); G.audio.play('ready', { gain: .5 }); } } else if (p.shT > 2 && !p.gOn) p.shHp = Math.min(s.hp, p.shHp + (s.back || 0) * dt);
-  if (only) { p.saber = true; p.sb = 1; return; }
+  p.shT += dt; if (p.shB > 0 && p.shB < 1e4) { if ((p.shB -= dt) <= 0) { p.shHp = s.hp * .5; G.hud.alert('쉴드 복구'); G.audio.play('ready', { gain: .5 }); } } else if (p.shT > 2 && !p.gOn) p.shHp = Math.min(s.hp, p.shHp + (s.back || 0) * dt);
+  if (only) { p.saber = true; p.sb = 1; return; } if (p.saber && !G.wreck.hands()) { p.saber = false; p.mel = -1; }
   if (i.melee) { i.melee = false; if (on) { if (p.formOn) i.morph = true; else if (!p.saber) { Z.draw(true); const f = G.camera.getWorldDirection(V()); if (G.enemies.some(e => e.threat > 2 && e.pos.distanceTo(p.pos) < 60 && e.pos.clone().sub(p.pos).angleTo(f) < .8)) p.melQ = .8; } else if (p.mel < 0) Z.draw(false); } }
   if (p.formOn && p.saber) { p.saber = false; p.mel = -1; }
   const was = p.sb; p.sb = cl(p.sb + (p.saber ? dt / .62 : p.mel < 0 ? -dt / .55 : 0), 0, 1); if (p.saber && was < .60 && p.sb >= .60) G.audio.play('saberOn', { gain: .8 }); if (!p.saber && was > .5 && p.sb <= .5) G.audio.play('clamp', { gain: .4 });
   G.audio.loop('saber', p.sb > .7 ? .55 + .45 * p.flash : 0, p.swv || 0);
   let g = i.guard || p.saber && i.paint; const can = Z.id !== 'none' && p.shB <= 0 || p.saber && p.sb > .8;
-  if (g && !can && !p.gNo && on) { p.gNo = true; G.hud.alert(p.shB > 0 ? `쉴드 복구까지 ${Math.ceil(p.shB)}초` : Z.id === 'none' ? '쉴드가 없습니다. 광선검을 꺼내면 검으로 막습니다' : ''); } if (!g) p.gNo = false;
+  if (g && !can && !p.gNo && on) { p.gNo = true; G.hud.alert(p.shB > 0 ? p.shB > 1e4 ? '왼팔과 쉴드를 잃었습니다' : `쉴드 복구까지 ${Math.ceil(p.shB)}초` : Z.id === 'none' ? '쉴드가 없습니다. 광선검을 꺼내면 검으로 막습니다' : ''); } if (!g) p.gNo = false;
   g = g && can && on && !p.formOn && p.stun <= 0 && (p.mel < 0 || p.mel > GO); if (g && !p.gOn) { p.gAt = G.time; if (p.mel >= 0) p.mel = -1; G.audio.play(Z.id === 'beam' ? 'saberOn' : 'servoUp', { gain: .5, rate: 1.5 }); if (Z.id !== 'none') G.audio.play('clamp', { gain: .35 }); } p.gOn = !!g;
   if (p.saber) { i.paint = false; const hv = i.heavy && !p.hvH; p.hvH = i.heavy; i.heavy = false; const f = i.fire, press = f && !p.fH; p.fH = f; i.fire = false; p.melQ = Math.max(0, p.melQ - dt); if (press) p.melQ = .45; if (on && !p.gOn && p.stun <= 0 && p.sb > .86) { if (hv && (p.mel < 0 || p.mel > GO)) swing('s', p.F.lun * 1.35); else if ((p.melQ > 0 || f) && (p.mel < 0 || p.mel > GO)) swing(p.boosting && p.mel < 0 && (!p.target || p.tDist > 26) ? 's' : ''); } } else p.fH = i.fire, p.hvH = i.heavy;
   if (p.gOn && !p.saber) { i.fire = i.heavy = false; }
@@ -153,5 +153,5 @@ const rigPane = () => P().mech && P().mech.pane;
 Z.glow = dt => { const u = paneMat.uniforms; u.t.value += dt; u.h.value = Math.max(0, u.h.value - dt * 3.5); u.k.value = G.damp(u.k.value, P().gOn ? 1 : 0, 14, dt); };
 Z.warn = () => { const n = G.keys.name, p = P(); return G.touch ? '적기 근접. 막거나 회피' : `적기 근접. ${p.saber ? '좌클릭으로 받아치거나 우클릭으로 막기' : Z.id !== 'none' ? `${n('guard')}로 막거나 ${n('melee')}로 광선검 꺼내기` : `${n('melee')}로 받아치거나 ${n('boost')}로 회피`}`; };
 /* for the instruments */
-Z.label = () => { const p = P(), s = SH[Z.id]; return Z.id === 'none' ? null : { name: s.name, f: p.shB > 0 ? 0 : cl(p.shHp / s.hp, 0, 1), t: p.shB > 0 ? `복구 ${Math.ceil(p.shB)}초` : `${Math.round(p.shHp / s.hp * 100)}%`, bad: p.shB > 0 }; };
+Z.label = () => { const p = P(), s = SH[Z.id]; return Z.id === 'none' ? null : { name: s.name, f: p.shB > 0 ? 0 : cl(p.shHp / s.hp, 0, 1), t: p.shB > 1e4 ? '상실' : p.shB > 0 ? `복구 ${Math.ceil(p.shB)}초` : `${Math.round(p.shHp / s.hp * 100)}%`, bad: p.shB > 0 }; };
 })();
