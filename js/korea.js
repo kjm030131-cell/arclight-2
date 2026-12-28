@@ -62,7 +62,7 @@ const groundMat = (tex, far) => {
       if(uLitK>.02){ // towns after dark: street lamps up close, a warm carpet from far off
         float d=smoothstep(.02,.55,den)*(1.-gWat)*(1.-green*.85); vec2 c1=floor(vP/34.), f1=fract(vP/34.)-.5; vec2 j=vec2(hh(c1),hh(c1+7.))-.5; float r=hh(c1+3.); float pt=exp(-dot(f1-j*.6,f1-j*.6)*mix(420.,90.,smoothstep(6.,20.,fw)))*step(1.-.75*d,r); float near_=1.-smoothstep(9.,30.,fw);
         vec3 tone=mix(vec3(1.,.52,.2),vec3(1.,.86,.66),step(.6,hh(c1+11.))); float broad=d*(.35+.65*lum*6.)*(.55+.9*n1);
-        gGlow=(tone*pt*near_*1.7+vec3(1.,.6,.3)*broad*mix(.05,.16,1.-near_))*uLitK; }`)
+        gGlow=(tone*pt*near_*1.7*smoothstep(1.4,4.5,fw)+vec3(1.,.6,.3)*broad*mix(.05,.16,1.-near_))*uLitK; }`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(normal+(viewMatrix*vec4(gTilt.x,0.,gTilt.y,0.)).xyz);')
       .replace('#include <opaque_fragment>', `
       if(gWat>.001){ vec3 I=(vW-cameraPosition)/dist; float a=1.-smoothstep(.3,5.,fw), b=1.-smoothstep(12.,120.,fw); vec2 q=vP, qr=mat2(.79,.61,-.61,.79)*vP;
