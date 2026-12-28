@@ -4,6 +4,7 @@ const T = window.THREE, G = window.G, P = G.player, cl = G.clamp, H = G.chase = 
 let side = 5.5, dist = 27, up = 4.6, yaw = 0, pit = 0, fresh = true, cine = 0, C = null; H.cut = () => { fresh = true; C = null; cine = 0; };
 /* shots by phase: [az round the machine from dead astern, height angle, distance, field of view] */
 const shot = s => {
+  if (s.k === 'cat') return s.g >= 0 ? [.42 + s.g * .1, .10, 34 + s.g * 14, 70] : s.st === 0 ? [2.3 - s.t * .07, .42, 11.6, 84] : s.st === 1 ? [2.35 - s.t * .03, -.04, 25, 46] : [.62, .02, 25, 52];
   if (s.k === 'up') return s.t < 2.4 ? [2.35, -.16, 27, 50] : s.t < 8 ? [.75, -.30, 40, 58] : s.t < 17 ? [2.5 - (s.t - 8) * .03, .52, 44, 62] : [1.35 - (s.t - 17) * .02, .10, 54, 54];
   if (s.k === 'coast') return s.t < 5.5 ? [1.7 - s.t * .06, .16, 58, 50] : [0, .13, 30, 60];
   return s.t < 3.2 ? [2.5, -.22, 30, 52] : (s.heat || 0) < .12 && G.orbit.on ? [.5, .34, 36, 60] : G.orbit.on || P.pos.y > 26000 ? [1.15 + Math.sin(s.t * .12) * .25, .22, 40, 56] : [.2, .22, 32, 62]; };

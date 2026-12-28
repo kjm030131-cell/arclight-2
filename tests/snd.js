@@ -1,0 +1,14 @@
+// hears the game without speakers: renders the mix offline, writes a wav, a spectrogram and level figures. node snd.js music|play|boot
+(async()=>{const fs=require('fs'),m=process.argv[2]||'music';const s=await require('./shot.js')({vp:{width:640,height:360}});
+const r=await s.p.evaluate(async m=>{const A=G.audio,SR=44100,sec={music:112,play:26,boot:16}[m]||20,C=new OfflineAudioContext(2,SR*sec,SR);Object.defineProperty(C,'state',{get:()=>'running'});const marks=[];
+const go=()=>{document.querySelector('[value=port]').click();document.getElementById('go').click()};
+if(m==='music'){G.state='menu';A.graph(C);A.setVol('sfx',0);A.setVol('music',.8);A.score.begin(.1);const seg=[[0,40,0,0],[40,68,1,0],[68,88,2,0],[88,112,0,1]];for(const[a,b,h,o]of seg){marks.push([a,['calm','fight','boss','space'][seg.findIndex(q=>q[0]===a)]]);A.heat=h;G.orbit.on=!!o;A.score.run(b)}}
+else{A.start=()=>{};A.graph(C);const P=G.player,K=G.cockpit;go();const D=1/30;const at=(t,f)=>todo.push([t,f]),todo=[];const mk=(t,n,f)=>{marks.push([t,n]);at(t,f||(()=>{}))};
+const kd=(t,c)=>window.dispatchEvent(new KeyboardEvent(t,{code:c,bubbles:true}));
+if(m==='play'){G.mission.it=null;P.boot=4;P.flex=9;P.lower=0;K.hatch=1;K.wt=99;K.cal=2;A.setVol('music',0);A.loop('hum',1);
+mk(.5,'walk',()=>kd('keydown','KeyW'));mk(5,'boost',()=>kd('keydown','ShiftLeft'));mk(9,'stop',()=>{kd('keyup','ShiftLeft');kd('keyup','KeyW')});mk(10.5,'beam');for(const q of[10.5,11.2,11.9])at(q,()=>A.play('beamH',{gain:.78}));mk(13,'gun90');for(let i=0;i<8;i++)at(13+i*.13,()=>A.play('gun90',{gain:.78}));mk(15,'gat');for(let i=0;i<22;i++)at(15+i*.06,()=>A.play('gat',{gain:.6}));
+mk(17,'blast near');at(17,()=>A.play('boom',{pos:P.pos.clone().add(new THREE.Vector3(0,0,-60))}));mk(19,'blast far');at(19,()=>A.play('bigboom',{pos:P.pos.clone().add(new THREE.Vector3(100,0,-600))}));mk(22,'hull hit',()=>A.play('hullhit',{gain:1}));mk(23.5,'3rd person',()=>{G.view='chase';A.play('beamH',{gain:.78})})}
+else if(m==='boot'){A.setVol('music',0);for(const[t,n]of[[1,1],[3,2],[5,3],[10,4]])mk(t,'boot '+n,()=>{G.mission.bt=0;P.boot=n-1;G.mission.boot()})}
+let done=0;for(let t=D;t<sec-.1;t+=D){const tt=t;C.suspend(tt).then(()=>{for(const q of todo)if(!q[2]&&q[0]<=tt){q[2]=1;q[1]()}try{G.step(D)}catch(e){window.ERR=String(e.stack)}C.resume()})}}
+const b=await C.startRendering();const L=b.getChannelData(0),R=b.getChannelData(1),o=new Int16Array(L.length*2);let pk=0;for(let i=0;i<L.length;i++){pk=Math.max(pk,Math.abs(L[i]),Math.abs(R[i]));o[i*2]=Math.max(-1,Math.min(1,L[i]))*32767;o[i*2+1]=Math.max(-1,Math.min(1,R[i]))*32767}const u=new Uint8Array(o.buffer);let str='';for(let i=0;i<u.length;i+=32768)str+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return{pk,marks,d:btoa(str),err:window.ERR}},m);
+fs.writeFileSync('/tmp/snd_'+m+'.raw',Buffer.from(r.d,'base64'));fs.writeFileSync('/tmp/snd_'+m+'.json',JSON.stringify(r.marks));console.log('peak',r.pk.toFixed(3),r.err||'');await s.done()})()

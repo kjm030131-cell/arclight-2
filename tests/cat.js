@@ -1,0 +1,9 @@
+// leaving the Eclipse by catapult: every stage, from the seat and from outside. node cat.js [cockpit|chase]
+(async()=>{const s=await require('./shot.js')({vp:{width:1280,height:720}});const run=(f,a)=>s.p.evaluate(f,a),v=process.argv[2]||'cockpit';
+await run(()=>{localStorage.setItem('im-saga',JSON.stringify({done:['m1','m2'],base:'eclipse',boost:false,shield:false,track:null,seen:[],bases:['인천국제공항','eclipse'],forts:[],con:[]}));document.querySelector('[value=world]').click();document.getElementById('go').click()});
+await s.p.waitForFunction(()=>G.orbit.on&&!G.simu.hold,null,{timeout:90000});
+await run(v=>{const P=G.player,K=G.cockpit;P.boot=4;P.flex=9;P.lower=0;K.hatch=1;K.wt=99;K.cal=2;for(let i=0;i<30;i++)G.step(.02);G.view=v;window.OUT=[];console.log(G.catapult.start(()=>OUT.push('done')))},v);
+let last=0;for(const[n,t]of[['a',1.2],['b',4.6],['c',7.4],['d',9.6],['e',10.6]]){await run(d=>{for(let i=0;i<d*50;i++)G.step(.02);G.render(.016)},t-last);last=t;await s.snap('cat_'+v[1]+'_'+n)}
+await run(()=>{window.dispatchEvent(new KeyboardEvent('keydown',{code:'Space',bubbles:true}));for(let i=0;i<3;i++)G.step(.02);window.dispatchEvent(new KeyboardEvent('keyup',{code:'Space',bubbles:true}));let g=0;while(G.catapult.st<4&&g++<200)G.step(.02);for(let i=0;i<34;i++)G.step(.02);G.render(.016)});await s.snap('cat_'+v[1]+'_f');
+console.log(JSON.stringify(await run(()=>{const P=G.player;for(let i=0;i<60;i++)G.step(.02);G.render(.016);return{v:Math.round(P.vel.length()),y:P.pos.y|0,z:P.pos.z+G.korea.oz-4e6|0,seq:G.saga.seq,on:G.catapult.on,out:OUT,land:P.landed,al:document.getElementById('alert').textContent}})));await s.snap('cat_'+v[1]+'_g');
+console.log(JSON.stringify(await run(()=>{const P=G.player;for(let i=0;i<200;i++)G.step(.02);return{v:Math.round(P.vel.length())}})));await s.done()})()

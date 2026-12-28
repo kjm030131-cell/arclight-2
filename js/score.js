@@ -1,0 +1,42 @@
+// score.js : the music. It is written as it plays, and follows the danger, the place and the story.
+(() => {
+const G = window.G, A = G.audio, K = A.kit, { mix, osc, env, white, pink, lp, bp, hp, dec, norm, plate, ring, space, thump, click, drive, saw, loopy } = K, { sin, exp, min, tanh } = Math, S = A.synth;
+/* ---------- instruments, all tuned to D ---------- */
+Object.assign(S, {
+  // held voices are loops without an attack; the player below shapes them
+  mStr: () => loopy(4, 2, () => { const ph = Math.random() * 9; return lp(mix(4.6, ...[-.006, -.0035, 0, .003, .0065].map((d, i) => [osc(4.6, t => 146.83 * (1 + d + .0016 * sin(t * (4.6 + i * .3) + ph)), () => 1, p => saw(p + i + ph)), .2])), 1500, .6); }),
+  mAir: () => loopy(4, 2, () => { const ph = Math.random() * 9, b = mix(4.6, [osc(4.6, t => 293.66 * (1 + .004 * sin(t * 5.1 + ph)), () => 1, saw), .5], [osc(4.6, t => 294.6 * (1 + .003 * sin(t * 4.3 + ph)), () => 1, saw), .5], [white(4.6), .16]); return mix(4.6, ...[[620, 8, 1], [1040, 9, .6], [2350, 10, .3]].map(([f, q, w]) => [bp(Float32Array.from(b), f, q), w])); }),
+  mKey: () => norm(space(mix(3.6, [osc(3.5, () => 293.66, t => min(1, t / .004) * exp(-t * 1.7), p => sin(p) + .32 * sin(p * 2.001) + .1 * sin(p * 3.004)), .8], [osc(1.2, () => 293.66, t => exp(-t * 7), p => sin(p * 4.01) * .3 + sin(p * 7.03) * .12), .7], [env(lp(white(.1), 900), dec(60)), .5]), .3, 1.5, 1.4), .8),
+  mBass: () => norm(drive(lp(osc(.42, () => 73.42, t => min(1, t / .004) * exp(-t * 5.5), p => saw(p) * .6 + saw(p * 1.004) * .5 + sin(p) * .7), t => 180 + 1900 * exp(-t * 17), 1.6), 1.5)), mSub: () => norm(osc(3, () => 36.71, t => min(1, t / .02) * exp(-t * 1.1), p => sin(p) + .3 * sin(p * 2) + .12 * sin(p * 3))),
+  mArp: () => norm(space(lp(osc(.5, () => 293.66, t => min(1, t / .003) * exp(-t * 9), p => saw(p) * .5 + Math.sign(sin(p)) * .3), t => 500 + 3600 * exp(-t * 14), 1.4), .25, 1, .5), .8),
+  mBrs: () => norm(space(drive(lp(mix(2.4, ...[-.004, 0, .0045].map(d => [osc(2.4, t => 146.83 * (1 + d - .02 * exp(-t * 30)), t => min(1, t / .05) * exp(-Math.max(0, t - .5) * 2.6), saw), .4])), t => 300 + 2300 * min(1, t / .12) * exp(-t * 1.5), .9), 1.6), .4, 1.8, 1.4), .85),
+  mTai: () => norm(space(drive(mix(1.8, [thump(1.4, 49, 108, 15, 3.6), 2], [env(lp(white(.4), 760), dec(18)), 1.8], [click(700, 90), .5]), 1.4), .35, 1.8, 1.2)), mTom: () => norm(space(mix(.7, [thump(.6, 98, 178, 18, 7), 1.6], [env(bp(white(.2), 700, 1), dec(28)), 1.2]), .3, 1.2, .6)), mSnr: () => norm(space(drive(mix(.7, [env(bp(white(.5), 2100, .6), dec(15)), 2], [thump(.2, 168, 260, 40, 18), 1], [plate(.4, 640, 16, 6), .25]), 1.6), .3, 1.3, .6)),
+  mMet: () => norm(space(mix(2.2, [plate(2, 233, 3, 11, .88), 1], [click(1400, 60), 1], [thump(.4, 58, 140, 20, 9), .9]), .45, 2, 1.6)), mHat: () => norm(env(hp(white(.1), 7000), dec(55)), .6), mShk: () => norm(env(bp(white(.14), 5200, .8), t => min(1, t * 30) * exp(-t * 34)), .5),
+  mRise: () => norm(space(mix(3.4, [env(bp(white(3.2), t => 300 + 5200 * (t / 3.2) ** 2, 1.4), t => (t / 3.2) ** 2.2 * (t < 3.15 ? 1 : 0)), 1.6], [osc(3.2, t => 73.4 * 2 ** (t / 3.2), t => (t / 3.2) ** 2 * (t < 3.15 ? .6 : 0), saw), .6]), .3, 1.8, 1)),
+});
+/* ---------- the writing ---------- */
+const st = n => 2 ** (n / 12), CH = { calm: [[0, 3, 7, 14], [-4, 3, 7, 12], [3, 7, 10, 14], [-2, 5, 9, 14]], space: [[0, 7, 14, 15], [-4, 3, 10, 14], [-7, 3, 5, 12], [-2, 5, 12, 14]], fight: [[0, 3, 7, 12], [0, 3, 7, 12], [-4, 0, 3, 8], [-2, 2, 5, 10]], boss: [[0, 3, 7, 12], [1, 5, 8, 13], [0, 3, 6, 12], [-4, 0, 3, 8]] };
+// one theme in four phrases: [step in the bar, scale degree in semitones above D, length]
+const TH = [[[0, 7, 6], [6, 12, 2], [8, 10, 6]], [[0, 8, 6], [6, 7, 2], [8, 3, 8]], [[0, 5, 4], [4, 7, 4], [8, 10, 4], [12, 14, 4]], [[0, 12, 12]], [[0, 7, 6], [6, 12, 2], [8, 15, 6]], [[0, 14, 4], [4, 12, 4], [8, 10, 8]], [[0, 8, 6], [6, 10, 2], [8, 7, 8]], [[0, 2, 14]]];
+let next = 0, n = 0, mode = 'calm', bpm = 84, wet = 1; A.heat = 0;
+const hit = (k, t, g, r = 1, pan = 0, rev = 0) => { const c = A.ctx, b = A.buffer(k); if (!b || g <= 0) return; const s = c.createBufferSource(), v = c.createGain(), p = c.createStereoPanner(); s.buffer = b; s.playbackRate.value = r; v.gain.value = g; p.pan.value = pan; s.connect(v).connect(p).connect(A.bus.music); let w; if (rev) { w = c.createGain(); w.gain.value = rev; p.connect(w).connect(A.bus.mrev); } s.start(t); s.onended = () => { p.disconnect(); w?.disconnect(); }; };
+const hold = (k, t, dur, g, r, pan, rev, a = 1.1) => { const c = A.ctx, b = A.buffer(k); if (!b) return; const s = c.createBufferSource(), v = c.createGain(), p = c.createStereoPanner(), w = c.createGain(); s.buffer = b; s.loop = true; s.playbackRate.value = r; v.gain.value = 0; v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(g, t + a); v.gain.setValueAtTime(g, Math.max(t + a, t + dur - .2)); v.gain.linearRampToValueAtTime(0, t + dur + a); p.pan.value = pan; w.gain.value = rev; s.connect(v).connect(p).connect(A.bus.music); p.connect(w).connect(A.bus.mrev); s.start(t, Math.random() * 3); s.stop(t + dur + a + .05); s.onended = () => { p.disconnect(); w.disconnect(); }; };
+const pickMode = () => { const h = A.heat; return h > 1.5 ? 'boss' : h > .5 ? 'fight' : G.orbit?.on ? 'space' : 'calm'; };
+const bar = t => { const m = pickMode(); if (m !== mode) { const up = m === 'fight' || m === 'boss'; if (up && mode !== 'boss') hit('mMet', t, .5, 1, 0, .5); mode = m; n = 0; } bpm = { calm: 84, space: 66, fight: 138, boss: 146 }[mode]; };
+A.score = { get mode() { return mode; }, begin: (t = A.ctx.currentTime + .15) => { next = t; n = 0; },
+  run: until => { if (next < A.ctx.currentTime - .3) next = A.ctx.currentTime + .05; let guard = 0; while (next < until && guard++ < 4000) { const s16 = n % 16; if (s16 === 0) bar(next); step(next, n % 16, Math.floor(n / 16)); next += 60 / bpm / 4; n++; } } };
+const step = (t, s, b) => { const ch = CH[mode][Math.floor(b / (mode === 'calm' || mode === 'space' ? 2 : 1)) % 4], r = Math.random, four = 60 / bpm * 4;
+  if (mode === 'calm' || mode === 'space') { const sp = mode === 'space';
+    // long chords that overlap, a low root, and now and then the theme on the keys
+    if (s === 0 && b % 2 === 0) { const len = four * 2; ch.forEach((c, i) => hold(sp ? 'mAir' : 'mStr', t, len, (sp ? .15 : .12) * (i === 3 ? .7 : 1), st(c), [-.5, .3, -.15, .55][i], .5, 1.6)); if (sp) ch.slice(0, 2).forEach((c, i) => hold('mStr', t, len, .07, st(c), i ? .5 : -.5, .5, 1.6)); hit('mSub', t, .30, st(ch[0])); }
+    const play = b % 16 >= 4 && b % 16 < 12, ph = TH[b % 8]; if (play) for (const [at, d] of ph) if (at === s) hit('mKey', t + r() * .012, .26, st(d + (sp ? 0 : 0)), .1, .55);
+    if (!sp && b % 16 >= 8 && s % 4 === 2) hit('mArp', t, .045, st(ch[(s >> 2) % 4] + 12), s > 8 ? .5 : -.5, .7); if (!play && s === 6 && r() < .55) hit('mKey', t, .13, st(ch[1 + (r() * 3 | 0)] + 12), r() - .5, .8); return; }
+  const hard = mode === 'boss', sec = Math.floor(b / 8) % 3, full = sec > 0 || hard;
+  // pulse: the bass walks on sixteenths with its accents moved off the beat
+  const acc = [1, 0, .5, .7, 0, .8, .5, 0, 1, 0, .5, .7, 0, .8, .6, .5][s]; if (acc) hit('mBass', t, .29 * acc, st(ch[0] + (s === 13 ? 12 : s === 15 ? 7 : 0))); if (s === 0) hit('mSub', t, .24, st(ch[0]));
+  if (s === 0 || s === 10 || (hard && s === 6) || (b % 4 === 3 && s > 11 && s % 2 === 0)) hit('mTai', t, s ? .5 : .75, s === 10 ? 1.1 : 1, 0, .18); if (full && (s === 4 || s === 12)) hit('mSnr', t, .34, 1, .08, .12); if (full && (s === 7 || s === 15) && r() < .5) hit('mSnr', t, .10, 1.1, .08);
+  if ([3, 6, 11, 14].includes(s) && r() < .8) hit('mTom', t, .18 + r() * .08, [1, 1.19, .89][r() * 3 | 0], s > 8 ? .5 : -.5, .15); if (full || s % 4 === 2) hit('mHat', t, s % 4 === 2 ? .13 : .06, 1, .3); if (hard) hit('mShk', t, s % 2 ? .05 : .09, 1, -.4);
+  if (s === 0) ch.slice(1).forEach((c, i) => hold('mStr', t, four, .085, st(c), [-.6, .1, .6][i], .35, .12)); if (full && s % 2 === 0) hit('mArp', t, .075, st(ch[[0, 2, 1, 3, 2, 1, 3, 2][s >> 1]] + 12), Math.sin(b + s * .4) * .6, .4);
+  if (full && s === 0 && b % 2 === 0) { hit('mBrs', t, .20, st(ch[0]), -.2, .4); hit('mBrs', t, .15, st(ch[2]), .3, .4); } if (sec === 2) for (const [at, d] of TH[b % 8]) if (at === s) { hit('mBrs', t, .22, st(d), .1, .45); hit('mKey', t, .16, st(d + 12), -.1, .5); }
+  if (b % 8 === 7 && s === 0) hit('mRise', t, .13, 3.2 / Math.max(1, four)); if (b % 8 === 0 && s === 0) hit('mMet', t, .24, 1, .4, .5); };
+})();

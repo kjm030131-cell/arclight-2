@@ -46,7 +46,7 @@
   </section>
 </main>
 <section id="nav" hidden><canvas id="chart"></canvas><div class="side"><div class="top"><h2>지도</h2><b id="navC"></b></div><div class="tabs" id="navTabs"><button data-tab="earth">지구</button><button data-tab="space">우주</button></div><div id="quests"></div><b id="navName"></b><p id="navInfo"></p><button id="navAuto" class="main">자동 비행</button><button id="navGo">목적지만 표시</button><button id="navJump">바로 그곳에서 시작</button><div class="row"><button id="navIn">확대</button><button id="navOut">축소</button></div><button id="navClose">닫기</button><small>위성 사진: Copernicus Sentinel-2 (2026). 건물, 물길, 행정구역: Overture Maps Foundation, OpenStreetMap 기여자. 고도: Mapzen 지형 타일 (SRTM 등). 지구: NASA Blue Marble, Black Marble. 구름: three-globe (MIT)</small></div></section>
-<section id="dock" hidden><div class="top"><h2 id="dockT"></h2><b id="dockC"></b></div><p id="dockS"></p><div class="tabs" id="dockTabs"></div><div id="dockL"></div><button id="dockGo" class="main">출발</button></section>
+<section id="dock" hidden><div class="top"><h2 id="dockT"></h2><b id="dockC"></b></div><p id="dockS"></p><div class="tabs" id="dockTabs"></div><div id="dockL"></div><button id="dockGo" class="main">출발</button><button id="dockWalk" hidden>갑판에서 걸어 나가기</button></section>
 <section id="simload" hidden><p id="simloadT">지도를 불러오는 중</p></section>
 <section id="pause"><h2>일시 정지</h2><button id="resume" class="main">계속</button><div class="row"><button data-open="help">조작법</button><button data-open="opts">설정</button><button id="quit">격납고로</button></div></section>
 <section id="result"><h2 id="rTitle"></h2><p id="rRank"></p><dl id="rRows"></dl><button id="retry" class="main">이 구간부터 다시</button><div class="row"><button id="again">처음부터</button><button id="home">격납고로</button></div></section>
@@ -67,7 +67,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 window.THREE = { ...THREE, mergeGeometries, UnrealBloomPass };
 const put = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.body.append(s); });
 await Promise.all([put('skin/arclight.js'), put('skin/pit.js'), put('skin/font.js')]); await window.FONTS;
-for (const f of ['core', 'keys', 'world', 'fx', 'models', 'blade', 'frames', 'forge', 'skin', 'ta07', 'line', 'heavy', 'argos', 'undertow', 'weapons', 'combat', 'player', 'arms', 'duel', 'ace', 'pilot', 'chase', 'tub', 'cockpit', 'avionics', 'desk', 'hud', 'audio', 'threat', 'hangar', 'board', 'mission', 'koreadata', 'korea', 'city', 'town', 'rail', 'markdata', 'marks', 'orbit', 'sim', 'skiff', 'wing', 'gear', 'saga', 'main', 'dev'])
+for (const f of ['core', 'keys', 'world', 'fx', 'models', 'blade', 'frames', 'forge', 'skin', 'ta07', 'line', 'heavy', 'argos', 'undertow', 'weapons', 'combat', 'player', 'arms', 'duel', 'ace', 'pilot', 'chase', 'tub', 'cockpit', 'avionics', 'desk', 'hud', 'sfx', 'audio', 'score', 'threat', 'hangar', 'board', 'mission', 'koreadata', 'korea', 'city', 'town', 'rail', 'markdata', 'marks', 'orbit', 'catapult', 'sim', 'skiff', 'wing', 'gear', 'saga', 'main', 'dev'])
   await put(`js/${f}.js`);
 </script>
 </body>
