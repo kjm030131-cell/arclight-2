@@ -19,6 +19,7 @@ B.kill = e => B.earn(({ wisp: 60, mang: 300, jang: 5000 })[e.kind] || 0);
 const SRC = { A: 'A', B: 'B', S: 'S', L: 'L' }, mats = {};
 B.paint = () => { const r = P.mech; if (!r || !r.frame) return; const pal = G.models.palettes[r.frame], id = r.frame, want = B.world || B.show ? D.paint[id] || {} : {}, mine = mats[id] ||= {}; if (!r.tagged || r.taggedGun !== r.gun) { r.root.traverse(o => { if (!o.isMesh || o.userData.slot !== undefined) return; o.userData.slot = null; for (const k in SRC) if (o.material === pal[k]) { o.userData.slot = k; o.userData.base = o.material; break; } }); r.tagged = true; r.taggedGun = r.gun; }
   for (const k in SRC) { const c = want[k]; if (!c) continue; const m = mine[k] ||= pal[k].clone(); if (pal[k].onBeforeCompile) m.onBeforeCompile = pal[k].onBeforeCompile; m.color.set(c); if (k === 'L') m.color.multiplyScalar(2.6); }
+  G.models.skin.paint(r, want.A, want.B);
   r.root.traverse(o => { if (o.isMesh && o.userData.slot) o.material = want[o.userData.slot] ? mine[o.userData.slot] : o.userData.base; }); const l = want.L; P.beamC = l ? new T.Color(l).multiplyScalar(3.4).toArray().map(v => v + .5) : null; };
 let parts = null;
 B.off = () => { B.world = B.show = false; if (parts) { for (const k in parts) G.PARTS[k][1] = parts[k]; parts = null; } P.gk = 1; P.upMag = P.upEng = P.upLock = 0; };

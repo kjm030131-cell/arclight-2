@@ -65,8 +65,10 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 window.THREE = { ...THREE, mergeGeometries, UnrealBloomPass };
-for (const f of ['core', 'keys', 'world', 'fx', 'models', 'blade', 'frames', 'forge', 'ta07', 'line', 'heavy', 'argos', 'undertow', 'weapons', 'combat', 'player', 'arms', 'duel', 'ace', 'pilot', 'chase', 'cockpit', 'avionics', 'hud', 'audio', 'threat', 'hangar', 'board', 'mission', 'koreadata', 'korea', 'city', 'town', 'orbit', 'sim', 'skiff', 'wing', 'gear', 'saga', 'main', 'dev'])
-  await new Promise((ok, no) => { const s = document.createElement('script'); s.src = `js/${f}.js`; s.onload = ok; s.onerror = no; document.body.append(s); });
+const put = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.body.append(s); });
+await put('skin/arclight.js');
+for (const f of ['core', 'keys', 'world', 'fx', 'models', 'blade', 'frames', 'forge', 'skin', 'ta07', 'line', 'heavy', 'argos', 'undertow', 'weapons', 'combat', 'player', 'arms', 'duel', 'ace', 'pilot', 'chase', 'cockpit', 'avionics', 'hud', 'audio', 'threat', 'hangar', 'board', 'mission', 'koreadata', 'korea', 'city', 'town', 'orbit', 'sim', 'skiff', 'wing', 'gear', 'saga', 'main', 'dev'])
+  await put(`js/${f}.js`);
 </script>
 </body>
 </html>

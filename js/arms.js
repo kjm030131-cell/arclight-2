@@ -17,7 +17,7 @@ const model = id => {
   return k.build();
 };
 /* head guns: a slim twin-barrel housing on each temple, one pair for every frame */
-const HEAD = { arclight: [.5, -.02, -.12], nightjar: [.45, -.05, -.1], falcon: [.63, .0, -.1], longshore: [.5, -.1, -.1], breakwater: [.52, .0, -.22] };
+const HEAD = { arclight: [.69, .72, -.24], nightjar: [.45, -.05, -.1], falcon: [.63, .0, -.1], longshore: [.5, -.1, -.1], breakwater: [.52, .0, -.22] };
 const vulcan = () => {
   const h = P.mech.p.head, at = HEAD[raw.id] || HEAD.arclight; if (h.getObjectByName('vulcan')) return; const m = G.mat, k = new G.Kit(.4);
   for (const s of [-1, 1]) { const x = s * at[0], y = at[1], z = at[2]; k.box(m.dark, .17, .3, .62, x, y, z + .06, 0, 0, 0, .04); k.box(m.ash, .19, .1, .4, x + s * .015, y + .13, z + .1, 0, 0, 0, .03); for (const e of [-1, 1]) { k.cyl(m.iron, .038, .044, .5, x, y + e * .07 - .02, z - .4, Math.PI / 2, 0, 0, 12, true); k.cyl(m.steel, .052, .052, .07, x, y + e * .07 - .02, z - .62, Math.PI / 2, 0, 0, 12, true); } }
