@@ -86,7 +86,7 @@ class Enemy {
   constructor(kind, p) {
     Object.assign(this, { kind, k: KIND[kind], name: KIND[kind].name, pos: p.clone(), vel: V(), alive: true, t: R(0, 9), goal: p.clone(), goalT: 0, fireT: R(1.5, 3.4), yaw: 0, pitch: 0, stag: 0, mel: -1, mode: 'hop', hopT: 0, side: 1, phase: 0, recoil: 0, push: V(), aimB: V(), spring: 0, sv: 0, lost: false, thr: 0 });
     this.max = this.hp = this.k.hp * G.diff.hp * (C.tough || 1); this.radius = this.k.r; this.m = G.models[kind](); this.root = this.m.root; this.root.position.copy(p); G.scene.add(this.root);
-    this.ribs = kind === 'jang' ? [] : this.m.flames.slice(0, 2).map(() => G.fx.ribbon(kind === 'wisp' ? [.2, .5, 1.7] : [1.8, .5, .12], .5, .5));
+    this.ribs = kind === 'jang' ? [] : this.m.flames.slice(0, 2).map(() => G.fx.ribbon(kind === 'wisp' ? [1.5, .4, .25] : [1.8, .5, .12], .5, .5));
     if (this.m.plates) for (const q of this.m.plates) { q.visible = true; q.userData.hp = 260 * G.diff.hp; }
   }
   mid() { const v = this.pos.clone(); if (this.kind === 'mang') v.y += 2.6; if (this.kind === 'jang') v.y += 5; return v; }
@@ -167,7 +167,7 @@ class Enemy {
     if (P.alive && G.phase === 'fight' && this.mode !== 'duel') kind === 'jang' ? this.bossFire(dt, t1.copy(P.pos).sub(this.pos), D) : this.fire(dt, D);
   }
   muz() { return this.m.muzzle ? this.m.muzzle.getWorldPosition(V()) : this.pos.clone().addScaledVector(G.fwd(this.yaw, this.pitch), 3); }
-  shoot(sp, err, dmg, w) { const p = this.muz(), P = G.player, d = P.pos.distanceTo(p), w8 = G.wing && G.wing.mark(this), dir = (w8 ? w8.pos.clone().addScaledVector(w8.vel, d / sp) : P.pos.clone().addScaledVector(P.vel, d / sp * R(.7, 1.05))).add(new T.Vector3(R(-1, 1), R(-1, 1), R(-1, 1)).multiplyScalar(d * err)).sub(p).normalize(); C.bolt({ p, v: dir.multiplyScalar(sp), dmg: dmg * G.diff.dmg, w, len: 20, c: this.kind === 'wisp' ? [.5, 1.3, 3.4] : [4, 1.1, .3], life: 2.6 }); this.recoil = 1; G.fx.flash(p, 3.4, [5, 1.8, .5], .08); G.audio.play('raiderShot', { pos: this.pos, gain: .8, rate: R(.9, 1.1) }); }
+  shoot(sp, err, dmg, w) { const p = this.muz(), P = G.player, d = P.pos.distanceTo(p), w8 = G.wing && G.wing.mark(this), dir = (w8 ? w8.pos.clone().addScaledVector(w8.vel, d / sp) : P.pos.clone().addScaledVector(P.vel, d / sp * R(.7, 1.05))).add(new T.Vector3(R(-1, 1), R(-1, 1), R(-1, 1)).multiplyScalar(d * err)).sub(p).normalize(); C.bolt({ p, v: dir.multiplyScalar(sp), dmg: dmg * G.diff.dmg, w, len: 20, c: this.kind === 'wisp' ? [4, .55, .5] : [4, 1.1, .3], life: 2.6 }); this.recoil = 1; G.fx.flash(p, 3.4, [5, 1.8, .5], .08); G.audio.play('raiderShot', { pos: this.pos, gain: .8, rate: R(.9, 1.1) }); }
   fire(dt, D) {
     const w = this.kind === 'wisp'; this.fireT -= dt; if (this.burst > 0) { this.threat = 3; if ((this.bT -= dt) < 0) { this.burst--; this.bT = w ? .16 : .3; this.shoot(w ? 380 : 560, G.diff.err, w ? 3 : 8, w ? .24 : .5); } return; }
     if (this.nx === undefined) this.nx = !w && Math.random() < .3 ? 'msl' : 'gun'; const see = D < 520 && (this.fireT > 1.3 || (this.look = (this.look || 0) - dt) > 0 ? this.seen : (this.look = .2, this.seen = W().los(this.muz(), G.player.pos))); this.threat = !see ? 1 : this.fireT < (this.nx === 'msl' ? 1.1 : .5) ? 3 : this.fireT < 1.3 ? 2 : 1;

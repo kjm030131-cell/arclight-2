@@ -76,7 +76,7 @@ F.update = (dt, cam) => {
   F.fire.update(dt); F.smoke.update(dt); wreck(dt); ribbons(dt, cam.position);
   for (const l of F.lights) l.intensity = l.intensity < 1 ? 0 : l.intensity * Math.exp(-l.userData.k * dt);
   for (const b of F.beams) if (b.visible && (b.ttl -= dt) < 0) b.visible = false;
-  let n = 0; for (const s of G.shots) { if (n >= 240) break; v.copy(s.v).normalize(); Qn.setFromUnitVectors(Z, v); M.compose(s.p, Qn, S.set(s.w, s.w, s.len)); F.bolt.setMatrixAt(n, M); F.bolt.setColorAt(n, col.setRGB(...s.c)); const g = s.pd ? 1.8 : 3.4; M.compose(s.p, Qn, S.set(s.w * g, s.w * g, s.len * 1.12)); F.glow.setMatrixAt(n, M); F.glow.setColorAt(n, col); n++; }
+  let n = 0; const CAMP = G.camera.position; for (const s of G.shots) { if (n >= 240) break; v.copy(s.v).normalize(); Qn.setFromUnitVectors(Z, v); /* a round that passes the eye stays a streak and never fills the screen */ S.copy(CAMP).sub(s.p); const al = Math.max(-s.len / 2, Math.min(s.len / 2, S.dot(v))), nr = Math.min(1, S.addScaledVector(v, -al).length() * .035 / s.w); M.compose(s.p, Qn, S.set(s.w * nr, s.w * nr, s.len)); F.bolt.setMatrixAt(n, M); F.bolt.setColorAt(n, col.setRGB(...s.c)); const g = (s.pd ? 1.8 : 3.4) * nr; M.compose(s.p, Qn, S.set(s.w * g, s.w * g, s.len * 1.12)); F.glow.setMatrixAt(n, M); F.glow.setColorAt(n, col); n++; }
   F.glow.count = n; F.glow.instanceMatrix.needsUpdate = true; F.glow.instanceColor.needsUpdate = true;
   F.bolt.count = n; F.bolt.instanceMatrix.needsUpdate = true; F.bolt.instanceColor.needsUpdate = true;
 };
