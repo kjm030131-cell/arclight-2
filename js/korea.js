@@ -9,12 +9,12 @@ K.geo = (x, z) => [(x / S + TX) / 1024 * 360 - 180, Math.atan(Math.sinh(Math.PI 
 const D = K.data = window.KOREA, have = new Set(D.tiles), sharp = new Set(D.sharp), key = (x, y) => x + y * 32;
 
 /* ---------- light and air shared by every surface ---------- */
-const U = K.u = { uSunD: null, uDayK: { value: 1 }, uLitK: { value: 0 }, uHaze: { value: 1 / 52000 }, uT: { value: 0 }, uFar: { value: 0 }, uTown: { value: null }, uLu: { value: null }, uTB: { value: 1 }, uTC: { value: new T.Vector2(1e9, 1e9) }, uTM: { value: new T.Vector2() }, uPort: { value: new T.Vector2(1e9, 1e9) } };
-const AIR = `uniform vec3 uSunD,uSunC,uZen,uHor,uHorB; uniform float uDay,uDayK,uLitK,uHaze,uT; uniform sampler2D uNoise;
+const U = K.u = { uSunD: null, uDayK: { value: 1 }, uLitK: { value: 0 }, uHaze: { value: 1 / 52000 }, uT: { value: 0 }, uFar: { value: 0 }, uRain: { value: 0 }, uTown: { value: null }, uLu: { value: null }, uTB: { value: 1 }, uTC: { value: new T.Vector2(1e9, 1e9) }, uTM: { value: new T.Vector2() }, uPort: { value: new T.Vector2(1e9, 1e9) } };
+const AIR = `uniform vec3 uSunD,uSunC,uZen,uHor,uHorB; uniform float uDay,uDayK,uLitK,uHaze,uT,uRain; uniform sampler2D uNoise;
   vec3 airCol(vec3 d){ if(uDay<=0.) return vec3(.0075,.0085,.0125); vec2 a=normalize(d.xz+1e-4); vec3 h=mix(uHorB,uHor,pow(dot(a,normalize(uSunD.xz))*.5+.5,1.6)); return h*.93+uSunC*pow(max(dot(d,uSunD),0.),9.)*.03; }
   vec3 air(vec3 c,vec3 w){ vec3 r=w-cameraPosition; float l=length(r), H=2600., y0=max(cameraPosition.y,0.), y1=max(w.y,0.), dy=y1-y0; float od=abs(dy)<8.?exp(-y0/H):H*(exp(-y0/H)-exp(-y1/H))/dy; float f=1.-exp(-l*uHaze*od); return mix(c,airCol(r/l),clamp(f,0.,1.)); }`;
 const BEND = `vec2 bd=(modelMatrix*vec4(transformed,1.)).xz-cameraPosition.xz; transformed.y-=dot(bd,bd)/12742000.;`;
-const shared = s => { Object.assign(s.uniforms, { uSunD: G.world.u.uSunD, uSunC: G.world.u.uSunC, uZen: G.world.u.uZen, uHor: G.world.u.uHor, uHorB: G.world.u.uHorB, uDay: G.world.u.uDay, uNoise: G.world.u.uNoise, uDayK: U.uDayK, uLitK: U.uLitK, uHaze: U.uHaze, uT: U.uT, uTown: U.uTown, uLu: U.uLu, uTB: U.uTB, uTC: U.uTC, uTM: U.uTM, uPort: U.uPort }); };
+const shared = s => { Object.assign(s.uniforms, { uSunD: G.world.u.uSunD, uSunC: G.world.u.uSunC, uZen: G.world.u.uZen, uHor: G.world.u.uHor, uHorB: G.world.u.uHorB, uDay: G.world.u.uDay, uNoise: G.world.u.uNoise, uDayK: U.uDayK, uLitK: U.uLitK, uHaze: U.uHaze, uT: U.uT, uRain: U.uRain, uTown: U.uTown, uLu: U.uLu, uTB: U.uTB, uTC: U.uTC, uTM: U.uTM, uPort: U.uPort }); };
 
 /* ---------- ground: the picture, a water mask, and grain that appears as you come down to it ---------- */
 const groundMat = (tex, far) => {
@@ -73,6 +73,8 @@ const groundMat = (tex, far) => {
         vec3 w=gBody*(uDay>0.?uSunC*.36+uZen*.8:vec3(.02))*(.8+n.x*.9)*(1.-fr)+sky*fr+uSunC*sp*step(.01,uDay);
         w+=vec3(1.,.6,.3)*uLitK*smoothstep(.05,.5,den)*.05*(1.+n.x*4.);
         outgoingLight=mix(outgoingLight,w,gWat); }
+      if(uRain>.01&&gWat<.9){ vec3 I=(vW-cameraPosition)/dist; float cv=max(-I.y,0.), fr=.03+.97*pow(1.-cv,5.); fr=min(fr,.5); float pud=smoothstep(.50,.62,n2*.7+n1*.3)*(1.-green)*(1.-smoothstep(4.,20.,fw)); vec3 R=vec3(I.x,abs(I.y),I.z)+vec3((n4-.5)*.05,0.,(n5-.5)*.05); vec3 sk=uDay>0.?mix(airCol(normalize(vec3(R.x,0.,R.z))),uZen*1.25,pow(clamp(R.y,0.,1.),.5)):vec3(.006,.008,.012);
+        outgoingLight*=1.-uRain*(.24+.12*pud); outgoingLight+=sk*fr*uRain*(.20+.80*pud)*(1.-green*.8)*(1.-gWat); }
       outgoingLight+=gGlow; outgoingLight=air(outgoingLight,vW);
       #include <opaque_fragment>`); };
   m.customProgramCacheKey = () => 'krg' + (far ? 1 : 0); return m; };

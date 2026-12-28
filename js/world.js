@@ -350,10 +350,10 @@ function sky() {
 
   const N = G.quality === 'low' ? 2500 : 6500, g = new T.InstancedBufferGeometry(), a = new Float32Array(N * 3); for (let i = 0; i < a.length; i++) a[i] = Math.random();
   g.setAttribute('position', new T.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 0, 0, 1, 1, 0, -1, 1, 0], 3)); g.setAttribute('aP', new T.InstancedBufferAttribute(a, 3)); g.instanceCount = N;
-  W.rainU = { uT: { value: 0 }, uV: { value: new T.Vector3() }, uC: { value: new T.Vector3() }, uFlash: W.u.uFlash, uWet: W.u.uWet, uDay: W.u.uDay };
-  const rm = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: W.rainU,
-    vertexShader: `attribute vec3 aP; uniform float uT; uniform vec3 uV,uC; varying float vA; varying float vY; void main(){ vec3 B=vec3(70.,50.,70.); vec3 w=vec3(4.,-34.,2.); vec3 p=aP*B+w*uT*(.85+.3*aP.x); p=mod(p-uC,B)-B*.5+uC; vec3 v=w-uV; vec3 a=p, b=p-v*.022; vec4 A=viewMatrix*vec4(a,1.),C=viewMatrix*vec4(b,1.); vec2 d=normalize(C.xy/-min(C.z,-.1)-A.xy/-min(A.z,-.1)+1e-5); vec4 q=mix(A,C,position.y); q.xy+=vec2(-d.y,d.x)*position.x*(.006+.0011*-q.z); vA=smoothstep(1.,6.,-q.z)*(1.-smoothstep(22.,36.,-q.z)); vY=position.y; gl_Position=projectionMatrix*q; }`,
-    fragmentShader: 'varying float vA,vY; uniform float uFlash,uWet,uDay; void main(){ gl_FragColor=vec4(vec3(.42,.5,.58)*vA*(.04+uFlash*.25+.10*uDay)*uWet*(.4+vY*.6),1.); }' });
+  W.rainU = { uS: { value: 1 }, uRk: { value: 1 }, uT: { value: 0 }, uV: { value: new T.Vector3() }, uC: { value: new T.Vector3() }, uFlash: W.u.uFlash, uWet: W.u.uWet, uDay: W.u.uDay };
+  const rm = new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: W.rainU,
+    vertexShader: `attribute vec3 aP; uniform float uT,uS; uniform vec3 uV,uC; varying float vA; varying float vY; void main(){ vec3 B=vec3(70.,50.,70.)*uS; vec3 w=vec3(4.,-34.,2.); vec3 p=aP*B+w*uT*(.85+.3*aP.x); p=mod(p-uC,B)-B*.5+uC; vec3 v=w-uV; vec3 a=p, b=p-v*.022*uS; vec4 A=viewMatrix*vec4(a,1.),C=viewMatrix*vec4(b,1.); vec2 d=normalize(C.xy/-min(C.z,-.1)-A.xy/-min(A.z,-.1)+1e-5); vec4 q=mix(A,C,position.y); q.xy+=vec2(-d.y,d.x)*position.x*(.006+.0011*-q.z); vA=smoothstep(1.,6.,-q.z)*(1.-smoothstep(22.*uS,36.*uS,-q.z)); vY=position.y; gl_Position=projectionMatrix*q; }`,
+    fragmentShader: 'varying float vA,vY; uniform float uFlash,uWet,uDay,uRk; void main(){ gl_FragColor=vec4(vec3(.42,.5,.58)*uRk*vA*(.04+uFlash*.25+.10*uDay)*uWet*(.4+vY*.6),1.); }' });
   W.rain = new T.Mesh(g, rm); W.rain.frustumCulled = false; W.scene.add(W.rain);
 }
 

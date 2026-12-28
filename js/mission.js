@@ -1,7 +1,7 @@
 // mission.js : sortie script, checkpoints, results
 (() => {
 const T = window.THREE, G = window.G, M = G.mission = { way: null, stage: 0 }, $ = i => document.getElementById(i);
-G.DIFF = { easy: { label: '훈련', hp: .75, dmg: .5, err: .06, rate: 1.4 }, normal: { label: '실전', hp: 1, dmg: 1.2, err: .035, rate: 1 }, hard: { label: '악천후', hp: 1.25, dmg: 1.8, err: .018, rate: .72 } }; G.diff = G.DIFF.normal;
+G.DIFF = { easy: { label: '훈련', hp: .75, dmg: .5, err: .06, rate: 1.4 }, normal: { label: '실전', hp: 1, dmg: 1.2, err: .035, rate: 1 }, hard: { label: '정예', hp: 1.25, dmg: 1.8, err: .018, rate: .72 } }; G.diff = G.DIFF.normal;
 const near = (r, h = 90, k = 0) => { const P = G.player, a = P.aimYaw + k + (Math.random() - .5) * .9; return new T.Vector3(G.clamp(P.pos.x - Math.sin(a) * r, -1050, 1050), h + Math.random() * 60, G.clamp(P.pos.z - Math.cos(a) * r, -960, 1400)); };
 const wave = (k, n, r, h) => { for (let i = 0; i < n; i++) G.combat.spawn(k, near(r + Math.random() * 120, h, (i - (n - 1) / 2) * .3)); };
 const clear = () => G.enemies.length === 0, resupply = () => { const P = G.player; P.flares = 4; P.kits = 2; P.darts = P.F.darts; G.arms.refill(); G.guns.fill(); for (const k in P.hp) P.hp[k] = Math.min(G.PARTS[k][1], P.hp[k] + G.PARTS[k][1] * .45); G.audio.play('ready', { gain: .6 }); G.hud.alert('재보급 완료. 장갑 일부 복구'); };

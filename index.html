@@ -42,8 +42,8 @@
     <div id="duelOpts"><label>상대<select id="foe"><option value="random">무작위</option><option value="arclight">ARCLIGHT</option><option value="nightjar">SWIFT</option><option value="falcon">HALCYON</option><option value="longshore">LONGSHORE</option><option value="breakwater">BREAKWATER</option></select></label><label>장소<select id="arena"><option value="bay">앞바다</option><option value="flat">습지</option><option value="street">침수 거리</option></select></label></div>
     <div id="simOpts"><label>출발지<select id="from"></select></label><p id="fromText"></p></div>
     <div id="worldOpts"><p id="worldText"></p><button id="worldReset">진행 초기화</button></div>
-    <h3>시간대</h3><fieldset><label><input type="radio" name="tod" value="day" checked><span>낮</span></label><label><input type="radio" name="tod" value="dusk"><span>노을</span></label><label><input type="radio" name="tod" value="night"><span>밤</span></label></fieldset>
-    <h3 class="diff">난이도</h3><fieldset class="diff"><label><input type="radio" name="diff" value="easy"><span>훈련</span></label><label><input type="radio" name="diff" value="normal" checked><span>실전</span></label><label><input type="radio" name="diff" value="hard"><span>악천후</span></label></fieldset>
+    <h3>시간대</h3><fieldset><label><input type="radio" name="tod" value="day" checked><span>낮</span></label><label><input type="radio" name="tod" value="dusk"><span>노을</span></label><label><input type="radio" name="tod" value="night"><span>밤</span></label></fieldset><h3 class="wx">날씨</h3><fieldset class="wx"><label><input type="radio" name="wx" value="auto" checked><span>자동</span></label><label><input type="radio" name="wx" value="clear"><span>맑음</span></label><label><input type="radio" name="wx" value="rain"><span>비</span></label></fieldset>
+    <h3 class="diff">난이도</h3><fieldset class="diff"><label><input type="radio" name="diff" value="easy"><span>훈련</span></label><label><input type="radio" name="diff" value="normal" checked><span>실전</span></label><label><input type="radio" name="diff" value="hard"><span>정예</span></label></fieldset>
     <button class="main" data-go="home">선택 완료</button>
   </section>
 </main>
@@ -70,7 +70,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 window.THREE = { ...THREE, mergeGeometries, UnrealBloomPass };
 const put = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.body.append(s); });
 await Promise.all([put('skin/arclight.js'), put('skin/pit.js'), put('skin/carrier.js'), put('skin/arms.js'), put('skin/crew.js'), put('skin/font.js')]); await window.FONTS;
-for (const f of ['core', 'keys', 'world', 'fx', 'models', 'burn', 'blade', 'frames', 'forge', 'skin', 'ta07', 'line', 'heavy', 'argos', 'undertow', 'weapons', 'combat', 'player', 'arms', 'sword', 'roles', 'duel', 'ace', 'pilot', 'chase', 'tub', 'cockpit', 'avionics', 'desk', 'hud', 'sfx', 'classic', 'audio', 'score', 'threat', 'hangar', 'board', 'mission', 'koreadata', 'korea', 'city', 'town', 'rail', 'markdata', 'marks', 'orbit', 'catapult', 'sim', 'skiff', 'wreck', 'wear', 'wing', 'gear', 'saga', 'tale', 'main', 'dev'])
+for (const f of ['core', 'keys', 'world', 'fx', 'models', 'burn', 'blade', 'frames', 'forge', 'skin', 'ta07', 'line', 'heavy', 'argos', 'undertow', 'weapons', 'combat', 'player', 'arms', 'sword', 'roles', 'duel', 'ace', 'pilot', 'chase', 'tub', 'cockpit', 'avionics', 'desk', 'hud', 'sfx', 'classic', 'audio', 'score', 'threat', 'hangar', 'board', 'mission', 'koreadata', 'korea', 'city', 'town', 'rail', 'markdata', 'marks', 'orbit', 'weather', 'catapult', 'sim', 'skiff', 'wreck', 'wear', 'wing', 'gear', 'saga', 'tale', 'main', 'dev'])
   await put(`js/${f}.js`);
 </script>
 </body>
