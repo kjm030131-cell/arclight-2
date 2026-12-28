@@ -13,6 +13,7 @@ const key = e => { if (!A.on) return; e.preventDefault(); e.stopImmediatePropaga
 /* ---------- what arrives after a quest ---------- */
 const MAIL = {
   s11: '대피소에서 옆자리 할머니가 귤을 나눠 주셨어. 위에서 쿵쿵 울릴 때마다 다들 네 이야기를 했어. 이름은 모르면서.',
+  s12: '친구가 그 열차에 탔대. 창밖으로 하얀 기체가 나란히 날아서 다 같이 손을 흔들었대. 혹시 봤어?',
   m1: '뉴스 봤어. 인천 앞바다에 불빛이 떨어졌대. 밥은 먹고 다니는 거지?', m2: '오늘은 하늘이 맑아서 이클립스가 보였어. 손 흔들었는데 봤어?', m3: '어젯밤에 잠깐 전기가 들어왔어! 온 동네가 소리를 질렀어. 혹시 이거, 알고 있었어?', m4: '부산 친구가 유성을 엄청 많이 봤대. 다들 소원 빌었다는데, 나는 그냥 무사하라고만 빌었어.', m5: '설악산에 불이 번쩍였다고 난리야. 답장 늦어도 되니까 읽었다는 표시만 해 줘.', m6: '전기가 하루 종일 들어와. 이제 집에 올 수 있는 거야? 방은 그대로 있어.', s8: '대전에 떨어질 뻔한 불빛이 하늘에서 사라졌대. 누군가 막아 준 거라고 다들 그래.', s10: '이상한 꿈을 꿨어. 저 위에 있는 사람들이 전부 집에 돌아가는 꿈.' };
 let queue = [], wait = 0, news = 260; const PORT = [['오늘 밤, 유성우 예보가 있습니다. 창문을 닫고, 소원은 마음껏 비셔도 좋습니다.'], ['서해안 전력 제한이 밤 11시까지 이어집니다. 따뜻하게 입고 주무세요.'], ['정부는 궤도 전선에 투입된 것은 모두 무인기라고 거듭 밝혔습니다.']];
 A.after = id => { if (MAIL[id]) queue.push([SIS, MAIL[id], 6.5]); const k = G.stats.kills; if (k > 2) queue.push([TV, `어젯밤 관측된 유성은 모두 ${k}개였습니다.`, 5]); wait = 7; };
@@ -20,11 +21,11 @@ A.after = id => { if (MAIL[id]) queue.push([SIS, MAIL[id], 6.5]); const k = G.st
 let seen = {}; try { seen = JSON.parse(localStorage.getItem('im-coach') || '{}') || {}; } catch (e) {} let gap = 0, held = 0, ft = 0; const kn = k => G.keys.name(k);
 const COACH = [
   ['fire', () => ft > 1.2, () => `좌클릭으로 사격. ${kn('w1')}, ${kn('w2')}로 총을 바꿉니다`],
-  ['guard', () => G.enemies.some(e => e.alive && e.kind === 'mang') && P.hp.core < G.PARTS.core[1] * .8, () => `${kn('guard')}를 누르고 있으면 쉴드로 막습니다. ${kn('boost')}를 짧게 누르면 회피`],
+  ['guard', () => G.enemies.some(e => e.alive && e.kind === 'mang') && P.hp.core < G.PARTS.core[1] * .8, () => `${kn('guard')} 누르고 있기: 막기. ${kn('boost')} 짧게: 회피`],
   ['flare', () => G.combat.nearest < 420, () => `미사일이 다가오면 ${kn('flare')}로 교란탄을 뿌리세요`],
-  ['saber', () => G.enemies.some(e => e.alive && e.kind === 'mang' && e.pos.distanceTo(P.pos) < 90), () => `${kn('melee')}로 광선검을 꺼내고 좌클릭으로 벱니다`],
-  ['multi', () => ft > 5 && P.darts > 0 && G.enemies.filter(e => e.alive).length > 1, () => '우클릭을 누른 채 적을 훑고 놓으면 여러 적에게 미사일이 갑니다'],
-  ['heavy', () => ft > 16, () => `${kn('heavy')}를 누르고 있다가 놓으면 차지샷이 나갑니다`],
+  ['saber', () => G.enemies.some(e => e.alive && e.kind === 'mang' && e.pos.distanceTo(P.pos) < 90), () => `${kn('melee')}로 광선검을 꺼내고 좌클릭으로 베기`],
+  ['multi', () => ft > 5 && P.darts > 0 && G.enemies.filter(e => e.alive).length > 1, () => '우클릭을 누른 채 적을 훑고 놓으면 다중 미사일'],
+  ['heavy', () => ft > 16, () => `${kn('heavy')}를 누르고 있다가 놓으면 차지샷`],
   ['fix', () => P.landed && !Z.fight && P.kits > 0 && Object.keys(P.hp).some(k => P.hp[k] < G.PARTS[k][1] * .45), () => `땅에 멈춰 서서 ${kn('fix')}를 누르면 응급 수리`]
 ];
 A.coach = dt => { ft = Z.fight ? ft + dt : 0; if (G.touch || G.padOn || P.boot < 4 || !P.alive || S.seq || (gap -= dt) > 0) return; if (document.getElementById('alert').classList.contains('on')) { gap = .4; return; } for (const [k, on, t] of COACH) if (!seen[k] && on()) { seen[k] = 1; try { localStorage.setItem('im-coach', JSON.stringify(seen)); } catch (e) {} gap = 6.5; G.hud.alert(t(), 4200); return; } };
@@ -35,7 +36,7 @@ const LOG = [
   [null, '제로 데이', '3년 전, 아르고스 연합이 헬리오스의 송전을 끊은 날. 지구는 사흘 동안 불이 꺼졌고, 전쟁이 시작되었다.'], [null, '테라 궤도방위군', '지상 국가들의 연합군. 모함 이클립스를 중심으로 헬리오스 방위선을 지킨다. 우리엘은 그 선봉 편대의 이름이다.'], [null, 'TA-07 ARCLIGHT', '테라 아머 7호기. 원격 조종을 전제로 설계했다가 조종석을 다시 넣은 첫 기체다. 그래서 가슴 해치가 이 기체에만 두 겹이다.'],
   ['m1', '재밍', '궤도 전역에 깔린 전파 교란. 먼 곳에서 기체를 조종할 수 없다. 단순한 드론만 스스로 움직이고, 나머지에는 사람이 탄다. 이것은 기밀이다.'], ['m2', '모함 이클립스', '이진태 대령이 지휘하는 테라의 기함. 전투 정보실의 최지우 중위가 우리엘 편대의 무전을 맡는다.'], ['m3', '헬리오스', '짓고 운영한 것은 아르고스의 사람들이었다. 그들은 묻는다. 우리가 만든 태양을 왜 지상이 가져가느냐고.'],
   ['m4', '유성우 예보', '격추된 기체는 대기권에서 탄다. 뉴스는 그것을 유성우라고 부른다. 관측된 유성의 수는 언제나 그날의 격추 수와 같다.'], ['m5', '바엘', '아르고스의 에이스. 헬리오스 건설 노동자의 아들로 알려져 있다. 붉은 칠은 자신을 먼저 노리라는 뜻이라고 한다.'], ['m6', '케르고그모스', '헬리오스의 전력을 직접 마시는 지휘기. 조종석이 있었지만, 처음 탄 사람이 내렸다는 기록은 없다.'],
-  ['s5', '검투기', '아르고스의 주력 유인기. 근접전을 두려워하지 않게 훈련받은 조종사가 탄다. 그들도 누군가의 가족이다.'], ['s7', '중계 위성', '재밍 속에서도 모함과 기체를 잇는 좁은 통로. 이것이 없으면 무전은 침묵한다.'], ['s9', '백 개의 눈', '아르고스의 궤도 감시위성망. 이름과 달리 실제로는 예순네 개였다. 이제 조금 더 줄었다.'], ['s10', '이름 없는 조종사', '태백산에서 구조된 아르고스 조종사는 포로 명단에 오르지 않았다. 최지우 중위는 보고서에 무인기 회수라고 적었다.'], ['s11', '강남 대피 기록', '경보에서 대피 완료까지 11분. 지하 상가에는 우산 3,200개가 남았다. 주인을 찾아간 것은 그중 절반이다.']];
+  ['s5', '검투기', '아르고스의 주력 유인기. 근접전을 두려워하지 않게 훈련받은 조종사가 탄다. 그들도 누군가의 가족이다.'], ['s7', '중계 위성', '재밍 속에서도 모함과 기체를 잇는 좁은 통로. 이것이 없으면 무전은 침묵한다.'], ['s9', '백 개의 눈', '아르고스의 궤도 감시위성망. 이름과 달리 실제로는 예순네 개였다. 이제 조금 더 줄었다.'], ['s10', '이름 없는 조종사', '태백산에서 구조된 아르고스 조종사는 포로 명단에 오르지 않았다. 최지우 중위는 보고서에 무인기 회수라고 적었다.'], ['s11', '강남 대피 기록', '경보에서 대피 완료까지 11분. 지하 상가에는 우산 3,200개가 남았다. 주인을 찾아간 것은 그중 절반이다.'], ['s12', '마지막 열차', '천안아산역을 떠난 피난 열차에는 912명이 탔다. 기관사는 운행 일지의 특이 사항 칸에 "맑음, 호위 있었음"이라고 적었다.']];
 A.html = () => { const L = LOG.filter(l => !l[0] || did(l[0])), M = Object.keys(MAIL).filter(did); return `<button data-tale="1"><b>도입부 다시 보기</b><small>전쟁이 시작된 이야기</small></button>` + L.map(l => `<div class="log"><b>${l[1]}</b>${l[2]}</div>`).join('') + M.map(k => `<div class="log"><b>${SIS}</b>${MAIL[k]}</div>`).join('') + (L.length < LOG.length ? `<div class="log"><small>아직 열리지 않은 기록 ${LOG.length - L.length}개</small></div>` : ''); };
 
 /* ---------- three more errands ---------- */
@@ -62,7 +63,20 @@ const more = [
     goal('옥상 저격형 2기 격파'); unit('gun', roof(230, 420, P.aimYaw - .5)); unit('gun', roof(230, 420, P.aimYaw + .5)); G.audio.warn('rwr2', .5, 0); yield clear; supply(); yield 1.2;
     say(OP, '골목 쪽에서 더 와요. 방패를 든 기체가 앞장섰어요. 옆이나 뒤를 노리세요.', 4.2); goal('강하 부대 격파'); unit('guard', roof(150, 260, P.aimYaw)); unit('none', roof(180, 300, P.aimYaw + 1)); unit('none', roof(180, 300, P.aimYaw - 1)); G.audio.warn('rwr2', .5, 0); yield clear; supply(); yield 1.4;
     yield* talk(ARG, '이 도시는 비가 오면 예쁘다고 들었다. 정말이군.', 4.2); say(OP, '지휘기예요. 혼자 남았는데도 물러서지 않아요.', 3.4); goal('지휘기 격파'); const b = unit('none', roof(200, 320, P.aimYaw)); b.name = '강하 지휘기'; b.max = b.hp *= 2.4; put('wisp', 3, 260, 70); yield clear; yield 1;
-    G.weather.quest = .12; yield* talk(OP, '끝났어요. 비도 그치려나 봐요. 사람들이 올라오면 제일 먼저 하늘을 볼 거예요.', 5); } }
+    G.weather.quest = .12; yield* talk(OP, '끝났어요. 비도 그치려나 봐요. 사람들이 올라오면 제일 먼저 하늘을 볼 거예요.', 5); } },
+  { id: 's12', w: 'earth', n: '마지막 열차', where: '천안아산역', p: spot(127.104, 36.794, 160), lost: '열차가 멈췄다. 승객은 대피했다. 다시 도전할 수 있다', text: '남쪽 선로가 끊겨 피난 열차 한 대가 천안아산역에 남았다. 북쪽 방호 구간까지 열차 옆을 날며 지켜라. 적을 빨리 떼어 낼수록 열차가 덜 다친다.', cr: 5500, *run() {
+    const RL = G.rail, DR = '열차 기관사'; yield () => RL.ready(); const [sx, sz] = K.ll(127.104, 36.794), t = RL.escort(sx, sz, 0, 1500, 1); if (!t) return 'lost'; t.v = 0; S.undo = () => RL.dismiss(t); const s0 = t.s, all = t.run - 260;
+    const spot2 = back => { const q = RL.spot(t, back) || RL.spot(t, 0); return q && { gx: q[0], gz: q[2], alt: q[1] + 4, dx: q[3] * t.path[t.path.length - 1][1], dz: q[4] * t.path[t.path.length - 1][1] }; }; let q = spot2(100); mark({ ...q, alt: q.alt + 20 }, '피난 열차');
+    let hp = 100, last = G.time, warned = false, spark = 0; const care = () => { const n = Math.min(.1, G.time - last); last = G.time; const c = spot2(100); if (c) { q = c; if (Z.dest) Object.assign(Z.dest, { gx: c.gx, gz: c.gz, alt: c.alt + 20 }); } let m = 0; for (const e of G.enemies) if (e.alive && Math.hypot(e.pos.x + K.ox - q.gx, e.pos.z + K.oz - q.gz) < 900) m += e.kind === 'wisp' ? .22 : .5; hp -= m * n;
+      if (m && (spark -= n) < 0) { spark = R(.25, .8); const w = spot2(R(5, 195)); if (w) { const v = V(w.gx - K.ox + R(-1.5, 1.5), w.alt + R(-1, 1), w.gz - K.oz + R(-1.5, 1.5)); G.fx.sparks(v, 12); if (Math.random() < .4) G.audio.play('clang', { pos: v, gain: .5 }); } } if (hp < 40 && !warned) { warned = true; say(DR, '객차에 불꽃이 튑니다. 아직 달릴 수 있습니다. 부탁합니다!', 3.4); } S.bar = { t: `열차 ${Math.max(0, Math.ceil(hp))}%, 방호 구간까지 ${Math.max(0, (all - (t.s - s0)) / 1000).toFixed(1)}km`, f: Math.max(0, hp / 100) }; return hp <= 0; };
+    const until = f => () => care() || f(), at = k => () => t.gone || t.s - s0 > all * k, wave = L => { for (const [kind, role, ah, sd, up] of L) { G.roles.force = role; G.combat.spawn(kind, V(q.gx - K.ox + q.dx * ah - q.dz * sd, Math.max(q.alt + up, K.floor(q.gx - K.ox + q.dx * ah - q.dz * sd, q.gz - K.oz + q.dz * ah + q.dx * sd, 1e5) + 30), q.gz - K.oz + q.dz * ah + q.dx * sd)); } G.roles.force = null; G.audio.warn('rwr2', .5, 0); };
+    say(OP, '마지막 피난 열차예요. 남쪽 선로가 끊겨서 승객이 전부 저 한 대에 탔어요.', 4.4); yield 4.6; say(DR, '여기는 기관사. 승객 912명 착석했습니다. 선로를 살피며 시속 170으로 가겠습니다.', 4.6); yield 4; t.pace = 47; goal('피난 열차 호위'); last = G.time;
+    yield until(at(.05)); if (hp > 0) { say(OP, '드론이 선로를 따라와요. 열차에서 떼어 내 주세요!', 3.4); goal('열차를 쫓는 드론 격추'); wave([['wisp', 'none', 320, 90, 70], ['wisp', 'none', 360, -80, 90], ['wisp', 'none', 260, 160, 60], ['wisp', 'none', 420, 0, 110]]); }
+    yield until(at(.28)); if (hp > 0) { say(OP, '앞쪽에 검투기 두 기! 선로를 막으려는 거예요.', 3.4); goal('선로를 막는 검투기 격파'); wave([['mang', 'none', 520, 60, 40], ['mang', 'guard', 560, -70, 40]]); }
+    yield until(at(.46)); if (hp > 0) say(DR, '위에 계신 분, 고맙습니다. 아이들이 창가에 붙어서 떨어지질 않네요.', 4.2);
+    yield until(at(.56)); if (hp > 0) { say(OP, '마지막 무리예요. 저격형이 섞여 있어요!', 3.4); goal('마지막 추격대 저지'); wave([['mang', 'gun', 620, 200, 70], ['mang', 'none', 420, -120, 50], ['wisp', 'none', 300, 80, 80], ['wisp', 'none', 330, -60, 100]]); }
+    yield until(at(1)); if (hp <= 0) return 'lost'; S.bar = null; Z.dest = null; G.mission.way = null; goal(''); if (!clear()) { goal('남은 적 격파'); yield clear; goal(''); }
+    yield* talk(DR, '방호 구간에 들어왔습니다. 912명, 모두 무사합니다.', 4.4); yield* talk(OP, hp > 70 ? '유리창 하나 안 깨졌대요. 열차가 전조등을 세 번 깜빡였어요. 고맙다는 인사래요.' : '많이 긁혔지만 끝까지 달렸어요. 열차가 전조등을 세 번 깜빡였어요. 고맙다는 인사래요.', 5); } }
 ];
 for (const m of more) Object.assign(m.p, { n: m.n, k: 'sub', q: m, sp: m.w === 'space' }); S.QUESTS.push(...more);
 S.show();
