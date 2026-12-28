@@ -27,7 +27,7 @@ P.hurt = (d, dir, type) => {
 };
 // shoulder floodlight: the only light the machine carries, follows the aim
 const beam = new T.SpotLight(0xffe6c4, 1700, 230, .3, .75, 1.35), lamp = () => { if (!beam.parent) G.scene.add(beam, beam.target); beam.position.set(-3.4, 6.4, -3.2).applyQuaternion(P.q).add(P.pos); beam.target.position.copy(beam.position).addScaledVector(P.aim || beam.position.clone().set(0, 0, -1).applyQuaternion(P.q), 60); beam.target.updateMatrixWorld(); };
-P.place = () => { const fp = G.view === 'cockpit'; E.set(P.pitch * (fp ? .82 : .22) + (P.landed ? 0 : P.push.z * .13), P.yaw, P.roll); P.q.setFromEuler(E); P.qi.copy(P.q).invert(); const r = P.mech.root; r.position.copy(P.pos); r.position.y += P.spring * .6; r.quaternion.copy(P.q); if (!fp && P.cruise > .01) { r.position.y -= 2.7 * P.cruise; r.rotateX(-.3 * P.cruise * (1 - P.form)); } if (P.form > 0) { r.position.y += (2.7 * P.cruise - 4.3) * P.form * (fp ? 0 : 1); if (!fp) r.rotateZ(-P.push.x * .3 * P.form); } lamp(); };
+P.place = () => { const fp = G.view === 'cockpit'; E.set(P.pitch * (fp ? .82 : .22) + (P.landed ? 0 : P.push.z * .13), P.yaw, P.roll); P.q.setFromEuler(E); P.qi.copy(P.q).invert(); const r = P.mech.root; r.position.copy(P.pos); r.position.y += P.spring * .6; r.quaternion.copy(P.q); if (!fp && P.cruise > .01) { r.position.y -= 2.7 * P.cruise; r.rotateX(-.3 * P.cruise * (1 - P.form)); } if (P.form > 0) { r.position.y += (2.7 * P.cruise - 4.3) * P.form * (fp ? 0 : 1); if (!fp) r.rotateZ(-P.push.x * .3 * P.form); } if (!fp && P.pdt) P.tip(P.pdt, r); G.skiff?.sit(); lamp(); };
 
 function move(dt) {
   const i = P.inp, W = G.world, on = P.boot >= 4, legs = .6 + .4 * P.frac('leg'), jets = (.6 + .4 * P.frac('wing')) * (G.guns.cur().heavy || 1);
@@ -115,12 +115,21 @@ function arms(dt) {
   }
 }
 P.update = dt => {
-  G.blade.trail(P.mech, P.mel > .3 && P.mel < .62, dt, false); P.hitT += dt; if (P.boot >= 4) P.flex += dt; if (P.alive) { move(dt); P.place(); P.pose(dt); P.mech.root.updateMatrixWorld(); if (G.sim && !G.simu.world || G.saga.seq) { P.target = P.lead = null; P.range = 0; P.lower = G.damp(P.lower, P.boot >= 4 ? .8 : 1, 5, dt); } else arms(dt); } else { P.vel.y -= 20 * dt; P.vel.multiplyScalar(Math.exp(-.6 * dt)); P.pos.addScaledVector(P.vel, dt); const f = G.world.floor(P.pos.x, P.pos.z, P.pos.y - 4) + 5; if (P.pos.y < f) { P.pos.y = f; P.vel.y *= -.2; } P.roll = G.damp(P.roll, .7, 1, dt); P.camRoll = P.roll; P.place(); P.pose(dt); }
+  G.blade.trail(P.mech, P.mel > .3 && P.mel < .62, dt, false); P.hitT += dt; if (P.boot >= 4) P.flex += dt; if (P.alive) { P.pdt = dt; move(dt); P.place(); P.pdt = 0; P.pose(dt); P.mech.root.updateMatrixWorld(); if (G.sim && !G.simu.world || G.saga.seq) { P.target = P.lead = null; P.range = 0; P.lower = G.damp(P.lower, P.boot >= 4 ? .8 : 1, 5, dt); } else arms(dt); } else { P.vel.y -= 20 * dt; P.vel.multiplyScalar(Math.exp(-.6 * dt)); P.pos.addScaledVector(P.vel, dt); const f = G.world.floor(P.pos.x, P.pos.z, P.pos.y - 4) + 5; if (P.pos.y < f) { P.pos.y = f; P.vel.y *= -.2; } P.roll = G.damp(P.roll, .7, 1, dt); P.camRoll = P.roll; P.place(); P.pose(dt); }
   P.trauma = Math.max(0, P.trauma - dt * 1.6); for (const [k, n, y] of [['armR', 1, 3], ['armL', -1, 3], ['wing', 0, 5], ['leg', .4, -3]]) if (P.hp && P.hp[k] < G.PARTS[k][1] * .35 && Math.random() < dt * 3) G.fx.sparks(a2.set(n * 3.6, y, -3).applyQuaternion(P.q).add(P.pos), 6, [5, 3, 1.2], 10);
+};
+/* the outside attitude: the whole machine tips into its own thrust, banks through a turn and rears back to brake. The cockpit view keeps its own, gentler motion */
+const att = { x: 0, z: 0, vx: 0, vz: 0 }, attQ = new T.Quaternion(), attI = new T.Quaternion(), bv = new T.Vector3(), aimO = new T.Vector3(), piv = new T.Vector3();
+P.tip = (dt, r) => {
+  bv.copy(P.vel).applyQuaternion(P.qi); if (G.sim && !P.boosting) bv.multiplyScalar(1 / 80); else bv.multiplyScalar(1 / 168); bv.clampLength(0, 1); const ride = G.skiff && G.skiff.on, s = G.saga && G.saga.seq || P.form > 0 || P.cruise > .3 ? 0 : P.mel >= 0 ? .35 : P.landed ? P.slide ? .3 : .12 : ride ? .4 : 1;
+  const wx = s * (bv.z * .42 + P.push.z * .34 + Math.max(0, -bv.y) * .1), wz = s * (-bv.x * .34 - P.push.x * .36 - G.clamp(P.yr, -2, 2) * -.12), h = Math.min(dt, .033);
+  att.vx += ((wx - att.x) * 46 - att.vx * 8.6) * h; att.vz += ((wz - att.z) * 46 - att.vz * 8.6) * h; att.x = G.clamp(att.x + att.vx * h, -.8, .8); att.z = G.clamp(att.z + att.vz * h, -.7, .7);
+  attQ.setFromEuler(E.set(att.x, 0, att.z)); attI.copy(attQ).invert(); if (P.landed || ride) { piv.set(0, -FEET, 0); r.position.add(bv.copy(piv).applyQuaternion(P.q)); piv.applyQuaternion(attQ).applyQuaternion(P.q); r.position.sub(piv); bv.copy(P.vel).applyQuaternion(P.qi).multiplyScalar(1 / 168).clampLength(0, 1); }
+  r.quaternion.multiply(attQ); P.bv = bv;
 };
 P.pose = dt => {
   const m = P.mech, fp = G.view === 'cockpit', p = m.p, fl = P.flex, rs = P.boot >= 4 && fl < 3 ? Math.sin(G.clamp(fl / 3, 0, 1) * Math.PI) : 0;
-  m.pose(G.time, dt, { fp, air: !P.landed, phase: P.walk, stride: P.stride, hipYaw: P.hipYaw, crouch: P.landed ? Math.max(0, -P.spring) * .9 : 0, slide: P.slide, cruise: P.cruise, thrust: P.thr, push: P.push, aim: P.aimB, recoil: P.recoil, lower: P.lower, melee: P.mel, morph: P.form, guard: P.guard, cutDir: P.cutDir, stab: P.cutDir === 's', spread: P.boosting ? 1 : P.landed ? .1 : .5, raise: rs, curl: rs > .1 ? (Math.sin(fl * 7) > 0 ? 1 : .05) : .4 });
+  m.pose(G.time, dt, { fp, air: !P.landed && !(G.skiff && G.skiff.on), phase: P.walk, stride: P.stride, hipYaw: P.hipYaw, crouch: P.landed ? Math.max(0, -P.spring) * .9 : G.skiff && G.skiff.on ? .8 + .5 * (P.rush || 0) : 0, slide: P.slide || G.skiff && G.skiff.on, cruise: P.cruise, thrust: P.thr, push: P.push, vel: fp ? null : P.bv, aim: fp ? P.aimB : aimO.copy(P.aimB).applyQuaternion(attI), recoil: P.recoil, lower: P.lower, melee: P.mel, morph: P.form, guard: P.guard, cutDir: P.cutDir, stab: P.cutDir === 's', spread: P.boosting ? 1 : P.landed ? .1 : .5, raise: rs, curl: rs > .1 ? (Math.sin(fl * 7) > 0 ? 1 : .05) : .4 });
   p.chest.visible = p.head.visible = p.pelvis.visible = !fp; if (p.nose) p.nose.visible = !fp; p.wings.visible = !fp || P.form > .3; p.padL.visible = p.padR.visible = !fp; if (m.shield) m.shield.visible = !fp; { const h = !(fp && P.form > .25); for (const n of ['uarmL', 'uarmR', 'farmL', 'farmR', 'handL', 'thighL', 'thighR', 'shinL', 'shinR', 'footL', 'footR']) p[n].visible = h; if (!h) p.wings.children.forEach(w => { w.position.y -= 5.4 * P.form; }); }
 };
 P.camera = (cam, dt) => {

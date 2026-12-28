@@ -1,0 +1,7 @@
+// carrier and head guns in space, vulcan damage, duel arena regression. node sp.js
+(async()=>{const s=await require('./shot.js')({keep:1});const ev=(f,a)=>s.p.evaluate(f,a);
+await ev(async()=>{window.w=ms=>new Promise(r=>setTimeout(r,ms));document.querySelector('[name=op][value=world]').click();document.getElementById('go').click();while(G.simu.hold)await w(50);window.run=async(t,f=()=>{})=>{for(let i=0;i<t/.02;i++){f(i);G.step(.02);if(i%12==0)await w(1)}};for(let i=0;i<4;i++){G.mission.bt=0;G.mission.boot();await run(.6)}window.kd=c=>dispatchEvent(new KeyboardEvent('keydown',{code:c}));window.ku=c=>dispatchEvent(new KeyboardEvent('keyup',{code:c}));window.sp=()=>Math.round(G.player.vel.length());await G.orbit.prepare();G.orbit.enter(0,0,0);G.player.pos.set(0,900,-3000);G.player.landed=false;await run(1);G.view='chase'});
+console.log('space',await ev(async()=>{const o={};kd('KeyW');kd('ShiftLeft');await run(5);o.solo=sp();kd('KeyZ');ku('KeyZ');await run(2.3);o.on=G.skiff.on;await run(7);o.ride=sp();return o}));await s.snap('sp_ride');await ev(()=>{G.view='cockpit';return run(.3)});await s.snap('sp_fp');
+console.log('dock look',await ev(async()=>{ku('KeyW');ku('ShiftLeft');kd('Tab');ku('Tab');await run(.3);return[G.skiff.st,G.player.formOn]}));
+console.log('death',await ev(async()=>{G.skiff.reset();G.skiff.call();await run(3);const a=G.skiff.on;G.player.hp.core=0;G.player.hurt?.(999,G.player.pos.clone());await run(3);return[a,G.player.alive,G.skiff.st,G.state]}));
+await s.done()})()

@@ -50,7 +50,7 @@ F.init = scene => {
   F.fire = new Pool(true); F.smoke = new Pool(false); scene.add(F.fire.m, F.smoke.m);
   F.ribs = Array.from({ length: RN }, () => ({ on: false, pts: [] })); F.rp = new Float32Array(RN * RP * 18); F.rc = new Float32Array(RN * RP * 18); F.rg = new T.BufferGeometry(); F.rg.setAttribute('position', new T.BufferAttribute(F.rp, 3)); F.rg.setAttribute('color', new T.BufferAttribute(F.rc, 3));
   const rm = new T.Mesh(F.rg, new T.MeshBasicMaterial({ vertexColors: true, blending: T.AdditiveBlending, transparent: true, depthWrite: false, side: T.DoubleSide, fog: false })); rm.frustumCulled = false; scene.add(rm);
-  F.bolt = new T.InstancedMesh(new T.CylinderGeometry(1, 1, 1, 7).rotateX(Math.PI / 2), new T.MeshBasicMaterial({ color: 0xffffff, fog: false }), 240); F.bolt.frustumCulled = false; F.bolt.count = 0; F.bolt.setColorAt(0, new T.Color()); scene.add(F.bolt);
+  F.bolt = new T.InstancedMesh(new T.CylinderGeometry(1, 1, 1, 7).rotateX(Math.PI / 2), new T.MeshBasicMaterial({ color: 0xffffff, fog: false }), 240); F.bolt.frustumCulled = false; F.bolt.count = 0; F.bolt.setColorAt(0, new T.Color()); scene.add(F.bolt); F.glow = new T.InstancedMesh(new T.CylinderGeometry(1, .25, 1, 9, 1, true).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .13, blending: T.AdditiveBlending, depthWrite: false, fog: false }), 240); F.glow.frustumCulled = false; F.glow.count = 0; F.glow.setColorAt(0, new T.Color()); scene.add(F.glow);
   F.lights = Array.from({ length: 5 }, () => { const l = new T.PointLight(0xffaa66, 0, 190, 1.5); l.userData.k = 0; scene.add(l); return l; });
   F.beams = Array.from({ length: 6 }, () => { const g = new T.Group(), c = new T.CylinderGeometry(1, 1, 1, 14, 1, true).rotateX(Math.PI / 2).translate(0, 0, .5); const mk = (o, s) => { const m = new T.Mesh(c, new T.MeshBasicMaterial({ blending: T.AdditiveBlending, transparent: true, depthWrite: false, side: T.DoubleSide, fog: false, opacity: o })); m.scale.set(s, s, 1); m.frustumCulled = false; g.add(m); return m; }; g.core = mk(1, .35); g.halo = mk(.35, 1); g.visible = false; scene.add(g); return g; });
 };
@@ -76,7 +76,8 @@ F.update = (dt, cam) => {
   F.fire.update(dt); F.smoke.update(dt); wreck(dt); ribbons(dt, cam.position);
   for (const l of F.lights) l.intensity = l.intensity < 1 ? 0 : l.intensity * Math.exp(-l.userData.k * dt);
   for (const b of F.beams) if (b.visible && (b.ttl -= dt) < 0) b.visible = false;
-  let n = 0; for (const s of G.shots) { if (n >= 240) break; v.copy(s.v).normalize(); Qn.setFromUnitVectors(Z, v); M.compose(s.p, Qn, S.set(s.w, s.w, s.len)); F.bolt.setMatrixAt(n, M); F.bolt.setColorAt(n, col.setRGB(...s.c)); n++; }
+  let n = 0; for (const s of G.shots) { if (n >= 240) break; v.copy(s.v).normalize(); Qn.setFromUnitVectors(Z, v); M.compose(s.p, Qn, S.set(s.w, s.w, s.len)); F.bolt.setMatrixAt(n, M); F.bolt.setColorAt(n, col.setRGB(...s.c)); const g = s.pd ? 1.8 : 3.4; M.compose(s.p, Qn, S.set(s.w * g, s.w * g, s.len * 1.12)); F.glow.setMatrixAt(n, M); F.glow.setColorAt(n, col); n++; }
+  F.glow.count = n; F.glow.instanceMatrix.needsUpdate = true; F.glow.instanceColor.needsUpdate = true;
   F.bolt.count = n; F.bolt.instanceMatrix.needsUpdate = true; F.bolt.instanceColor.needsUpdate = true;
 };
 // limbs and wreckage

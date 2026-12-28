@@ -1,0 +1,9 @@
+// combat strip: what a fight looks like, frame by frame. node cb.js
+(async()=>{const s=await require('./shot.js')({keep:1});const ev=(f,a)=>s.p.evaluate(f,a);
+await ev(async()=>{window.w=ms=>new Promise(r=>setTimeout(r,ms));document.querySelector('[name=op][value=world]').click();document.getElementById('go').click();while(G.simu.hold)await w(50);window.run=async(t,f=()=>{})=>{for(let i=0;i<t/.02;i++){f(i);G.step(.02);if(i%12==0)await w(1)}};for(let i=0;i<4;i++){G.mission.bt=0;G.mission.boot();await run(.6)}
+const q=G.saga.QUESTS.find(q=>q.id==='m4'),K=G.korea,P=G.player;G.saga.follow(q);K.ox=Math.round(q.p.gx);K.oz=Math.round(q.p.gz+900);P.pos.set(0,250,0);P.landed=false;for(let i=0;i<60;i++){K.stream(true);if(K.ready())break;G.time+=.3;await w(40)}for(let i=0;i<5&&!G.saga.act;i++){const e=q.p;if(i>1){P.pos.set(e.gx-K.ox,(e.alt||P.pos.y-30)+30,e.gz-K.oz+60);P.vel.set(0,0,0)}await run(1);G.saga.ask()}await run(3);
+window.aim=()=>{P.hp.core=100;const e=G.enemies.filter(e=>e.alive).sort((a,b)=>a.pos.distanceTo(P.pos)-b.pos.distanceTo(P.pos))[0];window.E=e;if(!e)return;const g=P.target===e&&P.lead||e.mid(),d=g.clone().sub(G.camera.position);P.aimYaw=G.yawTo(d.x,d.z);P.aimPitch=Math.atan2(d.y,Math.hypot(d.x,d.z));P.inp.tz=0}});
+await ev(()=>run(6,()=>{aim();const d=E&&E.pos.distanceTo(G.player.pos);G.player.inp.t_boost=0;if(d>160)G.player.pos.lerp(E.pos,.01)}));
+console.log('vulcan',await ev(async()=>{aim();const e=E,h=e.hp;G.player.inp.t_ciws=true;let t=0;while(e.alive&&t<8){await run(.1,()=>{aim();const d=e.pos.distanceTo(G.player.pos);if(d>110)G.player.pos.lerp(e.pos,.03)});t+=.1}G.player.inp.t_ciws=false;return[e.kind,h,e.hp,t.toFixed(1)]}));
+for(let i=0;i<8;i++){await ev(async i=>{if(i==0)G.view='chase';await run([.5,.3,.12,.12,.2,.4,.3,.3][i],()=>{aim();G.player.inp.t_fire=true;G.player.inp.t_ciws=i%2>0;if(E&&E.pos.distanceTo(G.player.pos)>110)G.player.pos.lerp(E.pos,.02)})},i);await s.snap('cb_'+i)}
+await s.done()})()

@@ -21,7 +21,7 @@ H.update = (cam, dt) => {
   }
   if (cine > 0) cine = Math.max(0, cine - dt / 1.6); const c = cine * cine * (3 - 2 * cine), form = P.form || 0, sp = P.vel.length();
   yaw = P.aimYaw + P.hx; pit = cl(P.aimPitch + P.hy, -1.3, 1.3);
-  const wantD = (26 + 9 * (P.rush || 0) + 4 * form + (P.landed ? 0 : 2) + 3 * Math.min(1, sp / 170)) * (1 + (H.zoom ? H.zoom - 1 : 0) * orbit) + 5 * orbit, wantS = 5.4 * (1 - orbit) * (1 - .7 * (P.rush || 0)) * (P.charge > .2 ? 1.25 : 1); dist = fresh ? wantD : damp(dist, wantD, 3.2, dt); side = fresh ? wantS : damp(side, wantS, 5, dt); up = damp(up, 5 - 2.6 * orbit, 5, dt);
+  const wantD = (26 + 9 * (P.rush || 0) + 4 * form + (G.skiff.on ? 10 : P.landed ? 0 : 2) + 3 * Math.min(1, sp / 170)) * (1 + (H.zoom ? H.zoom - 1 : 0) * orbit) + 5 * orbit, wantS = 5.4 * (1 - orbit) * (1 - .7 * (P.rush || 0)) * (P.charge > .2 ? 1.25 : 1); dist = fresh ? wantD : damp(dist, wantD, 3.2, dt); side = fresh ? wantS : damp(side, wantS, 5, dt); up = damp(up, 5 - 2.6 * orbit, 5, dt);
   E.set(pit * .92 + n(1.1) * .03, yaw + n(1.37) * .03, (P.camRoll || 0) * .35 + n(.9) * .03); q.setFromEuler(E); p.set(side + lag.x * (1 - orbit), up + lag.y * .6, dist + lag.z).applyQuaternion(q);
   // never behind a wall or under the ground: shorten the arm to whatever is clear
   const L = p.length(); rt.copy(p).divideScalar(L); to.copy(P.pos); to.y += 2; if (!G.orbit.on) { const h = G.world.ray(to, rt, L + 3, 3); if (h && !h.ground && h.t < L + 2) p.multiplyScalar(cl((h.t - 2.5) / L, .3, 1)); } cam.position.copy(P.pos).add(p); if (!G.orbit.on) { const f = G.sim ? Math.max(G.korea.land(cam.position.x, cam.position.z), G.korea.floor(cam.position.x, cam.position.z, cam.position.y) || -1e5) + 2.5 : 3; if (cam.position.y < f && f < 1e5) cam.position.y = f; }

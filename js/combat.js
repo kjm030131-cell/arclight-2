@@ -15,7 +15,7 @@ function bolts(dt) {
     const s = G.shots[i], sp = s.v.length(), L = sp * dt, d = t1.copy(s.v).divideScalar(sp); let hit = null; s.life -= dt;
     if (s.kind) { s.t += dt; if (s.fall) s.v.y -= s.fall * dt; if (s.home && s.home.alive) { const to = t2.copy(s.home.mid()).sub(s.p); if (to.dot(d) > 0) { s.v.lerp(to.setLength(sp), 1 - Math.exp(-s.turn * dt)).setLength(sp); d.copy(s.v).divideScalar(sp); } } if (s.kind === 'rocket') { s.v.setLength(Math.min(520, sp + 260 * dt)); G.fx.flash(s.p, 2.4, [4, 2.2, .8], .07); if (Math.random() < dt * 60) G.fx.dust(s.p.x - d.x * 3, s.p.y - d.y * 3, s.p.z - d.z * 3, 2.6, [.24, .23, .22]); } if (s.kind === 'orb') { G.fx.flash(s.p, 5.5 + Math.sin(s.t * 40), [1.6, .7, 2.6], .06); if (Math.random() < dt * 40) G.fx.sparks(s.p, 1, [2.4, 1.2, 4], 9); } }
     const w = W().ray(s.p, d, L, 4);
-    if (s.own) { const e = C.rayEnemies(s.p, d, L + 2); if (e && (!w || e.t < w.t)) { hit = t2.copy(s.p).addScaledVector(d, e.t).clone(); if (s.boom) s.near = e.e; e.e.hurt(s.dmg, hit, e.h); } else if (s.boom && s.kind === 'orb' && !w) for (const q of G.enemies) if (q.alive && q.mid().distanceTo(s.p) < q.radius + 5) { hit = s.p.clone(); break; } }
+    if (s.own) { const e = C.rayEnemies(s.p, d, L + 2); if (e && (!w || e.t < w.t)) { hit = t2.copy(s.p).addScaledVector(d, e.t).clone(); if (s.boom) s.near = e.e; C.ally = !!s.ally; e.e.hurt(s.dmg, hit, e.h); C.ally = false; } else if (s.boom && s.kind === 'orb' && !w) for (const q of G.enemies) if (q.alive && q.mid().distanceTo(s.p) < q.radius + 5) { hit = s.p.clone(); break; } }
     else if (P.alive) {
       const dist = segSphere(s.p, d, L, t3b.copy(P.pos).setY(P.pos.y + 1.5), 5.2);
       if (dist >= 0) { hit = t2.copy(s.p).addScaledVector(d, dist).clone(); P.hurt(s.dmg, d.clone(), 'beam'); }
@@ -97,7 +97,7 @@ class Enemy {
     for (const q of this.m.plates) if (q.visible) l.push({ c: q.getWorldPosition(V()), r: 5.4, plate: q }); return l;
   }
   hurt(d, at, h, dart) {
-    if (!this.alive) return; G.stats.hits++; G.hud.hit(this.hp <= d);
+    if (!this.alive) return; if (!C.ally) { G.stats.hits++; G.hud.hit(this.hp <= d); } this.jolt(d, at);
     if (h && h.plate) { const u = h.plate.userData; u.hp -= d; G.audio.play('clang', { pos: at, gain: .9 }); if (u.hp <= 0) { h.plate.visible = false; G.fx.boom(at, 1.4); G.audio.play('boom', { pos: at }); this.stag = 1; this.warn = 0; const n = this.m.plates.filter(p => p.visible).length; G.hud.alert(n ? `붉은 포드 파괴. ${n}개 남음` : '포드 전부 파괴. 장갑 약화'); d = this.max * .06; } else d *= .35; }
     else if (this.kind === 'jang' && this.m.plates.some(p => p.visible)) d *= .72;
     if (this.kind === 'jang' && (this.beamT > 0 || (h && h.head))) d *= 1.6; this.hp -= d; this.stag = Math.min(1, this.stag + d / 160); this.sv -= d * .02; if (d > 60 && this.kind === 'mang') { this.mel = -1; this.goalT = Math.min(this.goalT, .25); }
@@ -105,11 +105,26 @@ class Enemy {
     if (this.hp <= 0 && this.kind === 'jang' && !this.rage) { this.rage = this.m.rage = true; this.hp = this.max * .3; this.warn = this.beamT = 0; this.fireT = 2.4; this.stag = 1; G.fx.boom(this.mid(), 2); G.audio.play('bigboom', { pos: this.pos }); W().u.uFlash.value = .4; G.hud.alert('케르고그모스 재기동. 출력 급상승'); return; }
     if (this.hp <= 0) this.die();
   }
+  // every hit moves it: thrown back along the shot, twisted round the point that was struck
+  jolt(d, at) {
+    const P = G.player, k = Math.min(1, d / 90) * (this.kind === 'jang' ? .12 : 1), n = t3.copy(this.pos).sub(at && !C.ally ? P.pos : at || P.pos).normalize(); this.vel.addScaledVector(n, 30 * k); this.kx = (this.kx || 0); this.kz = (this.kz || 0);
+    const c = Math.cos(this.yaw), s = Math.sin(this.yaw), ox = at ? at.x - this.pos.x : 0, oz = at ? at.z - this.pos.z : 0, side = G.clamp((ox * c - oz * s) / 4, -1, 1), hi = at ? G.clamp((at.y - this.pos.y) / 5, -1, 1) : .5; this.kvx = (this.kvx || 0) + (hi * .7 + .5) * 5.2 * k; this.kvz = (this.kvz || 0) - side * 4.5 * k; this.recoil = Math.min(this.recoil + k, 1.6);
+    if (d > 30 && at) { G.fx.sparks(at, 8 + 14 * k | 0, [5, 2.4, .7], 26 + 30 * k); G.fx.flash(at, 5 + 7 * k, [5, 3.4, 1.8], .09); if (k > .5) { G.fx.light(at, 0xffa050, 1500 * k, 9); G.audio.play('clang', { pos: at, gain: .75, rate: R(.7, .9) }); for (let i = 0; i < 3; i++) G.fx.dust(at.x, at.y, at.z, 4, [.09, .08, .075]); } }
+  }
+  // a machine does not vanish: it goes limp, burns from inside for a moment, then goes up
   die() {
-    this.alive = false; const big = this.kind === 'jang', mg = this.kind === 'mang'; G.fx.boom(this.mid(), big ? 2.6 : mg ? 1.3 : .7); G.audio.play(big ? 'bigboom' : 'boom', { pos: this.pos, gain: mg ? 1.3 : 1, rate: mg ? .9 : 1.25 });
+    if (this.kind !== 'mang' || this.end) return this.burst0(); this.end = true; this.alive = false; this.hp = 0; G.stats.kills++; G.stats.score += this.k.score; G.gear?.kill(this); G.stats.last = this.name; if (C.duel === this) C.duel = null; G.fx.boom(this.mid(), .5); G.audio.play('crash', { pos: this.pos, gain: 1 }); if (!C.ally && !(G.hitstop > .05)) G.hitstop = .05; C.dying.push({ e: this, t: 0, n: 0, T: R(.55, .85) });
+  }
+  limp(q, dt) {
+    q.t += dt; this.t += dt; this.vel.y -= (G.orbit.on ? 0 : 22) * dt; this.vel.multiplyScalar(Math.exp(-.7 * dt)); this.pos.addScaledVector(this.vel, dt); this.root.position.copy(this.pos); this.root.rotation.x += (.5 + (this.kvx || 0) * .12) * dt; this.root.rotation.z += (this.side * .7) * dt; this.m.pose(this.t, dt, { air: true, stride: 0, thrust: Math.random() < .3 ? .7 : 0, push: t2.set(Math.sin(this.t * 13) * .6, .5, .8), vel: t3.set(0, -.6, .5).clone(), aim: V(.3, -.8, -.5).normalize(), recoil: 0, melee: -1, lower: 1 }); this.m.p.blade.visible = false; this.root.updateMatrixWorld();
+    if (q.t > q.n * .16 + .05) { q.n++; const p = this.pos.clone().add(t1.set(R(-3, 3), R(-5, 6), R(-3, 3))); G.fx.boom(p, R(.22, .5)); G.fx.sparks(p, 14, [2.2, 3, 5], 34); G.audio.play('hit', { pos: p, gain: .9, rate: R(.6, .9) }); }
+    if (q.t > q.T) { this.burst0(true); const D = this.pos.distanceTo(G.player.pos); if (D < 260) G.player.kick(.55 * (1 - D / 260)); return true; }
+  }
+  burst0(late) {
+    this.alive = false; const big = this.kind === 'jang', mg = this.kind === 'mang'; G.fx.boom(this.mid(), big ? 2.6 : mg ? 1.7 : .7); G.audio.play(big ? 'bigboom' : 'boom', { pos: this.pos, gain: mg ? 1.3 : 1, rate: mg ? .9 : 1.25 });
     if (this.m.p) { const p = this.m.p; for (const n in p) if (p[n].visible && n !== 'blade') { p[n].traverse(o => { if (o.geometry === undefined && o !== p[n] && this.m.flames.includes(o)) o.visible = false; }); G.fx.shed(p[n], this.vel); } }
     if (big) for (let i = 0; i < 9; i++) setTimeout(() => { const p = this.pos.clone().add(t1.set(R(-9, 9), R(-14, 18), R(-9, 9))); G.fx.boom(p, R(.8, 1.7)); G.audio.play('boom', { pos: p }); }, i * 170);
-    this.ribs.forEach(G.fx.drop); G.stats.kills++; G.stats.score += this.k.score; G.gear?.kill(this); G.scene.remove(this.root); G.stats.last = this.name; if (C.duel === this) C.duel = null; const b = W().at(this.pos.x, this.pos.z, 4); if (b && mg) W().damageBuilding(b, 200);
+    this.ribs.forEach(G.fx.drop); if (!late) { G.stats.kills++; G.stats.score += this.k.score; G.gear?.kill(this); G.stats.last = this.name; } G.scene.remove(this.root); if (C.duel === this) C.duel = null; const b = W().at(this.pos.x, this.pos.z, 4); if (b && mg) W().damageBuilding(b, 200);
   }
   // a raider fights from footholds: rooftops and crossings
   perch() {
@@ -129,7 +144,7 @@ class Enemy {
         if (this.goalT < 0) { if (!this.lost && !C.duel && D < 240 && Math.random() < .5 && G.phase === 'fight') { C.duel = this; this.mode = 'duel'; this.goalT = 5; this.mel = -1; } else { this.perch(); this.goalT = 6; } this.sv -= 2.5; this.vel.y = 26; for (let i = 0; i < 6; i++) G.fx.dust(this.pos.x, fl + 1, this.pos.z, 5); G.audio.play('dash', { pos: this.pos, gain: .8, rate: .85 }); }
       } else if (this.mode === 'duel') {
         const g = P.pos.clone().addScaledVector(P.vel, .12); if (D > 60) g.y += 10; this.threat = 3; this.steer(g, this.mel >= 0 ? 60 : 92, 110, dt); this.thr = G.damp(this.thr, 1, 6, dt);
-        if (this.mel < 0 && D < 34) { this.mel = 0; this.cut = false; G.audio.play('talon', { pos: this.pos, gain: 1.2, rate: .75 }); G.hud.alert('적기 근접. F로 받아치거나 E로 회피'); }
+        if (this.mel < 0 && D < 34) { this.mel = 0; this.cut = false; G.audio.play('talon', { pos: this.pos, gain: 1.2, rate: .75 }); G.hud.alert('적기 근접. F로 받아치거나 Shift로 회피'); }
         if (this.mel >= 0) { this.mel += dt / 1.05; if (this.mel > .42 && !this.cut) { this.cut = true; if (D < 19) { if (P.mel >= 0 && P.mel < .7) C.clash(this, this.mid().lerp(P.pos, .5)); else { P.hurt(26 * G.diff.dmg, t1.copy(P.pos).sub(this.pos).normalize().clone(), 'blade'); G.audio.play('cut', { gain: 1 }); G.hitstop = .08; } } } if (this.mel >= 1) { this.mel = -1; C.duel = null; this.perch(); this.goalT = 6; } }
         else if (this.goalT < 0) { C.duel = null; this.perch(); this.goalT = 6; }
       } else {
@@ -146,13 +161,13 @@ class Enemy {
     const to = t1.copy(P.pos).sub(this.pos); this.yaw += G.wrap(G.yawTo(to.x, to.z) - this.yaw) * (1 - Math.exp(-k.turn * dt)); this.pitch = Math.atan2(to.y, Math.hypot(to.x, to.z));
     this.root.position.copy(this.pos); this.root.position.y += this.spring * .6;
     if (kind === 'wisp') { this.root.rotation.set(this.pitch, this.yaw, 0, 'YXZ'); this.m.pose(this.t, this.thr); }
-    else { const c = Math.cos(this.yaw), s = Math.sin(this.yaw), L = v => t2.set(v.x * c - v.z * s, v.y, v.x * s + v.z * c); const ps = L(this.push).clone(), am = L(to).normalize().clone(); this.root.rotation.set(air ? ps.z * .22 : 0, this.yaw, air ? -ps.x * .18 + (this.stag > .5 ? Math.sin(this.t * 26) * .06 : 0) : 0, 'YXZ'); this.m.pose(this.t, dt, { air, phase: this.phase, stride, crouch: Math.max(0, -this.spring) * .9, thrust: this.thr, push: ps, aim: am, recoil: this.recoil, melee: this.lost ? -1 : this.mel, lower: 0 }); if (this.lost) this.m.p.blade.visible = false; if (kind === 'mang') G.blade.trail(this.m, !this.lost && this.mel > .3 && this.mel < .62, dt, false); }
+    else { const c = Math.cos(this.yaw), s = Math.sin(this.yaw), L = v => t2.set(v.x * c - v.z * s, v.y, v.x * s + v.z * c); const ps = L(this.push).clone(), am = L(to).normalize().clone(); const bv = L(this.vel).multiplyScalar(1 / 90).clampLength(0, 1).clone(), h = Math.min(dt, .033); this.kvx = (this.kvx || 0) + (-(this.kx || 0) * 60 - (this.kvx || 0) * 6.5) * h; this.kx = G.clamp((this.kx || 0) + this.kvx * h, -.7, .7); this.kvz = (this.kvz || 0) + (-(this.kz || 0) * 60 - (this.kvz || 0) * 6.5) * h; this.kz = G.clamp((this.kz || 0) + this.kvz * h, -.6, .6); this.root.rotation.set((air ? ps.z * .3 + bv.z * .34 : 0) + this.kx, this.yaw, this.kz + (air ? -ps.x * .28 - bv.x * .3 + (this.stag > .5 ? Math.sin(this.t * 26) * .06 : 0) : 0), 'YXZ'); this.m.pose(this.t, dt, { air, phase: this.phase, stride, crouch: Math.max(0, -this.spring) * .9, thrust: this.thr, push: ps, vel: bv, aim: am, recoil: this.recoil, melee: this.lost ? -1 : this.mel, lower: 0 }); if (this.lost) this.m.p.blade.visible = false; if (kind === 'mang') G.blade.trail(this.m, !this.lost && this.mel > .3 && this.mel < .62, dt, false); }
     this.root.updateMatrixWorld(); if (this.thr > .2) this.ribs.forEach((r, i) => G.fx.feed(r, this.m.flames[i].getWorldPosition(t2)));
     if (this.hp < this.max * .5 && Math.random() < dt * 9) { const q = this.mid(); G.fx.dust(q.x, q.y, q.z, 3, [.05, .045, .04]); if (Math.random() < .14) G.fx.sparks(q, 4, [5, 2.6, 1], 12); }
     if (P.alive && G.phase === 'fight' && this.mode !== 'duel') kind === 'jang' ? this.bossFire(dt, t1.copy(P.pos).sub(this.pos), D) : this.fire(dt, D);
   }
   muz() { return this.m.muzzle ? this.m.muzzle.getWorldPosition(V()) : this.pos.clone().addScaledVector(G.fwd(this.yaw, this.pitch), 3); }
-  shoot(sp, err, dmg, w) { const p = this.muz(), P = G.player, d = P.pos.distanceTo(p), dir = P.pos.clone().addScaledVector(P.vel, d / sp * R(.7, 1.05)).add(new T.Vector3(R(-1, 1), R(-1, 1), R(-1, 1)).multiplyScalar(d * err)).sub(p).normalize(); C.bolt({ p, v: dir.multiplyScalar(sp), dmg: dmg * G.diff.dmg, w, len: 20, c: this.kind === 'wisp' ? [.5, 1.3, 3.4] : [4, 1.1, .3], life: 2.6 }); this.recoil = 1; G.fx.flash(p, 3.4, [5, 1.8, .5], .08); G.audio.play('raiderShot', { pos: this.pos, gain: .8, rate: R(.9, 1.1) }); }
+  shoot(sp, err, dmg, w) { const p = this.muz(), P = G.player, d = P.pos.distanceTo(p), w8 = G.wing && G.wing.mark(this), dir = (w8 ? w8.pos.clone().addScaledVector(w8.vel, d / sp) : P.pos.clone().addScaledVector(P.vel, d / sp * R(.7, 1.05))).add(new T.Vector3(R(-1, 1), R(-1, 1), R(-1, 1)).multiplyScalar(d * err)).sub(p).normalize(); C.bolt({ p, v: dir.multiplyScalar(sp), dmg: dmg * G.diff.dmg, w, len: 20, c: this.kind === 'wisp' ? [.5, 1.3, 3.4] : [4, 1.1, .3], life: 2.6 }); this.recoil = 1; G.fx.flash(p, 3.4, [5, 1.8, .5], .08); G.audio.play('raiderShot', { pos: this.pos, gain: .8, rate: R(.9, 1.1) }); }
   fire(dt, D) {
     const w = this.kind === 'wisp'; this.fireT -= dt; if (this.burst > 0) { this.threat = 3; if ((this.bT -= dt) < 0) { this.burst--; this.bT = w ? .16 : .3; this.shoot(w ? 380 : 560, G.diff.err, w ? 3 : 8, w ? .24 : .5); } return; }
     if (this.nx === undefined) this.nx = !w && Math.random() < .3 ? 'msl' : 'gun'; const see = D < 520 && (this.fireT > 1.3 || (this.look = (this.look || 0) - dt) > 0 ? this.seen : (this.look = .2, this.seen = W().los(this.muz(), G.player.pos))); this.threat = !see ? 1 : this.fireT < (this.nx === 'msl' ? 1.1 : .5) ? 3 : this.fireT < 1.3 ? 2 : 1;
@@ -178,6 +193,6 @@ class Enemy {
 }
 C.clash = (e, at) => { const P = G.player, d = P.pos.clone().sub(e.pos).normalize(); P.vel.addScaledVector(d, 46); e.vel.addScaledVector(d, -58); P.melHit = true; e.cut = true; e.mel = .7; e.stag = 1; P.kick(.95); P.sv -= 2; G.hitstop = .2; G.fx.sparks(at, 70, [4, 2.4, 1], 60); G.fx.flash(at, 1.6, [1.8, 1.3, .8], .09); G.fx.light(at, 0xffb878, 120, 9); G.audio.play('clash', { gain: 1.3 }); G.hud.alert('블레이드 충돌'); };
 C.spawn = (kind, p) => { const e = new Enemy(kind, p); G.enemies.push(e); return e; };
-C.update = dt => { for (const e of G.enemies) if (e.alive) e.update(dt); G.enemies = G.enemies.filter(e => e.alive); bolts(dt); darts(dt); missiles(dt); G.undertow.update(dt); G.arms.update(dt); };
-C.clear = () => { G.undertow.clear(); G.arms.clear(); G.enemies.forEach(e => G.scene.remove(e.root)); G.enemies.length = 0; G.shots.length = 0; C.darts.forEach(d => G.scene.remove(d.m)); C.duel = null; C.darts.length = C.missiles.length = C.flares.length = 0; };
+C.update = dt => { for (const e of G.enemies) if (e.alive) e.update(dt); G.enemies = G.enemies.filter(e => e.alive); C.dying = C.dying.filter(q => !q.e.limp(q, dt)); G.wing?.update(dt); bolts(dt); darts(dt); missiles(dt); G.undertow.update(dt); G.arms.update(dt); };
+C.dying = []; C.clear = () => { C.dying.forEach(q => { G.scene.remove(q.e.root); q.e.ribs.forEach(G.fx.drop); }); C.dying.length = 0; G.wing?.clear(); G.undertow.clear(); G.arms.clear(); G.enemies.forEach(e => G.scene.remove(e.root)); G.enemies.length = 0; G.shots.length = 0; C.darts.forEach(d => G.scene.remove(d.m)); C.duel = null; C.darts.length = C.missiles.length = C.flares.length = 0; };
 })();

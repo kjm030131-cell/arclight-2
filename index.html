@@ -14,7 +14,7 @@
 <div id="stage"><canvas id="gl"></canvas><canvas id="hud"></canvas>
 <p id="goal"></p><p id="alert" role="status"></p><p id="radio"><b></b><span></span></p>
 <div id="touch"><div id="stick"><i></i></div>
-  <button data-a="fire" class="b1">사격</button><button data-a="paint" class="b2">미사일</button><button data-a="heavy" class="b3">차지</button><button data-a="boost" class="b4">급가속</button><button data-a="up" class="b5">상승</button><button data-a="down" class="b6">하강</button><button data-a="free" class="b7">둘러보기</button><button data-a="melee" class="b8">검</button><button data-a="swap" class="b9">무기</button><button data-a="flare" class="b10">교란탄</button><button data-a="fix" class="b13">수리</button><button data-a="morph" class="b17">변형</button><button data-a="under" class="b14">포대</button><button data-a="opt" class="b15">보조</button><button data-a="scan" class="b16">탐색</button><button data-a="view" class="b11">시점</button><button data-a="pause" class="b12">정지</button><button data-a="s_cruise" class="s1">순항</button><button data-a="s_gear" class="s2">속도</button><button data-a="s_map" class="s3">지도</button><button data-a="s_mod" class="s4">행동</button></div>
+  <button data-a="fire" class="b1">사격</button><button data-a="paint" class="b2">미사일</button><button data-a="heavy" class="b3">차지</button><button data-a="boost" class="b4">급가속</button><button data-a="up" class="b5">상승</button><button data-a="down" class="b6">하강</button><button data-a="free" class="b7">둘러보기</button><button data-a="melee" class="b8">검</button><button data-a="swap" class="b9">무기</button><button data-a="flare" class="b10">교란탄</button><button data-a="fix" class="b13">수리</button><button data-a="morph" class="b17">변형</button><button data-a="under" class="b14">포대</button><button data-a="opt" class="b15">보조</button><button data-a="scan" class="b16">탐색</button><button data-a="ride" class="b18">탑승기</button><button data-a="ciws" class="b19">헤드 발칸</button><button data-a="view" class="b11">시점</button><button data-a="pause" class="b12">정지</button><button data-a="s_cruise" class="s1">순항</button><button data-a="s_gear" class="s2">속도</button><button data-a="s_map" class="s3">지도</button><button data-a="s_mod" class="s4">행동</button></div>
 </div>
 
 <main id="menu" data-page="home">
@@ -52,7 +52,7 @@
 <section id="result"><h2 id="rTitle"></h2><p id="rRank"></p><dl id="rRows"></dl><button id="retry" class="main">이 구간부터 다시</button><div class="row"><button id="again">처음부터</button><button id="home">격납고로</button></div></section>
 <dialog id="help"><h2>조작법</h2><div id="helpKeys"></div>
 <h3>오픈월드</h3><p>정해진 순서가 없습니다. 지도에서 끌리는 곳을 고르거나 눈에 보이는 곳으로 가면 됩니다. 급가속을 계속 누르고 있으면 속도가 점점 올라 시속 7,900km까지 빨라지고, 목적지 앞에서는 저절로 느려집니다. 한 번 들른 공항과 해방한 전초기지로는 지도에서 빠른 이동을 할 수 있습니다.</p>
-<p>공항과 전초기지에 착륙하면 정비, 의뢰, 기체와 무장 구입, 강화, 도색을 할 수 있습니다. 우주로 나갈 때는 돌파 부스터, 지구로 내려올 때는 돌입 장치를 달아야 합니다.</p>
+<p>공항과 전초기지에 착륙하면 정비, 의뢰, 기체와 무장 구입, 강화, 도색을 할 수 있습니다. 우주로 나갈 때는 돌파 부스터, 지구로 내려올 때는 탑승기 돌입 장비를 달아야 합니다.</p>
 <h3>1대1 결투, 검만</h3><p>좌클릭으로 베고 우클릭으로 막습니다. 베는 순간의 이동키가 방향을 정합니다. 앞은 찌르기, 뒤는 내려베기, 왼쪽과 오른쪽은 좌우 베기입니다. 맞기 직전에 막으면 패링이 됩니다.</p>
 <h3>게임패드</h3><p>스틱으로 이동과 조준, 오른쪽 트리거로 사격, 왼쪽 트리거로 차지샷, 오른쪽 범퍼로 다중 미사일, 왼쪽 범퍼로 회피와 급가속, X로 행동, Y로 검, 오른쪽 스틱을 눌러 자유 시점입니다.</p><button class="close main">닫기</button></dialog>
 <dialog id="binds"><h2>키 바꾸기</h2><p>바꿀 키를 누른 다음 새 키를 누르세요. 이미 쓰는 키를 고르면 둘이 서로 바뀝니다.</p><div id="bindL"></div><div class="row"><button id="bindReset">기본값으로</button></div><button class="close main">닫기</button></dialog>
@@ -65,7 +65,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 window.THREE = { ...THREE, mergeGeometries, UnrealBloomPass };
-for (const f of ['core', 'keys', 'world', 'fx', 'models', 'blade', 'frames', 'forge', 'ta07', 'line', 'heavy', 'argos', 'undertow', 'weapons', 'combat', 'player', 'arms', 'duel', 'ace', 'pilot', 'chase', 'cockpit', 'avionics', 'hud', 'audio', 'threat', 'hangar', 'board', 'mission', 'koreadata', 'korea', 'city', 'orbit', 'sim', 'gear', 'saga', 'main'])
+for (const f of ['core', 'keys', 'world', 'fx', 'models', 'blade', 'frames', 'forge', 'ta07', 'line', 'heavy', 'argos', 'undertow', 'weapons', 'combat', 'player', 'arms', 'duel', 'ace', 'pilot', 'chase', 'cockpit', 'avionics', 'hud', 'audio', 'threat', 'hangar', 'board', 'mission', 'koreadata', 'korea', 'city', 'orbit', 'sim', 'skiff', 'wing', 'gear', 'saga', 'main'])
   await new Promise((ok, no) => { const s = document.createElement('script'); s.src = `js/${f}.js`; s.onload = ok; s.onerror = no; document.body.append(s); });
 </script>
 </body>
