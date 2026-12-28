@@ -91,3 +91,18 @@ body:has(#dock:not([hidden])) #touch{visibility:hidden}
 .inworld #nav .tabs{align-self:start}
 body:not(.touch).inworld #nav .side button[data-z]{display:none}
 .inworld[data-state=play] #radio{width:max-content}
+
+/* title picture while loading, and a picture of each mission behind its page */
+.mark{fill:currentColor;display:block}
+#load{background:#05090b url(skin/title.jpg) 70% 30%/cover;place-content:end start;justify-items:start;gap:10px;padding:0 0 clamp(28px,9vh,96px) clamp(24px,6vw,104px)}#load:before{content:"";position:absolute;inset:0;background:linear-gradient(78deg,#04080bea 0,#04080ba0 30%,#04080b00 58%)}#load>*{position:relative}
+#load .mark{width:clamp(48px,9vh,92px);color:#e8eef0}#load strong{font-size:clamp(48px,10vh,112px);letter-spacing:.01em}#load small{font-size:clamp(15px,2.2vh,20px);font-weight:600;color:#c9d3d6;margin-bottom:14px}#load span{font-size:clamp(16px,2.4vh,21px);font-weight:600}
+.titled #load{opacity:1;pointer-events:auto;cursor:pointer}.titled #load div{visibility:hidden}.titled #load span{animation:ask 1.8s ease-in-out infinite}@keyframes ask{50%{opacity:.35}}@media(prefers-reduced-motion:reduce){.titled #load span{animation:none}}
+#menu h1 .mark{width:.95em;height:.95em;display:inline-block;vertical-align:-.12em;margin-right:.22em}
+#art{position:fixed;inset:0;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .45s;z-index:4}#art i{position:absolute;right:0;top:50%;width:max(100vw,177.78vh);aspect-ratio:16/9;transform:translateY(-50%);background:url(skin/art.jpg) 0 0/100% 500%}#art:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#060a0df2 0,#060a0dd0 26%,#060a0d00 56%)}
+[data-state=menu] #art.on{opacity:1}#art[data-op=port] i{background-position:0 25%}#art[data-op=shelf] i{background-position:0 50%}#art[data-op=duel] i{background-position:0 75%}#art[data-op=sim] i{background-position:0 100%}
+#menu .home h1{white-space:nowrap}#menu h1 .mark{margin-right:.16em}
+
+/* the prologue: a picture and one sentence at a time */
+#tale{position:fixed;inset:0;z-index:12;background:#05090b;cursor:pointer;display:grid;align-content:end;padding:0 clamp(24px,8vw,150px) clamp(60px,15vh,170px)}#tale[hidden]{display:none}#tale i{position:absolute;inset:0;background-size:cover;background-position:50% 40%;opacity:0;transition:opacity 1.1s}#tale.on i{opacity:.62}#tale:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#05090bf2 8%,#05090b55 46%,#05090b99)}
+#tale p{position:relative;z-index:1;font-size:clamp(22px,3.7vh,38px);line-height:1.6;font-weight:600;max-width:24em;white-space:pre-line;opacity:0;transition:opacity .9s .2s;word-break:keep-all}#tale.on p{opacity:1}#tale small{position:absolute;z-index:1;right:clamp(20px,3vw,48px);bottom:clamp(16px,3vh,36px);font-size:16px;color:#aab6ba}@media(prefers-reduced-motion:reduce){#tale i,#tale p{transition:none}}
+#dockL .log{padding:12px 14px;background:rgba(18,22,24,.72);margin:0 0 4px;font-size:16px;line-height:1.6}#dockL .log b{display:block;font-size:17px;margin-bottom:3px}#dockL .log small{color:#9fb0b6;font-size:15px}

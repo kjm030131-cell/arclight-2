@@ -29,9 +29,10 @@ class Friend {
 W.mark = e => { if (!W.on || !W.l.length) return null; if (!(e.wT > G.time)) { e.wT = G.time + R(3, 6); e.wF = Math.random() < .4 ? G.pick(W.l) : null; } return e.wF && W.l.includes(e.wF) ? e.wF : null; };
 W.clear = () => { W.l.forEach(f => f.drop()); W.l.length = 0; W.on = false; after = 0; };
 W.update = dt => {
-  if (wants()) { after = 5; if (!W.on) { W.on = true; if (!W.l.length) { W.l = CREW.map(q => new Friend(q)); if (G.time > said) { said = G.time + 150; W.sayT = 5; } } else W.l.forEach(f => { f.gone = 0; }); } }
+  if (wants()) { after = 5; if (!W.on) { W.on = true; if (!W.l.length) { W.l = [...CREW, ...(W.extra || [])].map(q => new Friend(q)); if (G.time > said) { said = G.time + 150; W.sayT = 5; } } else W.l.forEach(f => { f.gone = 0; }); } }
   else if (W.on && (after -= dt) < 0) W.on = false; else if (W.on && (G.saga.seq || !P.alive || Z.dock)) { W.clear(); return; }
   if (W.sayT > 0 && (W.sayT -= dt) <= 0 && W.on) G.hud.radio('우리엘 2', '우리엘 2, 3 합류. 옆을 맡겠다.', 3.5);
+  if (W.on && W.extra) for (const q of W.extra) if (!W.l.some(f => f.q === q)) W.l.push(new Friend(q));
   for (const f of W.l) f.update(dt); W.l = W.l.filter(f => { if (f.gone > 5) { f.drop(); return false; } return true; });
 };
 })();

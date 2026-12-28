@@ -3,7 +3,7 @@
 const T = window.THREE, G = window.G, B = G.board = { t: 0, on: true, dark: 0, inside: false, lx: 0, ly: 0 }, V = (x, y, z) => new T.Vector3(x, y, z);
 const DECK = 1.62, FACE = -2.1, EYE = 1.62, FAR = -16.2, HEAD = V(0, DECK + 1.36, -.75), DUR = 13.4, LIFT = 6.2;
 const ss = (a, b, x) => { x = G.clamp((x - a) / (b - a), 0, 1); return x * x * x * (x * (x * 6 - 15) + 10); };
-const C0 = new T.Color(.55, .7, .9); let br, cage, hole, sun, arms, doors, lampM, lamp, port, sky, tech, steps, cue, yaw = 0, pitch = 0;
+const C0 = new T.Color(.55, .7, .9); let br, cage, hole, sun, doors, lampM, lamp, port, sky, tech, steps, cue, yaw = 0, pitch = 0;
 const q = new T.Quaternion(), e = new T.Euler(0, 0, 0, 'YXZ'), off = V(0, 0, 0);
 
 B.init = () => {
@@ -25,7 +25,7 @@ B.init = () => {
     gl_FragColor=vec4(k,1.);}` })); hole.position.z = -.12; br.add(hole);
   // a small lift brings the pilot up to the level of the bridge
   k = new G.Kit(.4); k.box(grip, 1.9, .1, 1.7, 0, -.05, 0, 0, 0, 0, .01); k.box(m.iron, 2, .3, .1, 0, -.15, .85, 0, 0, 0, .02); for (const s of [-1, 1]) { k.box(m.iron, .1, .3, 1.7, s * .97, -.15, 0, 0, 0, 0, .02); for (const y of [.55, 1.08]) k.beam(m.brass, [s * .95, y, -.85], [s * .95, y, .8], .045, .045); for (const z of [-.85, 0, .8]) k.beam(m.brass, [s * .95, 0, z], [s * .95, 1.08, z], .045, .045); } cage = k.build(); cage.position.z = L - .9; br.add(cage);
-  { tech = new T.Group(); const k = new G.Kit(.1), hi = new T.MeshStandardMaterial({ color: 0xd96a1f, roughness: .8 }); G.hangar.person(k, 0, 0, 0, 2.6, hi); tech.add(k.build()); const a = new G.Kit(.1); a.beam(hi, [0, 0, 0], [.08, .55, -.1], .1, .1); a.sph(m.brass, .07, .08, .6, -.1, 1, 1, 1, 8); arms = a.build(); arms.position.set(.22, 1.36, 0); tech.add(arms); tech.position.set(-1.7, -.12, -3.2); const p = new G.Kit(.3); p.box(m.iron, 1.5, .1, 1.7, -1.7, -.17, -3.2, 0, 0, 0, .01); for (const z of [-4, -2.4]) p.beam(m.brass, [-2.4, -.1, z], [-2.4, .95, z], .05, .05); p.beam(m.brass, [-2.4, .95, -4], [-2.4, .95, -2.4], .05, .05); br.add(tech, p.build()); }
+  { tech = new T.Group(); G.hangar.person(tech, 0, 0, 0, 2.8, 'marshal'); tech.position.set(-1.7, -.12, -3.2); const p = new G.Kit(.3); p.box(m.iron, 1.5, .1, 1.7, -1.7, -.17, -3.2, 0, 0, 0, .01); for (const z of [-4, -2.4]) p.beam(m.brass, [-2.4, -.1, z], [-2.4, .95, z], .05, .05); p.beam(m.brass, [-2.4, .95, -4], [-2.4, .95, -2.4], .05, .05); br.add(tech, p.build()); }
   lamp = new T.PointLight(0xfff0dc, 0, 9, 1.4); lamp.position.set(0, 1.5, -1.6); br.add(lamp); sun = new T.SpotLight(0xffffff, 0, 90, .5, .7, 1); sun.position.set(-6, 13, -34); sun.target.position.set(0, 2, 0); S.add(sun, sun.target);
   // hangar door at the far end, open to whatever hour was picked
   port = new T.Group(); k = new G.Kit(.08); for (const s of [-1, 1]) k.box(m.dark, 16, 34, 1.5, s * 20, 9, -50, 0, 0, 0, .1); k.box(m.dark, 60, 12, 1.5, 0, 17, -50, 0, 0, 0, .1); for (const s of [-1, 1]) for (let i = 0; i < 10; i++) k.box(i % 2 ? m.dark : m.amber, .9, 1.4, .1, s * 12.6, -7 + i * 1.9, -49.2, 0, 0, s * .5, 0); port.add(k.build());
@@ -39,7 +39,7 @@ B.end = cut => { if (!B.done) return; const f = B.done; B.done = null; B.inside 
 B.stop = () => { B.done = null; B.inside = false; B.dark = 0; if (br) br.visible = port.visible = false; if (lamp) lamp.intensity = sun.intensity = 0; };
 const at = (n, t, f) => { if (cue === n && B.t >= t) { cue++; f(); } };
 B.update = (dt, cam) => {
-  const t0 = B.t += dt, t = t0 - 2, A = G.audio, P = G.player; G.hangar.stand(dt, true); P.mech.root.visible = hole.visible = !B.inside; arms.rotation.z = -.25 + .3 * Math.sin(t * 5); doors.forEach(d => d.position.x = d.userData.s * .74 * ss(2.4, 3.8, t)); lamp.intensity = 2.4 * (1 - ss(8.6, 9.6, t));
+  const t0 = B.t += dt, t = t0 - 2, A = G.audio, P = G.player; G.hangar.stand(dt, true); P.mech.root.visible = hole.visible = !B.inside; tech.children[0].rotation.z = .03 * Math.sin(t * 2.4); doors.forEach(d => d.position.x = d.userData.s * .74 * ss(2.4, 3.8, t)); lamp.intensity = 2.4 * (1 - ss(8.6, 9.6, t));
   at(0, .05, () => A.play('servoUp', { gain: .5, rate: .55 })); at(1, 2.1, () => { A.play('switch', { gain: .6, rate: .6 }); A.play('hatch', { gain: .35, rate: 1.6 }); }); at(2, 4.3, () => A.play('hatch', { gain: .55, rate: 1.1 })); at(3, 7.6, () => A.play('strap', { gain: .4, rate: .7 })); at(4, 9.4, () => { A.play('creak', { gain: .3 }); A.play('strap', { gain: .7 }); }); at(5, 10.4, () => A.play('hatch', { gain: 1 })); at(6, 12.15, () => A.play('switch', { gain: .9, rate: .5 }));
   yaw = G.damp(yaw, B.lx, 9, dt); pitch = G.damp(pitch, B.ly, 9, dt); B.lx *= Math.exp(-dt * .5); B.ly *= Math.exp(-dt * .5); const rise = 1 - ss(0, 2.2, t0); cage.position.y = -LIFT * rise; const run = 15 * (1 - ss(.1, 2.3, t0)); br.position.z = FACE - run; cage.position.z = FAR - FACE - .9 + run;
   if (t < 5.8) { // up on the lift, then on foot

@@ -1,0 +1,5 @@
+// title screen and the picture behind each mission: node ti.js [phone] -> /tmp/ti_*.jpg
+(async()=>{const ph=process.argv[2]==='phone',s=await require('./shot.js')({vp:ph?{width:844,height:390}:{width:1600,height:900},touch:ph,keep:1,title:1});const p=s.p,o=[];await p.waitForTimeout(700);await p.screenshot({path:'/tmp/ti_a.jpg',type:'jpeg'});
+o.push(await p.evaluate(()=>[document.body.className,document.getElementById('loadTxt').textContent]));ph?await p.touchscreen.tap(400,200):await p.keyboard.press('Space');await p.waitForTimeout(900);await s.snap('ti_b');o.push(await p.evaluate(()=>[document.body.className,G.state]));
+for(const m of ['world','port','duel']){await p.evaluate(m=>{document.querySelector('[data-go=sortie]').click();document.querySelector(`[name=op][value=${m}]`).click()},m);await p.waitForTimeout(700);await p.screenshot({path:`/tmp/ti_${m}.jpg`,type:'jpeg'})}
+await p.evaluate(()=>document.querySelector('.sortie [data-go=home]').click());await p.waitForTimeout(600);o.push(await p.evaluate(()=>getComputedStyle(document.getElementById('art')).opacity));console.log(JSON.stringify(o));await s.done()})()
