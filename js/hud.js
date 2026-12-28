@@ -57,7 +57,7 @@ H.draw = dt => {
     if ((nt -= dt) > 0) txt(ns, cx, cy - 74 * k, (nk ? 26 : 20) * k, nk ? A : D5, 'center', 700);
     for (const t of G.rwr.list) if (t.lv >= 2) { const a = t.a - Math.PI / 2, u = t.lv >= 3; if (u && Math.floor(G.time * 9) % 2) continue; arc(cx, cy, 154 * k, a - (u ? .13 : .06), a + (u ? .13 : .06), (t.lv === 4 ? 7 : 4) * k, u ? R : A); }
     if (P.hitT < 1.1) { const a = -(P.hitDir - P.aimYaw) - Math.PI / 2; x.globalAlpha = 1 - P.hitT / 1.1; arc(cx, cy, 172 * k, a - .3, a + .3, 7 * k, R); x.globalAlpha = 1; }
-    if (P.painting) { arc(cx, cy, Math.min(h * .43, Math.tan(.42) * h / 2 / Math.tan(G.camera.fov * Math.PI / 360)), 0, 7, 1.4, 'rgba(255,90,60,.7)'); txt(`다중 락온 ${P.locks.length}/${P.darts}`, cx, cy - 66 * k, 15 * k, R, 'center', 700); }
+    if (P.painting) { const pr = Math.min(h * .43, Math.tan(.42) * h / 2 / Math.tan(G.camera.fov * Math.PI / 360)); arc(cx, cy, pr, 0, 7, 1.4, 'rgba(255,90,60,.7)'); txt(`다중 락온 ${P.locks.length}/${P.darts}`, cx, Math.max(cy - pr + 22 * k, 96 * k), 17 * k, R, 'center', 700); }
     if (G.combat.missiles.some(m => !m.tgt) && Math.floor(G.time * 6) % 2) txt('미사일 접근', cx, cy - 150 * k, 19 * k, R, 'center', 700); else if (P.edge) txt(G.sim ? (P.pos.y > 14000 ? '' : '비행 제한선 접근') : '작전구역을 벗어나는 중', cx, cy - 92 * k, 17 * k, A, 'center', 700);
   }
   // stores, right edge
