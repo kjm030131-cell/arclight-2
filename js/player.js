@@ -19,7 +19,7 @@ P.frac = k => Math.max(0, P.hp[k] / G.PARTS[k][1]);
 P.hurt = (d, dir, type) => {
   if (!P.alive || G.state !== 'play' || G.mission.safe) return; const l = a1.copy(dir).applyQuaternion(P.qi), r = Math.random();
   let part = 'core'; if (l.y > .45) part = r < .5 ? 'head' : 'wing'; else if (l.y < -.45) part = 'leg'; else if (l.x < -.4) part = 'armR'; else if (l.x > .4) part = 'armL'; else if (l.z < -.3) part = r < .7 ? 'wing' : 'core'; else part = r < .5 ? 'core' : r < .65 ? 'head' : r < .8 ? 'armR' : r < .9 ? 'armL' : 'leg';
-  if (P.hp[part] <= 0) part = 'core'; if (P.F.shield && l.z > .5 && P.mel < 0) d *= P.F.shield; const was = P.hp[part]; P.hp[part] -= d; P.hitDir = G.yawTo(-dir.x, -dir.z); G.stats.taken += d;
+  d *= [1, 1.08, 1, .80][G.desk.power]; if (P.hp[part] <= 0) part = 'core'; if (P.F.shield && l.z > .5 && P.mel < 0) d *= P.F.shield; const was = P.hp[part]; P.hp[part] -= d; P.hitDir = G.yawTo(-dir.x, -dir.z); G.stats.taken += d;
   if (type === 'stream') { P.kick(.05); P.hitT = Math.min(P.hitT, .2); if (Math.random() < .2) G.audio.play('hullhit', { gain: .4 }); }
   else { P.hitT = 0; P.kick(type === 'blade' ? .9 : type === 'missile' ? .75 : .45); P.sv -= 1.4; P.yr += -l.x * 1.6; P.vel.addScaledVector(dir, d * .7); G.audio.play('hullhit', { gain: 1, rate: .85 + Math.random() * .3, pan: G.clamp(-l.x, -1, 1) }); G.cockpit.jolt(l, d); }
   if (was > 0 && P.hp[part] <= 0) { P.hp[part] = 0; G.fx.boom(a2.copy(P.pos).addScaledVector(dir, -4), .5); G.audio.play('crash', { gain: .8 }); if (part !== 'core') G.hud.alert(`${G.PARTS[part][0]} 파손`); }
@@ -30,7 +30,7 @@ const beam = new T.SpotLight(0xffe6c4, 1700, 230, .3, .75, 1.35), lamp = () => {
 P.place = () => { const fp = G.view === 'cockpit'; E.set(P.pitch * (fp ? .82 : .22) + (P.landed ? 0 : P.push.z * .13), P.yaw, P.roll); P.q.setFromEuler(E); P.qi.copy(P.q).invert(); const r = P.mech.root; r.position.copy(P.pos); r.position.y += P.spring * .6; r.quaternion.copy(P.q); if (!fp && P.cruise > .01) { r.position.y -= 2.7 * P.cruise; r.rotateX(-.3 * P.cruise * (1 - P.form)); } if (P.form > 0) { r.position.y += (2.7 * P.cruise - 4.3) * P.form * (fp ? 0 : 1); if (!fp) r.rotateZ(-P.push.x * .3 * P.form); } if (!fp && P.pdt) P.tip(P.pdt, r); G.skiff?.sit(); lamp(); };
 
 function move(dt) {
-  const i = P.inp, W = G.world, on = P.boot >= 4, legs = .6 + .4 * P.frac('leg'), jets = (.6 + .4 * P.frac('wing')) * (G.guns.cur().heavy || 1);
+  const i = P.inp, W = G.world, on = P.boot >= 4, legs = .6 + .4 * P.frac('leg'), jets = (.6 + .4 * P.frac('wing')) * (G.guns.cur().heavy || 1) * G.desk.spd(), D = G.desk;
   let ey = G.wrap(P.aimYaw - P.yaw), ep = P.aimPitch - P.pitch;
   if (!on) { P.aimYaw = P.yaw + G.clamp(ey, -.42, .42); P.aimPitch = P.pitch + G.clamp(ep, -.3, .3); P.yr = P.pr = 0; }
   else { P.yr += (ey * 62 - P.yr * 12.2) * dt; P.pr += (ep * 70 - P.pr * 13.5) * dt; P.yaw += P.yr * dt; P.pitch += P.pr * dt; ey = G.wrap(P.aimYaw - P.yaw); if (Math.abs(ey) > .34) P.yaw = P.aimYaw - Math.sign(ey) * .34; }
@@ -47,7 +47,7 @@ function move(dt) {
     // up and down answer at once and build while held; a drop eases itself off just above whatever is below
     const roam = G.sim && !G.simu.fight, dn = i.down && on && !(mv && i.up); P.dnT = dn ? (P.dnT || 0) + dt : 0; P.upT = mv && i.up ? (P.upT || 0) + dt : 0;
     const fall = Math.min(roam ? 170 + Math.max(0, P.dnT - .5) * 420 : 170, roam ? 1100 : 170, 34 + P.alt * 1.15), rise = 62 * P.F.jp + (roam ? Math.min(420, Math.max(0, P.upT - .8) * 130) : 0);
-    const vy = P.upT ? rise : dn ? -fall : (P.boosting ? dir.y * top : 0) + Math.sin(G.time * 2.2) * .5; P.vel.y += (vy - P.vel.y) * (1 - Math.exp(-(dn ? 8 : P.upT ? 4.6 : P.vel.y < -90 ? 4.5 : 2.8) * dt));
+    if (D.hold !== null && (P.upT || dn)) D.hold = P.pos.y + P.vel.y * .4; const vy = P.upT ? rise : D.hold !== null && !dn ? G.clamp((D.hold - P.pos.y) * 1.4, -40, 40) : dn ? -fall : (P.boosting ? dir.y * top : 0) + Math.sin(G.time * 2.2) * .5; P.vel.y += (vy - P.vel.y) * (1 - Math.exp(-(dn ? 8 : P.upT ? 4.6 : P.vel.y < -90 ? 4.5 : 2.8) * dt));
   }
   P.upHeld = !!i.up;
   if (mv && i.dash && P.dashT <= 0 && P.prop > 5) { const d = any ? wish.clone().normalize() : f.clone().negate(); P.vel.multiplyScalar(any && P.vel.dot(d) > 60 ? .8 : .3).addScaledVector(d, P.landed ? 74 : 112); P.dashV.copy(d); if (P.landed) P.sv -= 1; P.dashT = .7; P.prop -= 7; P.rest = 0; P.kick(.4); G.audio.play('dash', { gain: 1 }); }
@@ -86,7 +86,7 @@ function move(dt) {
 
 function arms(dt) {
   const i = P.inp, C = G.combat, on = P.boot >= 4 && P.alive, cam = G.camera, dir = cam.getWorldDirection(a1).clone(), eye = cam.position;
-  let best = null, bs = .36; for (const e of G.enemies) { const d = a2.copy(e.pos).sub(eye), D = d.length(), an = d.angleTo(dir) - (e === P.target ? .05 : 0); if (an < bs && D < 900) { bs = an; best = e; } } P.target = best;
+  let best = null, bs = .36; for (const e of G.enemies) { const d = a2.copy(e.pos).sub(eye), D = d.length(), an = d.angleTo(dir) - (e === P.target ? .05 : 0) - (e === P.pref ? .30 : 0); if (an < bs && D < 900) { bs = an; best = e; } } P.target = best;
   P.lead = null; if (best) { P.tDist = best.pos.distanceTo(eye); P.lead = best.mid().addScaledVector(best.vel, P.tDist / 1000); }
   const asst = G.touch ? .13 : .06; let aim = dir; if (P.lead) { const l = P.lead.clone().sub(eye).normalize(); if (l.angleTo(dir) < (P.fixed ? asst * 1.6 : asst * .35)) aim = l; }
   const eh = C.rayEnemies(eye, aim, 1000), wh = G.world.ray(eye, aim, 1000, 4), dist = Math.max(26, Math.min(eh ? eh.t : 1000, wh ? wh.t : 1000)), pt = eye.clone().addScaledVector(aim, dist), mz = P.mech.muzzle.getWorldPosition(V()); P.range = dist < 999 ? dist : 0;
@@ -137,6 +137,6 @@ P.camera = (cam, dt) => {
   const mq = P.mel >= 0 ? G.smooth(.32, .56, P.mel) * (1 - G.smooth(.62, 1, P.mel)) : 0, mw = P.mel >= 0 ? G.smooth(0, .24, P.mel) * (1 - G.smooth(.32, .46, P.mel)) : 0, md = P.cutDir === 'r' ? 1 : P.cutDir === 'v' || P.cutDir === 's' ? 0 : -1, mz = (mq - mw * .6) * md; if (P.mel < 0) P.swr = 0; else P.swr = mz;
   E.set((P.cutDir === 'v' && P.mel >= 0 ? (mw * .5 - mq) * .055 : 0) + P.aimPitch + n(1.1) * .04 * s + n(3.1) * buzz + P.spring * .012, P.aimYaw + mz * .04 + n(1.37) * .04 * s + n(2.7) * buzz, P.camRoll + G.cockpit.seat.r.z + mz * .075 + n(.9) * .05 * s); cam.quaternion.setFromEuler(E);
   cam.position.copy(EYE).applyQuaternion(P.q).add(P.pos); cam.position.y += P.spring - 1.1 * P.cruise * (1 - P.form) - 3.6 * P.form + n(1.9) * .2 * s; cam.position.addScaledVector(a1.set(Math.cos(P.aimYaw), 0, -Math.sin(P.aimYaw)), (P.side || 0) * .1); if (G.view === 'cockpit') { a1.copy(G.cockpit.seat.p).multiplyScalar(2.4).applyQuaternion(P.q); cam.position.add(a1); }
-  cam.fov = G.damp(cam.fov, G.baseFov + (P.boosting ? 6 : 0) + 7 * P.cruise + 9 * P.form - P.charge * Math.max(P.F.zoom, G.guns.cur().zoom || 0) + 16 * (P.rush || 0) - (G.desk.hov?.o ? 26 : 0), 5, dt || .0001); cam.updateProjectionMatrix();
+  cam.fov = G.damp(cam.fov, G.baseFov + (P.boosting ? 6 : 0) + 7 * P.cruise + 9 * P.form - P.charge * Math.max(P.F.zoom, G.guns.cur().zoom || 0) + 16 * (P.rush || 0) - (G.desk.hov?.o ? 26 : G.desk.hov?.z ? 14 : 0) - (G.desk.zoom && !P.inp.look ? 30 : 0), 5, dt || .0001); cam.updateProjectionMatrix();
 };
 })();

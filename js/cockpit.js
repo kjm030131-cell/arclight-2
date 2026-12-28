@@ -1,7 +1,7 @@
 // cockpit.js : wraparound display capsule. The outside is drawn on slanted image tiles all round the pilot; the seat rides an inertial cradle in the middle
 (() => {
 const T = window.THREE, G = window.G, K = G.cockpit = {};
-const ICE = '#dcebee', AMB = '#ffa347', RED = '#ff4d3b', DIM = '#6d858d', LOW = 'rgba(160,196,206,.16)', FONT = '"Saira Condensed","IBM Plex Sans KR","Noto Sans CJK KR",sans-serif';
+const ICE = '#dcebee', AMB = '#ffa347', RED = '#ff4d3b', DIM = '#6d858d', LOW = 'rgba(160,196,206,.16)', FONT = '"Pretendard","IBM Plex Sans KR","Noto Sans CJK KR",sans-serif';
 const font = (c, s, w = 600) => c.font = `${w} ${s}px ${FONT}`, V = (x, y, z) => new T.Vector3(x, y, z);
 let cam, screens = {}, tag, lights = {}, tick = 0, wall, holo, seat, rise = 0, locked = true; const lifts = {};
 const bv = { x: 0, z: 0, vx: 0, vz: 0 }, off = V(0, 0, 0), ov = V(0, 0, 0);
@@ -9,6 +9,8 @@ const bv = { x: 0, z: 0, vx: 0, vz: 0 }, off = V(0, 0, 0), ov = V(0, 0, 0);
 /* a strip of glass bent round the pilot: azimuth a0..a1, upper edge at radius r0 / height y0, lower edge at r1 / y1 */
 const bent = (a0, a1, r0, y0, r1, y1, n = 14) => { const p = [], u = [], ix = []; for (let i = 0; i <= n; i++) { const a = a0 + (a1 - a0) * i / n, s = Math.sin(a), c = Math.cos(a); p.push(r0 * s, y0, -r0 * c, r1 * s, y1, -r1 * c); u.push(i / n, 1, i / n, 0); if (i < n) { const q = i * 2; ix.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); } } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(u, 2)); g.setIndex(ix); g.computeVertexNormals(); return g; };
 const screen = (geo, w, h, k) => { const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k); const t = G.tex(c); t.generateMipmaps = false; t.minFilter = T.LinearFilter; const m = new T.Mesh(geo, new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, side: T.DoubleSide, color: new T.Color(.95, .95, .95) })); m.renderOrder = 3; m.userData = { c, x: c.getContext('2d'), t, k, w, h }; return m; };
+/* the glass is drawn at the size it is seen at, so letters stay sharp */
+K.fit = () => { const w = G.vw * Math.min(devicePixelRatio || 1, { low: .75, high: 1.25, ultra: 2 }[G.quality] || 1), k = G.clamp(w * .292 / 640 * 1.5, 1.2, 3); for (const n in screens) { const u = screens[n].userData; if (Math.abs(u.k / k - 1) < .06) continue; u.k = k; u.c.width = Math.round(u.w * k); u.c.height = Math.round(u.h * k); u.t.dispose(); u.t.needsUpdate = true; } };
 const wallMat = () => new T.ShaderMaterial({ side: T.BackSide, transparent: true, depthWrite: false, uniforms: { uOn: { value: 0 }, uT: { value: 0 }, uDead: { value: 0 }, uGl: { value: 0 }, uRed: { value: 0 }, uIdle: { value: 1 }, uCal: { value: 0 }, uUp: { value: -1 }, uAp: { value: 0 } },
   vertexShader: 'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader: `varying vec3 vP;uniform float uOn,uT,uDead,uGl,uRed,uIdle,uAp,uCal,uUp;
@@ -88,7 +90,7 @@ const hp = V(0, 0, 0), hw = V(0, 0, 0), hq = new T.Quaternion(), q3 = new T.Quat
 /* the lifts: the main display comes up first and stands to face the pilot, the sides follow half a beat later and swing out */
 const ease = f => { f = G.clamp(f, 0, 1); return f * f * f * (f * (f * 6 - 15) + 10); };
 const raise = () => { for (const n in lifts) { const L = lifts[n], d = n === 'main' ? 0 : n === 'left' ? .14 : .20, up = ease((rise - d) / .62), st = ease((rise - d - .22) / .56), side = n === 'main' ? 0 : 1; L.lift.position.set(L.x * (1 - .34 * side * (1 - st)), L.y - .40 * (1 - up), L.z); L.lift.rotation.y = L.yaw * (1 - .8 * (1 - st)); L.head.rotation.x = L.tilt - 1.15 * (1 - st); L.lift.visible = up > .002; } };
-const page = n => { const { c, x, t, k, w: W, h: H } = screens[n].userData, live = n === 'right' && G.player.boot >= 4 && G.av.R === 0 && !G.free; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); x.scale(k, k); if (!live) { x.fillStyle = 'rgba(3,7,9,.95)'; x.fillRect(0, 0, W, H); } G.av.pages[n](x, W, H); t.needsUpdate = true; };
+const page = n => { const { c, x, t, k, w: W, h: H } = screens[n].userData, U = G.av.ui; U.cur = n; U.ox = 0; U.zones[n].length = 0; const live = n === 'right' && G.player.boot >= 4 && G.av.R === 0 && !G.free; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); x.scale(k, k); if (!live) { x.fillStyle = 'rgba(8,14,19,.97)'; x.fillRect(0, 0, W, H); } G.av.pages[n](x, W, H); t.needsUpdate = true; };
 K.jolt = (l, d) => { ov.x -= l.x * .5; ov.y -= l.y * .4 + .15; ov.z -= l.z * .5; bv.vx += (Math.random() - .5) * 9; bv.vz += (Math.random() - .5) * 9; K.gl = Math.min(1, (K.gl || 0) + d / 60); if (d > 26) G.audio.play('glass', { gain: .35 }); if (d > 9) { G.pilot.sparks(Math.min(1, d / 40), l.x > .4 ? .42 : l.x < -.4 ? -.42 : 0); G.audio.play('strap', { gain: .5 }); } };
 /* everything off again, for a restart in the field */
 K.sleep = () => { st.dep = 0; st.go = 0; st.lock = false; rise = 0; locked = false; K.moved = false; raise(); K.hatch = 0; K.wt = K.cal = 0; if (holo) holo.visible = false; };
@@ -111,12 +113,13 @@ K.board = (dt, wcam, o, ap) => {
   cam.fov = wcam.fov; cam.aspect = wcam.aspect; cam.updateProjectionMatrix(); G.pilot.update(dt); qi.copy(wcam.quaternion).invert(); K.cab.quaternion.copy(qi); K.hull.quaternion.copy(qi); K.cab.position.copy(o).multiplyScalar(-1).applyQuaternion(qi); av.set(0, .22, -.55).applyQuaternion(qi); K.hull.position.copy(K.cab.position).add(av); link(); if (holo) holo.visible = false; K.feed.visible = false;
   const u = wall.material.uniforms; u.uOn.value = 0; u.uIdle.value = .35; u.uAp.value = ap; u.uT.value = G.time % 600; lights.world.intensity = .16 + 1.1 * ap; lights.amb.intensity = .16 + .5 * ap; lights.dash.intensity = 0; lights.street.intensity = 0; for (const k in G.av.lamp) lights['l_' + k].material.opacity = 0;
 };
+let seatY = 0; const up = new T.Vector3();
 K.update = (dt, wcam) => {
   const P = G.player, i = P.inp, bo = P.boot; cam.fov = wcam.fov; cam.aspect = wcam.aspect; cam.updateProjectionMatrix();
   // the cradle holds the seat level against the frame: the glass trails the eye, and load pushes the seat along its travel
   const pit = new T.Quaternion(); seatRide(dt, P); sq.copy(P.q).slerp(aq.setFromEuler(ae.set(P.aimPitch, P.aimYaw, P.camRoll + st.r.z)), .74); qi.copy(wcam.quaternion).invert(); K.cab.quaternion.copy(qi).multiply(sq); K.hull.quaternion.copy(qi).multiply(P.q);
   al.copy(P.acc).applyQuaternion(P.qi).multiplyScalar(1 / 110); al.y -= P.sv * .16; const kx = 96, kc = 10.5;
-  ov.addScaledVector(al, -dt * 5.5).addScaledVector(off, -kx * dt).multiplyScalar(Math.exp(-kc * dt)); off.addScaledVector(ov, dt); off.clampLength(0, .048); K.cab.position.copy(off).multiplyScalar(-1).applyQuaternion(K.cab.quaternion); K.cab.position.y -= G.pilot.sway || 0; K.cab.quaternion.multiply(pit.setFromEuler(new T.Euler(off.z * -1.1 + off.y * .5, off.x * .5, off.x * 1.3)));
+  ov.addScaledVector(al, -dt * 5.5).addScaledVector(off, -kx * dt).multiplyScalar(Math.exp(-kc * dt)); off.addScaledVector(ov, dt); off.clampLength(0, .048); K.cab.position.copy(off).multiplyScalar(-1).applyQuaternion(K.cab.quaternion); K.cab.position.addScaledVector(up.set(0, 1, 0).applyQuaternion(K.cab.quaternion), -(seatY = G.damp(seatY, (G.desk.seat - 1) * .022, 3, dt))); K.cab.position.y -= G.pilot.sway || 0; K.cab.quaternion.multiply(pit.setFromEuler(new T.Euler(off.z * -1.1 + off.y * .5, off.x * .5, off.x * 1.3)));
   // the machine round the seat: shifted and tipped the opposite way
   av.copy(st.p); av.z += .55 * st.show; av.y -= .22 * st.show; K.hull.position.copy(av).multiplyScalar(-1).applyQuaternion(K.hull.quaternion).add(K.cab.position); K.hull.quaternion.multiply(pit.setFromEuler(ae.set(-st.r.x, 0, 0)));
   link();

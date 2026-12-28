@@ -4,7 +4,7 @@ import numpy as np, json, os, subprocess, sys
 from PIL import Image
 D, OUT = sys.argv[1], sys.argv[2]; HERE = os.path.dirname(os.path.abspath(__file__)); v = lambda *a: np.array(a, float); ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
 # where each model's picture lies in the shared one: x, y, size in 1024 squares
-TILE = {'pilot': (0, 0, 2), 'grip': (2, 0, 2), 'seat': (0, 2, 2), 'stick': (2, 2, 1), 'point': (3, 2, 1), 'monitor': (2, 3, 1), 'button': (3, 3, .5), 'knob': (3.5, 3, .5)}
+TILE = {'pilot': (0, 0, 2), 'grip': (2, 0, 2), 'seat': (0, 2, 2), 'stick': (2, 2, 1), 'point': (3, 2, 1), 'monitor': (2, 3, 1), 'button': (3, 3, .5), 'knob': (3.5, 3, .5), 'boot': (3, 3.5, .5)}
 def load(n):
     f = lambda k, w, t='<f4': np.fromfile(f'{D}/{n}/{k}', t).reshape(-1, w)
     return f('POSITION.f32', 3).astype(float), f('NORMAL.f32', 3).astype(float), f('TEXCOORD_0.f32', 2).astype(float), f('idx.u32', 3, '<u4').astype(int)
@@ -25,7 +25,7 @@ def torso(p, n): q = (p - ORG) * v(S, 1.44, S * .84); return q @ rx(.13).T + v(0
 def limb(a, b, a1, b1, w, fa, fb):
     R0, R1 = bone(a, b, fa), bone(a1, b1, fb); s = v(w, np.linalg.norm(b1 - a1) / np.linalg.norm(b - a), w); return (lambda p, n: ((((p - a) @ R0.T) * s) @ R1 + a1, ((n @ R0.T) / s) @ R1))
 thigh = limb(HIP, KNEE, hip, knee, 1.72, v(0, .5, -1), v(0, 1, -.4)); shin = limb(KNEE, ANK, knee, ank, 1.72, f0, v(0, .7, -.7))
-FT = rx(.52) @ ry(-.42); foot = lambda p, n: ((p - ANK) * 1.72 @ FT.T + ank, n @ FT.T)
+FT = rx(.52) @ ry(.62); foot = lambda p, n: ((p - ANK) * 1.72 @ FT.T + ank, n @ FT.T)
 along = lambda a, b: ((A - a) @ (b - a)) / np.linalg.norm(b - a)
 leg = (P[:, 1] < .0) | (along(HIP, KNEE) > .02); w1 = ss(-.035, .075, along(HIP, KNEE)) * (A[:, 1] < .06) * ss(.0, .035, A[:, 0]); kn = ss(-.05, .05, .5 * along(KNEE, ANK) + .5 * (along(HIP, KNEE) - np.linalg.norm(KNEE - HIP))); an = ss(-.02, .025, along(KNEE, ANK) - np.linalg.norm(ANK - KNEE))
 W = [(1 - w1), w1 * (1 - kn), w1 * kn * (1 - an), w1 * kn * an]; A0 = A.copy(); A = np.where((A[:, 1] > .13)[:, None], np.minimum(A, v(.124, .287, 9)), A) # cut ends are pressed flat, which closes them
@@ -33,10 +33,15 @@ Q = np.zeros_like(P); M = np.zeros_like(N)
 for w, f in zip(W, (torso, thigh, shin, foot)):
     p, n = f(A, An); n = n / np.maximum(np.linalg.norm(n, axis=1), 1e-9)[:, None]; Q += w[:, None] * p; M += w[:, None] * n
 Q[:, 0] *= side; M[:, 0] *= side
-c = P[I].mean(1); ax = np.abs(c[:, 0]); arm = (ax > .118) & (c[:, 1] > .13) | (ax > .072) & (c[:, 1] > .225); put('body', 'pilot', Q, M, I, (c[:, 1] < .345) & ~arm, 60000)
+sh = along(KNEE, ANK) / np.linalg.norm(ANK - KNEE); sh = np.where(leg & (w1 > .9), sh, 0); tuck = 1 - .42 * ss(.24, .36, sh); u = ank - knee; L = u @ u; O = np.stack([side, side * 0 + 1, side * 0 + 1], 1); q = Q * O; axis = knee + ((q - knee) @ u / L)[:, None] * u; Q = (axis + (q - axis) * tuck[:, None]) * O # the trouser legs go into the boots
+c = P[I].mean(1); ax = np.abs(c[:, 0]); arm = (ax > .118) & (c[:, 1] > .13) | (ax > .072) & (c[:, 1] > .225); put('body', 'pilot', Q, M, I, (c[:, 1] < .345) & ~arm & (sh[I].mean(1) < .50), 60000)
 # ---- upper arm: hangs from the shoulder at the origin, its elbow at y = -1 (stretched to length when it is posed)
 a, b = v(.135, .285, .058), v(.292, .265, .055); R = bone(b, a, v(0, 1, 0)); s = 1.55
 A = np.maximum(A0, v(.160, -9, -9)); put('uarm', 'pilot', ((A - a) @ R.T) * v(s, 1 / np.linalg.norm(b - a), s), An @ R.T, I, (c[:, 0] > .140) & (c[:, 0] < .312) & (c[:, 1] > .13), 8000)
+# ---- boots: the ankle opened from a right angle to the pose of the leg, the loop on the toe of the sculpt left out
+P, N, _, I = load('boot'); c = P[I].mean(1); BZ = .47; P = P * v(-1, 1, -1); N = N * v(-1, 1, -1); a = v(0, -.24, .235); up = (knee - ank) / np.linalg.norm(knee - ank); R1 = rx(np.arctan2(up[2], up[1]) + .05); R0 = rx(.52); w = ss(-.10, .16, P[:, 1] - a[1])[:, None]
+q = (1 - w) * ((P - a) @ R0.T) + w * ((P - a) @ R1.T); n = (1 - w) * (N @ R0.T) + w * (N @ R1.T); O = ry(-.09); at = ank
+for nm, mir in (('boot-r', False), ('boot-l', True)): put(nm, 'boot', q * BZ @ O.T + at, n @ O.T, I, (c[:, 2] < .243) & ~((c[:, 2] > .200) & (c[:, 1] > -.345)), 9000, mir)
 # ---- seat, without its swinging arms and its feet
 P, N, _, I = load('seat'); P = P @ FRONT.T; N = N @ FRONT.T; c = P[I].mean(1); ax = np.abs(c[:, 0]); cut = (ax > .262) | (ax > .238) & (c[:, 1] > -.10) & (c[:, 1] < .19) & (c[:, 2] < .12) | (c[:, 1] < -.385); put('seat', 'seat', P * v(1.36, 1.36, 1.30) + v(0, -.655, .215), N, I, ~cut, 40000)
 # ---- the hand that holds the stick; the handle runs through the origin along y
@@ -53,5 +58,6 @@ if len(sys.argv) > 3:
             if not os.path.exists(f): continue
             t = Image.open(f).convert('RGB').resize((int(ts * z / 4),) * 2, Image.LANCZOS)
             if n == 'point' and i == 0: g = t.convert('L').convert('RGB'); t = Image.blend(t, g, .7).point([min(255, int(x * k)) for k in (.86, .90, .97) for x in range(256)])
+            if n == 'boot' and i == 0: t = Image.blend(t, t.convert('L').convert('RGB'), .9).point([min(255, int(x * k)) for k in (.62, .66, .72) for x in range(256)])
             im.paste(t, (int(tx * z / 4), int(ty * z / 4)))
         im.save(f'{OUT}/{nm}.jpg', quality=q); print(nm, os.path.getsize(f'{OUT}/{nm}.jpg'))

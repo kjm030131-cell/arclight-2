@@ -1,6 +1,6 @@
 // tub.js : the cockpit's hard parts. Two side pods and arm rests on a floating seat; nothing but glass in front, so the pilot sees the ground between their feet
 (() => {
-const T = window.THREE, G = window.G, B = G.tub = {}, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), FONT = '"Saira Condensed","IBM Plex Sans KR","Noto Sans CJK KR",sans-serif', PI2 = Math.PI / 2, ss = (a, b, x) => { x = G.clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
+const T = window.THREE, G = window.G, B = G.tub = {}, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), FONT = '"Pretendard","IBM Plex Sans KR","Noto Sans CJK KR",sans-serif', PI2 = Math.PI / 2, ss = (a, b, x) => { x = G.clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 
 /* ---------- materials: grained soft-touch, powder-coated metal, rubber ---------- */
 let M; const mats = () => {
@@ -55,7 +55,7 @@ B.make = cab => {
   }
   // pans either side of the seat close off the view of the machine's own chest
   for (const s of [-1, 1]) { k.box(M.plate, .26, .016, .66, s * .40, -.842, .12, 0, 0, s * .10, .006); k.box(M.shell, .012, .05, .66, s * .285, -.850, .12, 0, 0, 0, .004); for (let i = 0; i < 6; i++) k.box(M.dark, .17, .004, .010, s * .40, -.832, -.10 + i * .075, 0, 0, s * .10, 0); }
-  const g = k.build(true); cab.add(g); for (const n of ['seat', 'body']) cab.add(G.models.skin.piece('pit', n)); return g;
+  const g = k.build(true); cab.add(g); for (const n of ['seat', 'body', 'boot-r', 'boot-l']) cab.add(G.models.skin.piece('pit', n)); return g;
 };
 /* a flat bar through points, its top always level */
 const spar2 = (k, pts, w, h, pick) => { const cv = new T.CatmullRomCurve3(pts.map(p => V(...p))), n = 20, rows = [], up = V(0, 1, 0); for (let i = 0; i <= n; i++) { const p = cv.getPoint(i / n), t = cv.getTangent(i / n), x = V().crossVectors(t, up).normalize(), y = V().crossVectors(x, t).normalize(), c = h * .30, f = 1 - .18 * i / n; rows.push([[-w / 2 * .7, -h / 2], [w / 2 * .7, -h / 2], [w / 2, h / 2 - c], [w / 2 - c, h / 2], [-w / 2 + c, h / 2], [-w / 2, h / 2 - c]].map(q => p.clone().addScaledVector(x, q[0] * f).addScaledVector(y, q[1]).toArray())); } sheet(k, rows, pick, true); cap(k, rows[n], M.shell); };

@@ -46,7 +46,7 @@ Q.reload = () => { const w = Q.cur(); if (Q.rl > 0 || Q.sw || Q.am[Q.i] >= Q.mag
 Q.update = (dt, c) => {
   const p = P(), w = Q.cur(), i = p.inp; Q.t -= dt;
   if (Q.sw > 0) { const o = Q.sw; Q.sw -= dt; if (o > .28 && Q.sw <= .28) { Q.i = Q.next; show(); } if (Q.sw <= 0) { Q.sw = 0; if (!Q.am[Q.i]) Q.reload(); } }
-  if (Q.rl > 0 && (Q.rl -= dt) <= 0) { Q.rl = 0; Q.am[Q.i] = Q.mag(Q.cur()); G.audio.play('ready', { gain: .5, rate: 1.3 }); }
+  if (Q.rl > 0 && (Q.rl -= dt * (G.desk.power === 2 ? 1.4 : 1)) <= 0) { Q.rl = 0; Q.am[Q.i] = Q.mag(Q.cur()); G.audio.play('ready', { gain: .5, rate: 1.3 }); }
   const can = c.on && !Q.sw && Q.rl <= 0 && p.charge < .05, want = can && c.fire; if (w.spin) { Q.spin = G.clamp(Q.spin + (want ? dt / w.spin : -dt / 1.1), 0, 1); if (want && Q.spin < .2 && !Q.hum) { Q.hum = 1; G.audio.play('spinUp', { gain: .7 }); } if (!want) Q.hum = 0; } else Q.spin = 0;
   if (p.mech.spin) p.mech.spin.rotation.z += Q.spin * 34 * dt;
   if (!want || p.lower > .35 || w.spin && Q.spin < .95) return; if (Q.am[Q.i] <= 0) return Q.reload(); if (Q.t > 0) return;

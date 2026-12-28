@@ -1,0 +1,13 @@
+// the panels over the pilot's head: every key and knob is used and its effect measured. node top.js
+(async()=>{const s=await require('./shot.js')({vp:{width:1280,height:720}});const run=(f,a)=>s.p.evaluate(f,a);
+const r=await run(()=>{document.querySelector('[value=port]').click();document.querySelector('[name=tod][value=night]').click();document.getElementById('go').click();G.mission.it=null;const P=G.player,D=G.desk,K=G.cockpit,out={};P.boot=4;P.flex=9;P.lower=0;K.hatch=1;K.wt=99;K.cal=2;P.pos.set(44,60,300);P.landed=false;const it=n=>D.panels.flatMap(p=>p.it).find(o=>o.n===n),run=(t,f)=>{for(let i=0;i<t*50;i++){f&&f(i);G.step(.02)}};run(1,()=>P.inp.t_up=true);P.inp.t_up=false;run(1);
+out.names=D.panels.map(p=>p.n+':'+p.it.length).join(' ');
+const a0=P.pos.y;run(3);const sink=a0-P.pos.y;it('고도 유지').go();const h=P.pos.y;run(4);out.hold=['그냥 두면 '+sink.toFixed(1)+'m 내려감','유지하면 '+(h-P.pos.y).toFixed(1)+'m'];it('고도 유지').go();
+P.aimPitch=.5;it('수평 맞춤').go();run(.8);out.level=P.aimPitch.toFixed(2);
+P.vel.set(60,0,0);it('긴급 제동').go();run(.6);out.brake=P.vel.length().toFixed(1);
+const kd=t=>['KeyW','ShiftLeft'].forEach(c=>window.dispatchEvent(new KeyboardEvent(t,{code:c,bubbles:true})));const top=k=>{kd('keydown');D.power=k;P.vel.set(0,0,0);run(2.5,()=>{P.inp.t_up=P.alt<80;P.prop=100});kd('keyup');P.pos.set(44,60,300);return Math.hypot(P.vel.x,P.vel.z).toFixed(1)};out.speed=[0,1,2,3].map(top);D.power=0;D.limit=0;out.limit=top(0);D.limit=3;
+const hurt=k=>{D.power=k;P.inv=0;const b=JSON.stringify(P.hp);const o={...P.hp};P.hurt(10,P.pos.clone().add(new THREE.Vector3(0,0,-5)),'core');const n=Object.keys(o).reduce((a,k)=>a+o[k]-P.hp[k],0);Object.assign(P.hp,o);return n&&n.toFixed(2)};out.hurt=[0,1,3].map(hurt);D.power=0;
+P.kits=0;P.flares=0;const g=it('보급 요청');g.go();out.pod=!!D.pod;const fl=G.world.floor;let t=0;while(D.pod&&!D.pod.down&&t<30){run(.1);t+=.1}out.podT=t.toFixed(1);if(D.pod){window.POD=D.pod.m.position.clone();const m=POD;P.pos.set(m.x-25,m.y+16,m.z+22);P.vel.set(0,0,0);P.aimYaw=Math.atan2(-(m.x-P.pos.x),-(m.z-P.pos.z));P.aimPitch=-.2;run(.5,()=>P.inp.t_up=true);P.inp.t_up=false}return out});console.log(JSON.stringify(r,null,1));
+await run(()=>{G.render(.016)});await s.snap('top_pod');
+console.log(JSON.stringify(await run(()=>{const P=G.player,m=POD;P.pos.set(m.x+8,m.y+12,m.z);for(let i=0;i<20;i++)G.step(.02);const o=[P.kits,P.flares,G.desk.podC.toFixed(0),!!G.desk.pod];P.pos.set(44,60,300);P.aimPitch=-.1;P.aimYaw=0;P.vel.set(0,0,0);for(let i=0;i<30;i++){P.inp.t_up=P.alt<60;G.step(.02)}G.render(.016);return o})));await s.snap('top_n0');
+await run(()=>{G.desk.nv=true;for(let i=0;i<10;i++)G.step(.02);G.render(.016)});await s.snap('top_n1');await s.done()})()
