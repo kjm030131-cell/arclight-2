@@ -1,0 +1,34 @@
+// hangar.js : maintenance bay. The same gantry stands on the quay where the sortie begins
+(() => {
+const T = window.THREE, G = window.G, H = G.hangar = { yaw: .55, pitch: -.08, dist: 28, pose: 0, vy: 0 };
+H.gantry = () => {
+  const k = new G.Kit(.14), m = G.mat; k.box(m.iron, 9, .5, 8, 0, -.2, 0, 0, 0, 0, .1);
+  for (const s of [-1, 1]) {
+    for (const z of [1.2, 7]) { k.beam(m.iron, [s * 9.2, 0, z], [s * 9.2, 21, z], .7, .7); for (let y = 1; y < 20; y += 4) k.beam(m.iron, [s * 9.2, y, z], [s * 9.2, y + 4, z === 7 ? 1.2 : 7], .22, .22); }
+    for (const y of [7.6, 13.4, 19.6]) { k.box(m.dark, 2.6, .16, 6.6, s * 8, y, 4, 0, 0, 0, .03); for (const q of [.55, 1.05]) k.beam(m.brass, [s * 6.8, y + q, .8], [s * 6.8, y + q, 7.2], .06, .06); for (let z = .8; z <= 7.3; z += 1.6) k.beam(m.brass, [s * 6.8, y, z], [s * 6.8, y + 1.05, z], .06, .06); k.box(m.white, .1, .12, 2, s * 8.9, y - .3, 3); }
+    k.beam(m.iron, [s * 9.2, 12.6, 1.5], [s * 6.4, 12.6, 1.5], .5, .5); k.box(m.brass, .8, 1.6, 1.4, s * 6.4, 12.6, 1.5, 0, 0, 0, .14); k.beam(m.iron, [s * 9.2, 4.5, .5], [s * 6.2, 4.5, .5], .4, .4); k.box(m.brass, .6, 1.1, 1.1, s * 6, 4.5, .5, 0, 0, 0, .1);
+    k.pipe(m.dark, [[s * 7, 19, 3.6], [s * 4.6, 14.6, 4.2], [s * 1.2, 12.4, 3.2]], .12);
+  }
+  k.box(m.iron, 20, 1, 1, 0, 21, 7, 0, 0, 0, .1); return k.build();
+};
+const person = (k, x, y, z, r, c) => { const m = G.mat; k.add(c, new T.CapsuleGeometry(.2, .55, 4, 8), x, y + 1.12, z); k.sph(m.brass, .15, x, y + 1.68, z, 1, 1, 1, 8); for (const s of [-.1, .1]) k.cyl(m.dark, .08, .08, .8, x + s, y + .42, z, 0, 0, 0, 6); k.beam(c, [x, y + 1.35, z], [x + Math.sin(r) * .5, y + 1.05, z + Math.cos(r) * .5], .1, .1); };
+H.init = () => {
+  const S = H.scene = new T.Scene(), m = G.mat; S.background = new T.Color(0x030506); S.fog = new T.Fog(0x030506, 30, 95); S.environment = G.env; S.environmentIntensity = .42; const g = H.gantry(); g.position.y = -8; S.add(g);
+  const fl = new T.Mesh(new T.PlaneGeometry(200, 200).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ color: 0x31383a, roughness: .55, metalness: .2, map: G.noiseTex.clone(), normalMap: m.iron.normalMap, normalScale: new T.Vector2(.3, .3) })); fl.geometry.attributes.uv.array.forEach((v, i, a) => a[i] = v * 22); fl.material.map.repeat.set(1, 1); fl.position.y = -8.01; fl.receiveShadow = true; S.add(fl);
+  const k = new G.Kit(.08); for (const s of [-1, 1]) for (let z = -50; z < 40; z += 11) { k.beam(m.iron, [s * 24, -8, z], [s * 24, 18, z], 1.2, 1.2); k.beam(m.iron, [s * 24, 18, z], [0, 24, z], 1, 1); k.box(m.dark, .6, 20, 10, s * 25, 2, z + 5, 0, 0, 0, .1); if (z % 2) k.box(m.amber, .3, .3, 2, s * 23.2, 9, z); } k.box(m.dark, 60, 40, 1, 0, 8, 38, 0, 0, 0, .1); for (let i = 0; i < 14; i++) { const x = (i % 2 ? 1 : -1) * (12 + i % 5 * 2), z = -14 + i * 3.4; k.box(i % 3 ? m.teal : m.red, 2.4, 1.4 + i % 3 * .8, 1.8, x, -7.2, z, 0, i, 0, .08); }
+  k.box(m.iron, 1.2, 1.1, 10, -11, -5.2, -8, 0, .2, 0, .14); for (const z of [-12, -5]) k.box(m.red, 2, 2.2, .8, -11, -6.9, z, 0, .2, 0, .08);
+  const hi = new T.MeshStandardMaterial({ color: 0xd96a1f, roughness: .8 }); [[5.6, -8, -8.5, 2], [-5.4, -8, -7.4, .6], [-6.6, -8, -7.2, -1], [9.5, -8, -3, 1]].forEach(p => person(k, ...p, hi)); S.add(k.build()); { const c = new G.Kit(.08); person(c, 8, 5.48, 3, -1.4, hi); person(c, -8, -.32, 4, 1.4, hi); const u = c.build(); u.name = 'crew'; S.add(u); }
+  const L = (c, i, x, y, z, a, sh) => { const l = new T.SpotLight(c, i, 90, a, .6, 1.5); l.position.set(x, y, z); l.target.position.set(0, 1, 0); if (sh) { l.castShadow = true; l.shadow.mapSize.set(2048, 2048); l.shadow.bias = -.0004; l.shadow.normalBias = .06; l.shadow.camera.near = 5; } S.add(l, l.target); return l; };
+  L(0xe4edf2, 1250, -15, 21, -19, .55, true); L(0xffb27a, 420, 19, 7, -10, .6); L(0x9db8d8, 300, 21, 9, 17, .6); L(0xffa868, 170, -19, 5, 14, .6); L(0xfff0dc, 230, -8, 3, -24, .6); S.add(new T.HemisphereLight(0x33454e, 0x120c08, .7));
+};
+H.person = person;
+H.stand = (dt, calm) => {
+  const m = G.player.mech, t = G.time;
+  H.k = G.damp(H.k || 0, H.pose === 1 ? 1 : 0, 4, dt); H.mel = H.pose === 2 ? Math.min(.5, (H.mel || 0) + dt * .5) : -1;
+  if (m.root.parent !== H.scene) H.scene.add(m.root); m.root.position.set(0, Math.sin(t * 1.2) * .02, 0); m.root.rotation.set(0, 0, 0); m.root.traverse(o => { if (o.isGroup) o.visible = true; }); m.root.position.x = 0; m.pose(t, dt, { air: false, stride: 0, hero: calm ? 0 : 1, cruise: H.low || 0, aim: H.aimv || (H.aimv = new T.Vector3(0, -.02, -1)), lower: 1 - H.k, melee: H.mel, thrust: 0, spread: H.pose ? .8 : .15, curl: .35 + .3 * Math.sin(t * .8) });
+};
+H.update = (dt, cam) => {
+  if (!H.drag) { H.yaw += H.vy * dt; H.vy = G.damp(H.vy, .07, 1.5, dt); } const wide = G.vw > G.vh * 1.2; H.stand(dt);
+  const d = H.dist * (wide ? 1 : 1.5), a = H.yaw + Math.PI, y = 1.5 + d * Math.sin(H.pitch); cam.fov = 38; cam.position.set(Math.sin(a) * d * Math.cos(H.pitch), Math.max(-7.2, y), Math.cos(a) * d * Math.cos(H.pitch)); cam.lookAt(0, .2, 0); if (wide) cam.rotateY(.17); else cam.rotateX(-.12); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+};
+})();

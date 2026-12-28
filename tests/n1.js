@@ -1,0 +1,19 @@
+// shop, displays, keys, forts. node n1.js
+(async()=>{const s=await require('./shot.js')({keep:1});const ev=(f,a)=>s.p.evaluate(f,a);
+await ev(async()=>{window.w=ms=>new Promise(r=>setTimeout(r,ms));document.querySelector('[name=op][value=world]').click();document.getElementById('go').click();while(G.simu.hold)await w(50);window.run=async(t,f=()=>{})=>{for(let i=0;i<t/.02;i++){f(i);G.step(.02);if(i%12==0)await w(1)}};for(let i=0;i<4;i++){G.mission.bt=0;G.mission.boot();await run(.6)};await run(2)});
+await s.snap('n_start');
+const key=async(c,ms=0)=>{await s.p.keyboard.down(c);if(ms)await ev(async t=>{await run(t)},ms/1000);await s.p.keyboard.up(c);await ev(()=>run(.1))};
+await ev(()=>{G.gear.d.cr=99999});await key('KeyE');console.log('dock',await ev(()=>G.simu.dock));
+for(const t of['fix','job','frame','gun','up','paint']){await ev(t=>document.querySelector(`[data-t=${t}]`).click(),t);await ev(()=>{for(let i=0;i<3;i++)G.step(.02)});await s.snap('n_'+t)}
+console.log(await ev(()=>{const q=s=>document.querySelector(s);const o=[];q('[data-c=A][data-h="#8d1f24"]')||0;q('[data-c=A][data-h="#1d3a5c"]').click();q('[data-c=L][data-h="#ff4a30"]').click();q('[data-t=gun]').click();q('[data-i=gatling]').click();q('[data-t=up]').click();q('[data-i=arm]').click();q('[data-t=frame]').click();q('[data-i=falcon]').click();o.push(G.player.F.id,G.gear.d.cr,JSON.stringify(G.gear.d),G.PARTS.core[1]);q('[data-i=arclight]').click();o.push(G.player.F.id,G.guns.ids,G.PARTS.core[1],G.player.beamC);return o}));
+await ev(()=>{for(let i=0;i<3;i++)G.step(.02)});await s.snap('n_painted');await key('KeyE');
+for(const[a,c]of[['dM','KeyK'],['dL','KeyJ'],['dR','KeyL']]){}
+for(let i=1;i<4;i++){await key('KeyK');await key('KeyL');if(i<3)await key('KeyJ');await s.snap('n_page'+i)}
+// feel numbers
+console.log('feel',await ev(async()=>{const P=G.player,I=P.inp,o={};P.boot=4;const kd=c=>dispatchEvent(new KeyboardEvent('keydown',{code:c})),ku=c=>dispatchEvent(new KeyboardEvent('keyup',{code:c}));kd('Space');await run(1.6);ku('Space');o.alt=P.alt|0;kd('KeyD');let t=0;const g=()=>Math.hypot(P.vel.x,P.vel.z);await run(.5);o.strafe05=g()|0;await run(1);o.strafe=g()|0;ku('KeyD');await run(.6);o.stop06=g()|0;kd('KeyW');kd('ShiftLeft');await run(.3);o.dash03=g()|0;await run(1);o.boost=g()|0;await run(8);o.rush=g()|0;ku('ShiftLeft');await run(1.5);o.after=g()|0;ku('KeyW');await run(1);o.end=g()|0;kd('KeyC');await run(.1);ku('KeyC');o.lock=I.lookLock;kd('KeyC');ku('KeyC');o.unlock=I.look;o.prop=P.prop;return o}));
+await key('KeyV');await s.snap('n_third');await ev(async()=>{G.player.inp.look=true;G.player.look(-900*.0026,-150*.0026);await run(.5)});await s.snap('n_orbit');await ev(async()=>{G.player.inp.look=false;await run(1)});
+await ev(()=>G.simu.map(true));await ev(()=>{for(let i=0;i<3;i++)G.step(.02)});await s.p.screenshot({path:'/tmp/n_map.jpg',type:'jpeg'});await ev(()=>G.simu.map(false));
+await ev(async()=>{const f=G.saga.FORTS[1],K=G.korea,P=G.player;P.pos.set(f.gx-K.ox-500,f.alt+90,f.gz-K.oz+500);P.vel.set(0,0,0);P.landed=false;K.rebase();await w(1500);P.aimYaw=G.yawTo(500,-500);P.aimPitch=-.1;await run(3)});await s.snap('n_fort');console.log('fort',await ev(()=>[G.enemies.length,G.saga.goal,G.simu.fight]));
+await ev(async()=>{for(const e of[...G.enemies])e.die();await run(1);const f=G.saga.FORTS[1],K=G.korea,P=G.player;P.pos.set(f.gx-K.ox+30,f.alt+30,f.gz-K.oz+30);P.vel.set(0,-5,0);P.inp.down=1;const kd=c=>dispatchEvent(new KeyboardEvent('keydown',{code:c}));kd('KeyX');await run(4);dispatchEvent(new KeyboardEvent('keyup',{code:'KeyX'}))});await s.snap('n_taken');console.log('taken',await ev(()=>[G.player.landed,G.saga.data().forts,G.gear.d.cr,G.saga.canWarp(G.saga.FORTS[1])]));
+await ev(async()=>{await G.saga.warp(G.simu.PTS.find(p=>p.n==='인천국제공항'));while(G.simu.hold)await w(50);await run(1)});console.log('warp',await ev(()=>[G.simu.far(G.simu.PTS.find(p=>p.n==='인천국제공항'))|0,G.state,G.player.landed]));
+await s.done()})()

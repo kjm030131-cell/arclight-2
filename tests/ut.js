@@ -1,0 +1,4 @@
+(async()=>{const s=await require('./shot.js')({vp:{width:1600,height:900}});const run=(f,a)=>s.p.evaluate(f,a);
+console.log(await run(()=>{document.getElementById('go').click();G.diff.dmg=0;G.mission.it=null;const P=G.player;P.boot=4;P.flex=9;G.cockpit.hatch=1;P.pos.set(44,8,380);for(let i=0;i<20;i++)G.step(.02);const e=G.combat.spawn('mang',new THREE.Vector3(44,8,310));e.mode='stand';e.goalT=99;e.b=1;e.hp=e.max=4000;P.inp.under=true;const h=e.hp,log=[];window.E=e;for(let i=0;i<95;i++){G.step(.02);if(i%12==0)log.push(G.undertow.list.map(d=>d.st[0]).join(''))}return [log.join(' '),h-e.hp]}));await s.snap('u1');
+await run(()=>{const c=G.camera;G.view='drone';for(let i=0;i<6;i++)G.step(.02);c.position.set(E.pos.x+4,16,E.pos.z+58);c.lookAt(E.pos.x,11,E.pos.z);c.updateMatrixWorld()});await s.snap('u2');
+console.log(await run(()=>{for(let i=0;i<200;i++)G.step(.02);return [G.undertow.state,E.max-E.hp]}));await s.done()})()

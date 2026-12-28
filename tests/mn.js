@@ -1,0 +1,2 @@
+// start screen pages: node mn.js -> n0..n2
+(async()=>{const s=await require('./shot.js')({vp:{width:1920,height:1080}});for(let i=0;i<3;i++){await s.p.evaluate(i=>{document.getElementById('menu').dataset.page=['home','frame','sortie'][i];for(let k=0;k<30;k++)G.step(.02)},i);await s.snap('n'+i)}await s.p.setViewportSize({width:1366,height:640});for(const i of [1,2]){await s.p.evaluate(i=>{document.getElementById('menu').dataset.page=['home','frame','sortie'][i]},i);await s.snap('n'+(i+2))}await s.done()})()

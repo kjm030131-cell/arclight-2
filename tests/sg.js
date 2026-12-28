@@ -1,0 +1,6 @@
+// open world flow. node sg.js m1|up|down|sub...
+(async()=>{const job=process.argv[2];const PH=process.env.PH,s=await require('./shot.js')({vp:PH?{width:844,height:390}:{width:1280,height:720},touch:!!PH,keep:1});const save=JSON.parse(process.argv[3]||'null');
+await s.p.evaluate(async sv=>{if(sv)localStorage.setItem('im-saga',JSON.stringify(sv));window.w=ms=>new Promise(r=>setTimeout(r,ms));document.querySelector('[name=op][value=world]').click();document.getElementById('go').click();while(G.simu.hold)await w(50);
+window.run=async(t,f=()=>{},stop)=>{let nan=0;const n=t/.02;for(let i=0;i<n;i++){f(i);G.step(.02);const P=G.player;if(!isFinite(P.pos.x+P.pos.y+P.pos.z))nan++;if(i%12==0)await w(1);if(stop&&stop())break;}return nan};for(let i=0;i<4;i++){G.mission.bt=0;G.mission.boot();await run(.6)}},save);
+const ev=f=>s.p.evaluate(f),st=async n=>{console.log(n,JSON.stringify(await ev(()=>({goal:G.saga.goal,seq:G.saga.seq&&G.saga.seq.k,act:G.saga.act&&G.saga.act.id,dest:G.simu.dest&&G.simu.dest.n,sp:G.orbit.on,y:Math.round(G.player.pos.y),alt:Math.round(G.player.alt),land:G.player.landed,fight:G.simu.fight,en:G.enemies.length,al:document.getElementById('alert').textContent,d:G.saga.data()}))));await s.snap(job+'_'+n)};
+await require('./sg_'+job.replace(/\d+$/,'')+'.js')(s,ev,st,job);await s.done()})()

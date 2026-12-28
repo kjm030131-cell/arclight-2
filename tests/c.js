@@ -1,0 +1,1 @@
+(async()=>{const s=await require('./shot.js')({vp:{width:844,height:390},touch:true});await s.snap('m1');await s.p.evaluate(()=>{document.getElementById('go').click();G.player.boot=4;for(let i=0;i<20;i++)G.step(.02)});await s.snap('m2');await s.done()})()

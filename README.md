@@ -1,0 +1,47 @@
+# ARCLIGHT 2
+
+브라우저에서 실행하는 1인칭 콕핏 3D 리얼 메카 오픈월드 게임입니다. Three.js로 만들었고, 소리는 모두 코드로 합성합니다.
+
+- 실제 고도, 위성 사진, 도로와 건물 자료로 만든 대한민국과 지구 궤도
+- 순서 없는 메인·서브 퀘스트 13개, 의뢰, 전초기지 11곳, 돌발 이벤트
+- 크레딧으로 기체, 무장, 강화, 도색 구매
+- 침수 항만전, 절벽전, 1대1 결투, 시뮬레이터 자유 비행
+
+## 실행
+
+```
+python3 -m http.server 8000
+```
+
+브라우저에서 `http://localhost:8000` 을 엽니다. Three.js는 CDN에서 불러옵니다.
+
+## 기본 조작
+
+| 키 | 동작 |
+| --- | --- |
+| W A S D | 이동 |
+| Space / X | 상승 / 하강 |
+| Shift | 짧게 회피, 길게 부스트 |
+| 마우스 왼쪽 / 오른쪽 / 가운데 | 사격 / 다중 미사일 / 차지샷 |
+| 1 2 또는 휠 | 주무장 바꾸기 |
+| F / Tab | 검 / 변형 |
+| E | 상점, 퀘스트 시작, 대기권 돌파와 돌입 |
+| C / V | 자유 시점 / 1인칭·3인칭 |
+| M / T | 지도 / 탐색 |
+| J K L | 왼쪽·가운데·오른쪽 화면 전환 |
+
+키는 게임 안 설정에서 바꿀 수 있습니다.
+
+## 폴더
+
+- `js/` 게임 코드. 읽는 순서는 `index.html` 아래쪽에 있습니다
+- `geo/` 지형, 위성 사진, 도시 자료
+- `tests/` Playwright 자동 점검 (경로는 작업 환경 기준)
+- `tools/build.py` 스크립트를 한 파일로 묶기, `tools/geo/` 지도 자료 만들기
+
+## 자료 출처
+
+- 고도: Mapzen Terrain Tiles
+- 위성 사진: Copernicus Sentinel-2
+- 건물, 도로, 물길, 행정구역: Overture Maps Foundation, OpenStreetMap contributors (ODbL)
+- 지구 사진: NASA Blue Marble, Black Marble (three-globe, MIT)

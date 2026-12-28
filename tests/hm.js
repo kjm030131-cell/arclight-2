@@ -1,0 +1,4 @@
+(async()=>{const s=await require('./shot.js')({vp:{width:900,height:900}});
+await s.p.evaluate(()=>{const H=G.hangar;document.body.classList.add('study');document.querySelectorAll('body>*:not(canvas):not(script)').forEach(e=>{if(!e.querySelector('canvas'))e.style.display='none'});H.scene.children.filter(o=>o.isGroup&&(o.position.y===-8||o.name==='crew')).forEach(o=>o.visible=false);document.querySelector('[data-frame=nightjar]').click();for(let i=0;i<30;i++)G.step(.045);const m=G.player.mech,o=m.pose.bind(m);m.pose=(t,dt,q)=>o(t,dt,{...q,morph:window.MO,melee:-1,aim:new THREE.Vector3(0,0,-1)});window.MO=1});
+const V=[[14,5,-15,1],[18,0,0,1],[.1,20,1,1],[-10,4,17,1],[14,2,-16,.35],[14,2,-16,.65]];
+for(let n=0;n<6;n++){await s.p.evaluate(v=>{MO=v[3];for(let i=0;i<3;i++)G.step(.045);G.hangar.update(0,G.camera);const c=G.camera;c.position.set(v[0],v[1]-1,v[2]);c.lookAt(0,-1,1);c.updateMatrixWorld()},V[n]);await s.snap('h'+n)}await s.done()})()

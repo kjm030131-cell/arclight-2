@@ -1,0 +1,6 @@
+// boarding flow: skip by key, full run into each mission, look, setting off, quit and again
+(async()=>{const s=await require('./shot.js')({vp:{width:320,height:180},board:1});const r=await s.p.evaluate(()=>{const o=[],go=(op,d='day')=>{document.querySelector(`[value=${op}]`).click();document.querySelector(`[value=${d}]`).click();document.getElementById('go').click();return G.state};const run=(n)=>{for(let i=0;i<n;i++){G.step(.05);if(i%20==0)G.render(.05)}};const key=c=>{dispatchEvent(new KeyboardEvent('keydown',{code:c}));dispatchEvent(new KeyboardEvent('keyup',{code:c}))};
+const ch=()=>[G.state,'boot'+G.player.boot,'own',G.player.mech.root.parent===G.scene,G.player.mech.root.visible,'nan',!isFinite(G.camera.position.x+G.player.pos.y)].join(' ');
+o.push(go('port'));run(60);key('KeyW');o.push('skip '+ch());G.step(.05);G.setState('menu');G.step(.05);
+for(const [op,d] of [['port','night'],['shelf','dusk'],['duel','day']]){go(op,d);G.board.look(.3,-.2);run(290);o.push(op+' '+ch()+' t'+G.board.t.toFixed(1)+' tod '+G.world.tod);G.setState('menu');G.step(.05);G.render(.05)}
+document.getElementById('board').click();o.push('off '+go('port'));G.setState('menu');G.step(.05);document.getElementById('board').click();go('port');run(200);o.push('late '+G.state+' inside '+G.board.inside);key('Escape');o.push(ch());return o.join('\n')});console.log(r);await s.done()})()

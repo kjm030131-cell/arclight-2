@@ -1,0 +1,32 @@
+// chase.js : the outside camera. Follows close and steady in a fight, orbits freely on request, and frames the climb to space and the fall back
+(() => {
+const T = window.THREE, G = window.G, P = G.player, cl = G.clamp, H = G.chase = { dist: 27, k: 1 }, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), E = new T.Euler(0, 0, 0, 'YXZ'), q = new T.Quaternion(), p = V(), to = V(), lag = V(), rt = V();
+let side = 5.5, dist = 27, up = 4.6, yaw = 0, pit = 0, fresh = true, cine = 0, C = null; H.cut = () => { fresh = true; C = null; cine = 0; };
+/* shots by phase: [az round the machine from dead astern, height angle, distance, field of view] */
+const shot = s => {
+  if (s.k === 'up') return s.t < 2.4 ? [2.35, -.16, 27, 50] : s.t < 8 ? [.75, -.30, 40, 58] : s.t < 17 ? [2.5 - (s.t - 8) * .03, .52, 44, 62] : [1.35 - (s.t - 17) * .02, .10, 54, 54];
+  if (s.k === 'coast') return s.t < 5.5 ? [1.7 - s.t * .06, .16, 58, 50] : [0, .13, 30, 60];
+  return s.t < 3.2 ? [2.5, -.22, 30, 52] : (s.heat || 0) < .12 && G.orbit.on ? [.5, .34, 36, 60] : G.orbit.on || P.pos.y > 26000 ? [1.15 + Math.sin(s.t * .12) * .25, .22, 40, 56] : [.2, .22, 32, 62]; };
+const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
+H.update = (cam, dt) => {
+  const s = G.saga.seq, i = P.inp, free = !!i.look, tr = P.trauma * P.trauma, t = G.time * 31, n = k => (Math.sin(t * k) * .6 + Math.sin(t * k * 2.3 + k) * .4) * tr;
+  if (!free) { const k = Math.exp(-7 * dt); P.hx = G.wrap(P.hx) * k; P.hy *= k; if (Math.abs(P.hx) + Math.abs(P.hy) < .004) P.hx = P.hy = 0; }
+  const orbit = Math.min(1, (Math.abs(G.wrap(P.hx)) + Math.abs(P.hy)) * 1.6); H.on = !!s; H.k = 1 - orbit;
+  // the load the machine feels pushes the view the other way for a moment, so a burst of thrust reads as weight
+  lag.lerp(p.copy(P.push).multiplyScalar(-3.4), 1 - Math.exp(-5 * dt));
+  if (s) {
+    const S = shot(s), a = P.yaw; if (!C) C = [0, .16, 27, 62]; const k = fresh ? 99 : s.t < .3 && s.k !== 'coast' ? 5 : 1.25; C = C.map((v, j) => j ? damp(v, S[j], k, dt) : v + G.wrap(S[0] - v) * (1 - Math.exp(-k * dt)));
+    const az = a + C[0] + P.hx, el = cl(C[1] - P.hy, -1.35, 1.35), R = C[2] * (H.zoom || 1); p.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(R); cam.position.copy(P.pos).add(p); to.copy(P.pos); to.y += s.k === 'up' && s.t > 2.4 ? 0 : 1; cam.fov = C[3];
+    cam.position.x += n(1.9) * .35; cam.position.y += n(1.3) * .35; cam.up.set(0, 1, 0); cam.lookAt(to); cam.rotateZ(n(.9) * .012); fresh = false; cine = 1; side = 0; dist = R; H.C = C; return cam.updateProjectionMatrix();
+  }
+  if (cine > 0) cine = Math.max(0, cine - dt / 1.6); const c = cine * cine * (3 - 2 * cine), form = P.form || 0, sp = P.vel.length();
+  yaw = P.aimYaw + P.hx; pit = cl(P.aimPitch + P.hy, -1.3, 1.3);
+  const wantD = (26 + 9 * (P.rush || 0) + 4 * form + (P.landed ? 0 : 2) + 3 * Math.min(1, sp / 170)) * (1 + (H.zoom ? H.zoom - 1 : 0) * orbit) + 5 * orbit, wantS = 5.4 * (1 - orbit) * (1 - .7 * (P.rush || 0)) * (P.charge > .2 ? 1.25 : 1); dist = fresh ? wantD : damp(dist, wantD, 3.2, dt); side = fresh ? wantS : damp(side, wantS, 5, dt); up = damp(up, 5 - 2.6 * orbit, 5, dt);
+  E.set(pit * .92 + n(1.1) * .03, yaw + n(1.37) * .03, (P.camRoll || 0) * .35 + n(.9) * .03); q.setFromEuler(E); p.set(side + lag.x * (1 - orbit), up + lag.y * .6, dist + lag.z).applyQuaternion(q);
+  // never behind a wall or under the ground: shorten the arm to whatever is clear
+  const L = p.length(); rt.copy(p).divideScalar(L); to.copy(P.pos); to.y += 2; if (!G.orbit.on) { const h = G.world.ray(to, rt, L + 3, 3); if (h && !h.ground && h.t < L + 2) p.multiplyScalar(cl((h.t - 2.5) / L, .3, 1)); } cam.position.copy(P.pos).add(p); if (!G.orbit.on) { const f = G.sim ? Math.max(G.korea.land(cam.position.x, cam.position.z), G.korea.floor(cam.position.x, cam.position.z, cam.position.y) || -1e5) + 2.5 : 3; if (cam.position.y < f && f < 1e5) cam.position.y = f; }
+  cam.quaternion.copy(q); if (orbit > .02) { const m = cam.quaternion.clone(); cam.lookAt(to); cam.quaternion.slerpQuaternions(m, cam.quaternion.clone(), Math.min(1, orbit * 1.4)); }
+  if (c > 0 && C) { const az = P.yaw + C[0], el = C[1]; to.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(C[2]).add(P.pos); cam.position.lerp(to, c); const m = cam.quaternion.clone(); cam.lookAt(P.pos); cam.quaternion.slerpQuaternions(m, cam.quaternion.clone(), c); } else C = null;
+  cam.fov = (fresh ? 1 : 0) ? 62 : damp(cam.fov, 62 + (P.boosting ? 4 : 0) + 15 * (P.rush || 0) - P.charge * 8 * (1 - orbit), 5, dt || .001); cam.updateProjectionMatrix(); fresh = false;
+};
+})();

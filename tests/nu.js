@@ -1,0 +1,7 @@
+// climb and dive from outside, node n2.js
+(async()=>{const s=await require('./shot.js')({keep:1});const ev=(f,a)=>s.p.evaluate(f,a);
+await ev(async()=>{localStorage.setItem('im-saga',JSON.stringify({done:[],base:'인천국제공항',bases:['인천국제공항'],boost:true,shield:true,seen:[],forts:[],con:[]}));window.w=ms=>new Promise(r=>setTimeout(r,ms));document.querySelector('[name=op][value=world]').click();document.getElementById('go').click();while(G.simu.hold)await w(50);window.run=async(t,f=()=>{},stop)=>{for(let i=0;i<t/.02;i++){f(i);G.step(.02);if(i%12==0)await w(1);if(stop&&stop())break}};for(let i=0;i<4;i++){G.mission.bt=0;G.mission.boot();await run(.6)};await run(1);const P=G.player;P.pos.y+=700;P.landed=false;await run(.5);G.view='drone';G.chase.cut();await run(.5)});
+await ev(()=>G.saga.ask());console.log(await ev(()=>G.saga.seq&&G.saga.seq.k));
+const keep=()=>ev(()=>{});for(const t of[3.4,24,34,44]){await ev(async t=>{await run(40,()=>{const q=G.saga.seq;if(q&&q.want!==undefined){G.player.aimYaw=q.yaw+q.dx;G.player.aimPitch=q.want+q.dy}},()=>!G.saga.seq||G.saga.seq.t>=t)},t);await s.snap('u_'+t)}
+await ev(()=>run(60,()=>{const q=G.saga.seq;if(q&&q.want!==undefined){G.player.aimYaw=q.yaw+q.dx;G.player.aimPitch=q.want+q.dy}},()=>G.saga.seq&&G.saga.seq.k==='coast'&&G.saga.seq.t>3));await s.snap('u_coast');await ev(()=>run(20,()=>{},()=>!G.saga.seq));await ev(()=>run(2.5));await s.snap('u_orbit');console.log(await ev(()=>[G.orbit.on,G.saga.seq,G.player.pos.y|0]));
+await s.done()})()

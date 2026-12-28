@@ -1,0 +1,5 @@
+// blade from the seat: node ml.js [frame] [dir] -> q0..q5
+(async()=>{const fr=process.argv[2]||'nightjar',cut=process.argv[3]||'';const s=await require('./shot.js')({vp:{width:1280,height:720}});const run=(f,a)=>s.p.evaluate(f,a);
+await run(([fr,cut])=>{document.querySelector(`[data-frame=${fr}]`).click();document.querySelector('[value=port]').click();document.getElementById('go').click();G.mission.it=null;const P=G.player;P.boot=4;P.flex=9;P.lower=0;G.cockpit.hatch=1;P.pos.set(44,8,420);G.hud.quiet();P.hurt=()=>{};for(let i=0;i<130;i++)G.step(.02);const e=G.combat.spawn('mang',new THREE.Vector3(46,10,392));e.update=()=>{};e.root.position.copy(e.pos);e.hp=e.max=9000;for(let i=0;i<20;i++)G.step(.01);P.melN={h:0,r:1,v:2}[cut]||0;P.inp.melee=true;G.step(.01)},[fr,cut]);
+let n=0;for(const m of [.16,.3,.4,.48,.56,.75]){console.log(m,await run(m=>{const P=G.player;let i=0;while(P.mel>=0&&P.mel<m&&i++<300){G.step(.008)};return [i,P.mel.toFixed(2),P.melHit]},m).then(JSON.stringify));await s.snap((process.argv[4]||'q')+n++)}
+await s.done()})()

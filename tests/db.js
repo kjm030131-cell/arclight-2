@@ -1,0 +1,7 @@
+// duel bot: node db.js diff frame foe place
+(async()=>{const [,,df,fr,foe,pl]=process.argv;const s=await require('./shot.js')({vp:{width:320,height:180}});
+const r=await s.p.evaluate(async([df,fr,foe,pl])=>{document.querySelector(`[data-frame=${fr}]`).click();document.querySelector('[value=duel]').click();document.querySelector('[value=blade]').click();document.querySelector(`[value=${df}]`).click();foe_=document.getElementById('foe').value=foe;document.getElementById('arena').value=pl;document.getElementById('go').click();const P=G.player,I=P.inp;let t=0,nan=0,g=0,mxd=0;const rounds=[];let lw='0,0';
+G.render=()=>{};while(G.state==='play'&&t<420){t+=.033;const D=G.duel,e=D.e;if(e){const d=e.pos.distanceTo(P.pos);mxd=Math.max(mxd,d);I.t_paint=false;I.t_fire=false;I.tx=.4;I.tz=0;
+if((e.st==='cut'||(e.st==='wind'&&e.t<.05))&&d<40){if(!g)g=Math.random()<.55?1:2;I.t_paint=g===1?(e.mel>.3&&e.st==='cut'):true}else{g=0;if(e.stun>0||e.st==='rest'||(d<40&&Math.random()<.05)){I.tz=1;I.t_fire=Math.random()<.5}else if(d>40)I.tz=1}
+if(!isFinite(P.pos.x+P.pos.y+e.pos.x+e.pos.y+D.me+D.pw))nan++;const w=D.wins+'';if(w!==lw){lw=w;rounds.push(w+'@'+t.toFixed(0))}}G.step(.033)}
+return {res:document.getElementById('rTitle').textContent,rounds,t:t|0,nan,par:G.duel.parries,cl:G.duel.clashes,mxd:mxd|0,en:G.enemies.length}},[df,fr,foe,pl]);console.log(df,fr,foe,pl,JSON.stringify(r));await s.done()})()

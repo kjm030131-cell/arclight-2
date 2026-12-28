@@ -1,0 +1,5 @@
+// node hu.js <view numbers> : square studies of the lead frame
+(async()=>{const s=await require('./shot.js')({vp:{width:900,height:900}});
+await s.p.evaluate(()=>{const H=G.hangar;document.body.classList.add('study');document.querySelectorAll('body>*:not(canvas):not(script)').forEach(e=>{if(!e.querySelector('canvas'))e.style.display='none'});H.scene.children.filter(o=>o.isGroup&&(o.position.y===-8||o.name==='crew')).forEach(o=>o.visible=false)});
+const V=[[0,0,22,0,0],[.6,0,22,-.05,0],[1.57,0,22,0,0],[3.5,0,22,.05,0],[.45,1,24,-.03,0],[.9,0,22,.03,1],[.45,9,8,0,0]];
+for(const n of process.argv[2].split(',')){const v=V[n-1];await s.p.evaluate(([y,p,d,pi,low])=>{const H=G.hangar;H.pose=p%9;H.dist=d;H.low=low;H.pitch=pi;for(let i=0;i<30;i++)G.step(.045);H.yaw=y;H.vy=0;H.update(0,G.camera);const c=G.camera,a=y+Math.PI;if(p==9){c.position.set(Math.sin(a)*8,4.8,Math.cos(a)*8);c.lookAt(0,4.2,0)}else{c.position.set(Math.sin(a)*d,-.8+d*Math.sin(pi),Math.cos(a)*d);c.lookAt(0,-1,0)}c.updateMatrixWorld();if(low){G.player.mech.root.position.y=-2.7;G.player.mech.root.rotation.x=-.3}},v);await s.snap('k'+n)}await s.done()})()

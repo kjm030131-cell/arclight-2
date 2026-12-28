@@ -1,0 +1,7 @@
+// morph round trip: every part must return to exactly the pose of a machine that never changed
+(async()=>{const s=await require('./shot.js')({vp:{width:900,height:900}});
+const r=await s.p.evaluate(()=>{const A=G.models.nightjar(),B=G.models.nightjar(),o={air:false,stride:0,aim:new THREE.Vector3(0,0,-1),lower:1,thrust:0,spread:.2};
+const run=(m,mo,n)=>{for(let i=0;i<n;i++)m.pose(1,.02,{...o,morph:mo(i,n)})};const out=[];
+for(let c=0;c<4;c++){run(A,(i,n)=>i/n,50);run(A,()=>1,30);run(A,(i,n)=>1-i/n,50);run(A,()=>0,200);run(B,()=>0,330);let bad=[];for(const k in A.p){const chk=(a,b,n)=>{const d=a.position.distanceTo(b.position),q=a.quaternion.angleTo(b.quaternion),z=a.scale.distanceTo(b.scale);if(d>.01||q>.01||z>.01)bad.push(n+' '+d.toFixed(2)+' '+q.toFixed(2)+' '+z.toFixed(2))};chk(A.p[k],B.p[k],k);if(k==='wings')A.p.wings.children.forEach((w,i)=>chk(w,B.p.wings.children[i],'w'+i))}out.push(bad)}
+G.scene.add(A.root);return out});console.log(JSON.stringify(r));
+await s.p.evaluate(()=>{document.querySelector('[data-frame=nightjar]').click();document.getElementById('go').click();G.diff.dmg=0;G.mission.it=null;const P=G.player;P.boot=4;P.flex=9;G.cockpit.hatch=1;P.pos.set(44,8,420);for(let c=0;c<6;c++){P.inp.morph=true;for(let i=0;i<80;i++)G.step(.02)}for(let i=0;i<150;i++)G.step(.02);G.view='drone';for(let i=0;i<40;i++)G.step(.02);const c=G.camera;c.position.copy(P.pos).add(new THREE.Vector3(9,3,-19));c.lookAt(P.pos);c.updateMatrixWorld()});await s.snap('mb');await s.done()})()

@@ -1,0 +1,7 @@
+// design studies: hangar without the menu and gantry
+(async()=>{const s=await require('./shot.js')({vp:{width:1600,height:900}});const w=process.argv[2];
+await s.p.route('**/index.html',r=>r.continue());
+await s.p.evaluate(()=>new Promise((ok,no)=>{const e=document.createElement('script');e.src='js/concepts.js';e.onload=ok;e.onerror=no;document.body.append(e)}));
+await s.p.evaluate(w=>{const P=G.player,T=THREE,H=G.hangar;P.rigs[w]=G.models[w]();P.setFrame(w);document.getElementById('menu').style.display='none';const g=H.scene.children.filter(o=>o.isGroup&&(o.position.y===-8||o.name==='crew'));g.forEach(o=>o.visible=false);
+ const rim=(c,i,x,y,z)=>{const l=new T.SpotLight(c,i,90,.6,.7,1.4);l.position.set(x,y,z);l.target.position.set(0,0,0);H.scene.add(l,l.target)};H.scene.traverse(o=>{if(o.isSpotLight)o.intensity*=.62});rim(0x9db8d8,620,15,16,18);rim(0xffa868,330,-19,5,14);rim(0xfff0dc,260,-8,3,-24)},w);
+let n=1;for(const[y,p,d,pi,low]of w=='nightjar'?[[0.5,0,29,-.1,0],[-.75,1,28,-.05,0],[2.6,0,29,.05,0],[.8,0,27,.02,1]]:[[0.5,0,29,-.1,0],[-.75,1,28,-.05,0],[2.6,0,29,.05,0],[.35,2,28,-.05,0]]){await s.p.evaluate(([y,p,d,pi,low])=>{const H=G.hangar;H.pose=p;H.dist=d;H.pitch=pi;H.low=low;for(let i=0;i<70;i++)G.step(.02);H.yaw=y;H.vy=0;G.hangar.update(0,G.camera);G.camera.rotateY(-.17);G.camera.updateMatrixWorld();if(low){G.player.mech.root.position.y=-2.7;G.player.mech.root.rotation.x=-.3}},[y,p,d,pi,low]);await s.snap(w+'_'+n++)}await s.done()})()

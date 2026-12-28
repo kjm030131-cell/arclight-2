@@ -1,0 +1,6 @@
+(async()=>{const s=await require('./shot.js')({vp:{width:1280,height:720}});const run=(f,a)=>s.p.evaluate(f,a);
+await run(()=>{document.querySelector('[data-frame=nightjar]').click();document.getElementById('go').click();G.diff.dmg=0;G.mission.it=null;const P=G.player;P.boot=4;P.flex=9;G.cockpit.hatch=1;P.pos.set(44,8,420);P.inp.tz=1;for(let i=0;i<20;i++)G.step(.02);P.inp.morph=true;G.view='drone';window.ext=(x,y,z)=>{const c=G.camera;c.position.copy(P.pos).add(new THREE.Vector3(x,y,z));c.lookAt(P.pos.x,P.pos.y-3,P.pos.z);c.updateMatrixWorld()};for(let i=0;i<24;i++)G.step(.02);ext(13,2,-14)});await s.snap('o1');
+await run(()=>{for(let i=0;i<40;i++)G.step(.02);ext(12,3,-13)});await s.snap('o2');await run(()=>{ext(1,14,10)});await s.snap('o3');
+console.log(await run(()=>{const P=G.player;P.inp.t_boost=true;for(let i=0;i<50;i++)G.step(.02);const v=P.vel.length()*3.6;ext(-15,0,2);return [v|0,P.form,P.prop|0,P.pos.y]}));await s.snap('o4');
+await run(()=>{G.view='cockpit';for(let i=0;i<10;i++)G.step(.02)});await s.snap('o5');
+console.log(await run(()=>{const P=G.player;P.inp.morph=true;for(let i=0;i<80;i++)G.step(.02);return [P.form,P.pos.y,P.landed]}));await s.snap('o6');await s.done()})()
