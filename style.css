@@ -109,3 +109,4 @@ body:not(.touch).inworld #nav .side button[data-z]{display:none}
 #dock .tabs{display:grid;grid-template-columns:repeat(4,1fr)}
 body:not([data-op="world"]):not([data-op="sim"]) .wx{display:none}
 [data-state=play][data-view=out] #radio{background:linear-gradient(90deg,transparent,rgba(5,11,15,.58) 12%,rgba(5,11,15,.58) 88%,transparent);padding:4px 34px}
+body:has(#dock:not([hidden])) #alert,body:has(#dock:not([hidden])) #radio{opacity:0!important}
