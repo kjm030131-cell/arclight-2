@@ -110,3 +110,4 @@ body:not(.touch).inworld #nav .side button[data-z]{display:none}
 body:not([data-op="world"]):not([data-op="sim"]) .wx{display:none}
 [data-state=play][data-view=out] #radio{background:linear-gradient(90deg,transparent,rgba(5,11,15,.58) 12%,rgba(5,11,15,.58) 88%,transparent);padding:4px 34px}
 body:has(#dock:not([hidden])) #alert,body:has(#dock:not([hidden])) #radio{opacity:0!important}
+#menu[data-page="frame"],#menu[data-page="sortie"]{background:rgba(6,9,11,.66);box-shadow:0 0 34px 26px rgba(6,9,11,.66)}

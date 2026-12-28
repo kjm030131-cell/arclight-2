@@ -53,4 +53,5 @@ const more = [
     G.weather.quest = .12; yield* talk(OP, '끝났어요. 비도 그치려나 봐요. 사람들이 올라오면 제일 먼저 하늘을 볼 거예요.', 5); } }
 ];
 for (const m of more) Object.assign(m.p, { n: m.n, k: 'sub', q: m, sp: m.w === 'space' }); S.QUESTS.push(...more);
+S.show();
 })();

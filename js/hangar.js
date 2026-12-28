@@ -3,10 +3,12 @@
 const T = window.THREE, G = window.G, H = G.hangar = { yaw: .55, pitch: -.08, dist: 28, pose: 0, vy: 0 };
 H.gantry = () => {
   const k = new G.Kit(.14), m = G.mat; k.box(m.iron, 9, .5, 8, 0, -.2, 0, 0, 0, 0, .1);
+  // a holding arm: housing, ram and two padded fingers
+  const grip = (s, x, y, z, q) => { k.box(m.steelg, 1.3 * q, 1.35 * q, 1.25 * q, s * x, y, z, 0, 0, 0, .12); k.box(m.brass, .16, 1.4 * q, 1.3 * q, s * (x + .42 * q), y, z, 0, 0, 0, .03); k.box(m.dark, .5 * q, .5 * q, 1.5 * q, s * (x - .3 * q), y, z, 0, 0, 0, .06); k.beam(m.steel, [s * (x + 2.1), y + .95 * q, z], [s * (x + .2), y + .62 * q, z], .13, .13); k.beam(m.iron, [s * (x + 2.2), y + .95 * q, z], [s * (x + 1.1), y + .77 * q, z], .24, .24); for (const e of [-1, 1]) { k.beam(m.iron, [s * (x - .5 * q), y + e * .3 * q, z], [s * (x - 1.0 * q), y + e * .62 * q, z], .24, .3); k.beam(m.iron, [s * (x - 1.0 * q), y + e * .62 * q, z], [s * (x - 1.35 * q), y + e * .42 * q, z], .2, .3); k.box(m.black, .12, .34 * q, .8 * q, s * (x - 1.42 * q), y + e * .38 * q, z, 0, 0, 0, .04); } };
   for (const s of [-1, 1]) {
     for (const z of [1.2, 7]) { k.beam(m.iron, [s * 9.2, 0, z], [s * 9.2, 21, z], .7, .7); for (let y = 1; y < 20; y += 4) k.beam(m.iron, [s * 9.2, y, z], [s * 9.2, y + 4, z === 7 ? 1.2 : 7], .22, .22); }
     for (const y of [7.6, 13.4, 19.6]) { k.box(m.dark, 2.6, .16, 6.6, s * 8, y, 4, 0, 0, 0, .03); for (const q of [.55, 1.05]) k.beam(m.brass, [s * 6.8, y + q, .8], [s * 6.8, y + q, 7.2], .06, .06); for (let z = .8; z <= 7.3; z += 1.6) k.beam(m.brass, [s * 6.8, y, z], [s * 6.8, y + 1.05, z], .06, .06); k.box(m.white, .1, .12, 2, s * 8.9, y - .3, 3); }
-    k.beam(m.iron, [s * 9.2, 12.6, 1.5], [s * 6.4, 12.6, 1.5], .5, .5); k.box(m.brass, .8, 1.6, 1.4, s * 6.4, 12.6, 1.5, 0, 0, 0, .14); k.beam(m.iron, [s * 9.2, 4.5, .5], [s * 6.2, 4.5, .5], .4, .4); k.box(m.brass, .6, 1.1, 1.1, s * 6, 4.5, .5, 0, 0, 0, .1);
+    k.beam(m.iron, [s * 9.2, 12.6, 1.5], [s * 6.4, 12.6, 1.5], .5, .5); grip(s, 6.9, 12.6, 1.5, 1); k.beam(m.iron, [s * 9.2, 4.5, .5], [s * 6.2, 4.5, .5], .4, .4); grip(s, 6.7, 4.5, .5, .8);
     k.pipe(m.dark, [[s * 7, 19, 3.6], [s * 4.6, 14.6, 4.2], [s * 1.2, 12.4, 3.2]], .12);
   }
   k.box(m.iron, 20, 1, 1, 0, 21, 7, 0, 0, 0, .1); return k.build();
