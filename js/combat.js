@@ -6,7 +6,7 @@ const W = () => G.world, V = () => new T.Vector3(), R = (a, b) => a + Math.rando
 /* ---------- bolts ---------- */
 C.bolt = o => { if (G.shots.length < 236) G.shots.push({ life: 2.2, w: .5, len: 18, c: [1, 3, 3.4], ...o }); };
 /* blast wave: falls off with distance. skip took the direct hit already */
-C.blast = (p, rad, dmg, skip, tint) => { p = p.clone(); G.fx.boom(p, rad / 20, tint); G.audio.play('boom', { pos: p, gain: 1.1, rate: tint ? 1.2 : .85 }); for (const e of [...G.enemies]) { if (!e.alive || e === skip) continue; const D = e.mid().distanceTo(p) - e.radius; if (D < rad) e.hurt(dmg * (1 - Math.max(0, D) / rad * .6), p.clone(), null); } };
+C.blast = (p, rad, dmg, skip, tint) => { p = p.clone(); G.fx.boom(p, rad / 20, tint); G.scar.near(p, Math.min(13, rad * .5)); G.audio.play('boom', { pos: p, gain: 1.1, rate: tint ? 1.2 : .85 }); for (const e of [...G.enemies]) { if (!e.alive || e === skip) continue; const D = e.mid().distanceTo(p) - e.radius; if (D < rad) e.hurt(dmg * (1 - Math.max(0, D) / rad * .6), p.clone(), null); } };
 const segSphere = (p, d, L, c, r) => { t3.copy(c).sub(p); const m = G.clamp(t3.dot(d), 0, L); t3.copy(p).addScaledVector(d, m); return t3.distanceToSquared(c) < r * r ? m : -1; };
 C.rayEnemies = (o, d, max) => { let best = null; for (const e of G.enemies) if (e.alive) for (const h of e.hits()) { const m = segSphere(o, d, max, h.c, h.r); if (m >= 0 && (!best || m < best.t)) best = { t: m, e, h }; } return best; };
 function bolts(dt) {
@@ -21,7 +21,7 @@ function bolts(dt) {
       if (dist >= 0) { hit = t2.copy(s.p).addScaledVector(d, dist).clone(); P.hurt(s.dmg, d.clone(), 'beam'); }
       else if (!s.passed && segSphere(s.p, d, L, P.pos, 26) >= 0) { s.passed = true; G.audio.play('flyby', { pos: s.p, gain: .8, rate: R(.85, 1.2) }); G.fx.light(s.p, 0xff7a40, 900, 9); }
     }
-    if (!hit && w && w.t <= L) { hit = t2.copy(s.p).addScaledVector(d, w.t).clone(); if (w.b) { W().damageBuilding(w.b, s.dmg * (s.own ? 1.2 : 2), hit); G.fx.dust(hit.x, hit.y, hit.z, 5, [.2, .19, .18]); } else for (let k = 0; k < 7; k++) G.fx.spray(hit.x, 1.8, hit.z, 5); }
+    if (!hit && w && w.t <= L) { hit = t2.copy(s.p).addScaledVector(d, w.t).clone(); if (w.b) { W().damageBuilding(w.b, s.dmg * (s.own ? 1.2 : 2), hit); G.fx.dust(hit.x, hit.y, hit.z, 5, [.2, .19, .18]); } else if (!G.korea.on) for (let k = 0; k < 7; k++) G.fx.spray(hit.x, 1.8, hit.z, 5); if (!s.boom) G.scar(w, hit, s.own ? 1.5 + Math.min(3.4, s.dmg * .022) : 2.1); }
     if (s.boom && (hit || s.life < 0)) { const at = hit || s.p; C.blast(at, s.boom, s.dmg * .7, s.near, s.kind === 'orb' ? [3, 1.6, 4.6] : null); if (hit && w && w.b) W().damageBuilding(w.b, s.dmg * 2); G.shots.splice(i, 1); continue; }
     if (hit) { G.fx.flash(hit, 5 + s.w * 6, s.c.map(x => x * 1.6), .12); G.fx.sparks(hit, 12, s.c.map(x => x * 1.4), 30); G.fx.light(hit, new T.Color(...s.c).multiplyScalar(.3), 700, 9); G.audio.play('hit', { pos: hit, gain: .7, rate: R(.8, 1.2) }); }
     if (hit || s.life < 0) G.shots.splice(i, 1); else s.p.addScaledVector(s.v, dt);
@@ -51,7 +51,7 @@ function darts(dt) {
       const cur = d.v.length(); d.v.divideScalar(cur).lerp(to, 1 - Math.exp(-(d.cool > 0 ? 1.2 : 8.5) * dt)).normalize().multiplyScalar(G.damp(cur, sp, 4, dt));
       if (dist < d.e.radius + 4 && d.cool <= 0) { d.passes++; d.cool = .55; d.e.hurt(72, d.p.clone(), d.e.hits()[0], true); G.fx.sparks(d.p, 16, [5, 3.6, 2], 40); G.fx.flash(d.p, 6, [4, 3, 2], .12); G.audio.play('pierce', { pos: d.p, gain: .9, rate: R(.9, 1.2) }); }
     } else kill = true;
-    d.p.addScaledVector(d.v, dt); const b = W().at(d.p.x, d.p.z); if ((b && d.p.y < b.top) || d.p.y < W().ground(d.p.x, d.p.z)) { if (d.t < .8) d.p.y += 40 * dt; else { kill = true; if (b) W().damageBuilding(b, 60); } }
+    d.p.addScaledVector(d.v, dt); const b = W().at(d.p.x, d.p.z); if ((b && d.p.y < b.top) || d.p.y < W().ground(d.p.x, d.p.z)) { if (d.t < .8) d.p.y += 40 * dt; else { kill = true; if (b) W().damageBuilding(b, 60); G.scar.near(d.p, 5); } }
     d.m.position.copy(d.p); d.m.lookAt(t1.copy(d.p).sub(d.v)); d.m.rotateZ(d.t * 3); if (d.t > .2) { G.fx.feed(d.rib, d.p); G.fx.motor(d, d.p, d.v, dt); }
     if (kill) { G.fx.boom(d.p, .42); if (d.passes) G.audio.play('boom', { pos: d.p, gain: .55, rate: R(1.3, 1.6) }); G.scene.remove(d.m); G.fx.drop(d.rib); C.darts.splice(i, 1); }
   }
@@ -67,7 +67,7 @@ function missiles(dt) {
     if (m.t > .3) { const c = m.v.length(); m.v.divideScalar(c).lerp(to, 1 - Math.exp(-1.9 * dt)).normalize().multiplyScalar(G.damp(c, m.sp, 2, dt)); }
     m.p.addScaledVector(m.v, dt); m.m.position.copy(m.p); m.m.lookAt(t2.copy(m.p).sub(m.v)); m.m.rotateZ(m.t * 2); G.fx.feed(m.rib, m.p); G.fx.motor(m, m.p, m.v, dt, [5, 1.7, .6]);
     if (!m.tgt) near = Math.min(near, D); let kill = m.t > 8; if (D < 7) { kill = true; if (!m.tgt) P.hurt(17, m.v.clone().normalize(), 'missile'); }
-    const b = W().at(m.p.x, m.p.z); if ((b && m.p.y < b.top) || m.p.y < W().ground(m.p.x, m.p.z)) { kill = true; if (b) W().damageBuilding(b, 130); }
+    const b = W().at(m.p.x, m.p.z); if ((b && m.p.y < b.top) || m.p.y < W().ground(m.p.x, m.p.z)) { kill = true; if (b) W().damageBuilding(b, 130); G.scar.near(m.p, 6); }
     for (const s of G.shots) if (s.own && s.p.distanceToSquared(m.p) < 60 && (!s.pd || Math.random() < .14)) { kill = true; s.life = 0; }
     if (kill) { G.fx.boom(m.p, .7); G.audio.play('boom', { pos: m.p, gain: .7, rate: 1.3 }); G.fx.drop(m.rib); G.scene.remove(m.m); C.missiles.splice(i, 1); }
   }
