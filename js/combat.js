@@ -144,7 +144,7 @@ class Enemy {
         if (this.goalT < 0) { if (!this.lost && !C.duel && D < 240 && Math.random() < .5 && G.phase === 'fight') { C.duel = this; this.mode = 'duel'; this.goalT = 5; this.mel = -1; } else { this.perch(); this.goalT = 6; } this.sv -= 2.5; this.vel.y = 26; for (let i = 0; i < 6; i++) G.fx.dust(this.pos.x, fl + 1, this.pos.z, 5); G.audio.play('dash', { pos: this.pos, gain: .8, rate: .85 }); }
       } else if (this.mode === 'duel') {
         const g = P.pos.clone().addScaledVector(P.vel, .12); if (D > 60) g.y += 10; this.threat = 3; this.steer(g, this.mel >= 0 ? 60 : 92, 110, dt); this.thr = G.damp(this.thr, 1, 6, dt);
-        if (this.mel < 0 && D < 34) { this.mel = 0; this.cut = false; G.audio.play('talon', { pos: this.pos, gain: 1.2, rate: .75 }); G.hud.alert('적기 근접. F로 받아치거나 Shift로 회피'); }
+        if (this.mel < 0 && D < 34) { this.mel = 0; this.cut = false; G.audio.play('talon', { pos: this.pos, gain: 1.2, rate: .75 }); G.hud.alert(G.sword.warn()); }
         if (this.mel >= 0) { this.mel += dt / 1.05; if (this.mel > .42 && !this.cut) { this.cut = true; if (D < 19) { if (P.mel >= 0 && P.mel < .7) C.clash(this, this.mid().lerp(P.pos, .5)); else { P.hurt(26 * G.diff.dmg, t1.copy(P.pos).sub(this.pos).normalize().clone(), 'blade'); G.audio.play('cut', { gain: 1 }); G.hitstop = .08; } } } if (this.mel >= 1) { this.mel = -1; C.duel = null; this.perch(); this.goalT = 6; } }
         else if (this.goalT < 0) { C.duel = null; this.perch(); this.goalT = 6; }
       } else {

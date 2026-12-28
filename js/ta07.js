@@ -9,7 +9,7 @@ const tag = (r, id) => { r.frame = id; return fingers(r); }, make = X.assemble =
   o.handL = hand(-1, P.I, c.fist || P.B); o.handR = hand(1, P.I, c.fist || P.B); for (const h of [o.handL, o.handR]) h.scale.setScalar(c.hand || .74); { const k = new G.Kit(.34); c.gun(bench(k, P, 1), s => bench(k, P, s), c); const g = k.build(); g.name = 'gun'; o.handR.add(g); } (X.palettes ||= {})[id] = P; o.blade = sword(c.foe ? m.hot : m.hot2, c.blade || 7, c.foe);
   two('thigh', (A, s) => { bones.thigh(A, c.th, c.lw || c.w); c.thigh(A, s, c); }); two('shin', (A, s) => { bones.shin(A, c.sn, c.lw || c.w); c.shin(A, s, c); }); two('foot', (A, s) => { A.sph('I', .34 * c.w, 0, 0, 0); c.foot(A, s, c); });
   if (c.nose) { const g = one((A, S) => c.nose(A, S, c)); o.nose = new T.Group(); g.children.slice().forEach(q => o.nose.add(q)); o.nose.position.set(...c.noseAt); o.nose.rotation.x = c.noseRx; }
-  if (c.shield) { const k = new G.Kit(.3); c.shield(bench(k, P, -1), c); const g = k.build(); g.name = 'shield'; o.farmL.add(g); }
+  if (c.shield) { if (G.FRAMES[id]) (X.shields ||= {})[id] = c.shield; else { const k = new G.Kit(.3); c.shield(bench(k, P, -1), c); const g = k.build(); g.name = 'shield'; o.farmL.add(g); } }
   if (!c.wing) o.wings = new T.Group();
   if (c.wing) { o.wings = new T.Group(); for (const s of [-1, 1]) for (let i = 0; i < (c.wingN || 1); i++) { const k = new G.Kit(.26), g = new T.Group(); c.wing(bench(k, P, s), s, i, c); g.add(k.build()); const at = c.wingAt[i]; g.position.set(s * at[0], at[1], at[2]); o.wings.add(g); } } if (c.skin) for (const n in o) { const q = X.skin.part(c.skin, n); if (q) o[n].add(q); } return o; } }), id); r.p.farmL.traverse(q => { if (q.name === 'shield') r.shield = q; }); return r; };
 

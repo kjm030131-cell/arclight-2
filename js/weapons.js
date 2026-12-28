@@ -40,7 +40,7 @@ Q.cur = () => W[Q.ids[Q.i]]; Q.mag = w => Math.round(w.mag * (1 + .12 * (P().upM
 Q.fit = (a, b) => { Q.ids = [W[a] ? a : 'beam', W[b] && b !== a ? b : a === 'rifle' ? 'beam' : 'rifle']; Q.i = 0; Q.fill(); show(); };
 Q.fill = () => { Q.am = Q.ids.map(k => Q.mag(W[k])); Q.rl = Q.sw = Q.t = 0; Q.next = null; };
 const show = Q.show = () => { const m = P().mech; if (m) X.wield(m, Q.ids[Q.i]); G.gear?.paint?.(); };
-Q.pick = n => { const p = P(); if (p.boot < 4 || G.duel.only() || !p.alive) return; if (n === Q.i && !Q.sw) return Q.reload(); if (Q.sw) return; Q.next = n; Q.sw = .56; Q.rl = 0; G.audio.play('swap', { gain: .8 }); };
+Q.pick = n => { const p = P(); if (p.boot < 4 || G.duel.only() || !p.alive) return; if (p.saber) { G.sword.draw(false); if (n !== Q.i && !Q.sw) { Q.i = n; Q.rl = 0; show(); G.audio.play('swap', { gain: .6 }); } return; } if (n === Q.i && !Q.sw) return Q.reload(); if (Q.sw) return; Q.next = n; Q.sw = .56; Q.rl = 0; G.audio.play('swap', { gain: .8 }); };
 Q.reload = () => { const w = Q.cur(); if (Q.rl > 0 || Q.sw || Q.am[Q.i] >= Q.mag(w)) return; Q.rl = w.rl / (1 + .1 * (P().upMag || 0)); G.audio.play('reload', { gain: .8, rate: 2 / Q.rl }); };
 /* c: { on, fire, mz, pt, spread, aim } worked out by the machine's own arms step */
 Q.update = (dt, c) => {

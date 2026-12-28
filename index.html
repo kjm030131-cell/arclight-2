@@ -14,7 +14,7 @@
 <div id="stage"><canvas id="gl"></canvas><canvas id="hud"></canvas>
 <p id="goal"></p><p id="alert" role="status"></p><p id="radio"><b></b><span></span></p>
 <div id="touch"><div id="stick"><i></i></div>
-  <button data-a="fire" class="b1">사격</button><button data-a="paint" class="b2">미사일</button><button data-a="heavy" class="b3">차지</button><button data-a="boost" class="b4">급가속</button><button data-a="up" class="b5">상승</button><button data-a="down" class="b6">하강</button><button data-a="free" class="b7">둘러보기</button><button data-a="melee" class="b8">검</button><button data-a="swap" class="b9">무기</button><button data-a="flare" class="b10">교란탄</button><button data-a="fix" class="b13">수리</button><button data-a="morph" class="b17">변형</button><button data-a="under" class="b14">포대</button><button data-a="opt" class="b15">보조</button><button data-a="scan" class="b16">탐색</button><button data-a="ride" class="b18">탑승기</button><button data-a="ciws" class="b19">헤드 발칸</button><button data-a="view" class="b11">시점</button><button data-a="pause" class="b12">정지</button><button data-a="s_cruise" class="s1">순항</button><button data-a="s_gear" class="s2">속도</button><button data-a="s_map" class="s3">지도</button><button data-a="s_mod" class="s4">행동</button></div>
+  <button data-a="fire" class="b1">사격</button><button data-a="paint" class="b2">미사일</button><button data-a="heavy" class="b3">차지</button><button data-a="boost" class="b4">급가속</button><button data-a="up" class="b5">상승</button><button data-a="down" class="b6">하강</button><button data-a="free" class="b7">둘러보기</button><button data-a="melee" class="b8">검</button><button data-a="guard" class="b20">막기</button><button data-a="swap" class="b9">무기</button><button data-a="flare" class="b10">교란탄</button><button data-a="fix" class="b13">수리</button><button data-a="morph" class="b17">변형</button><button data-a="under" class="b14">포대</button><button data-a="opt" class="b15">보조</button><button data-a="scan" class="b16">탐색</button><button data-a="ride" class="b18">탑승기</button><button data-a="ciws" class="b19">헤드 발칸</button><button data-a="view" class="b11">시점</button><button data-a="pause" class="b12">정지</button><button data-a="s_cruise" class="s1">순항</button><button data-a="s_gear" class="s2">속도</button><button data-a="s_map" class="s3">지도</button><button data-a="s_mod" class="s4">행동</button></div>
 </div>
 
 <main id="menu" data-page="home">
@@ -30,6 +30,7 @@
     <div class="frames"><button data-frame="arclight">ARCLIGHT<small>범용 주력기</small></button><button data-frame="nightjar">SWIFT<small>고기동 가변기</small></button><button data-frame="falcon">HALCYON<small>고속 강습기</small></button><button data-frame="longshore">LONGSHORE<small>장거리 저격기</small></button><button data-frame="breakwater">BREAKWATER<small>근접 중장갑기</small></button></div>
     <div id="frame"><p class="lead" id="frameText"></p><dl id="frameBars"></dl></div>
     <div class="opts guns"><h3>주무장</h3><div class="row"><select id="gunA" aria-label="주무장 1"></select><select id="gunB" aria-label="주무장 2"></select></div><p id="gunText"></p></div>
+    <div class="opts"><h3>쉴드</h3><div class="row"><button data-sh="none">없음</button><button data-sh="kite">표준</button><button data-sh="light">경량</button><button data-sh="tower">대형</button><button data-sh="beam">빔</button></div><p id="shText"></p></div>
     <div class="opts"><h3>보조 무장</h3><div class="row"><button data-opt="none">없음</button><button data-opt="smoke">연막</button><button data-opt="gaff">앵커</button><button data-opt="mortar">유탄포</button><button data-opt="siege">중포</button></div><p id="optText"></p></div>
     <button class="main" data-go="home">선택 완료</button>
   </section>
@@ -67,7 +68,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 window.THREE = { ...THREE, mergeGeometries, UnrealBloomPass };
 const put = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.body.append(s); });
 await Promise.all([put('skin/arclight.js'), put('skin/pit.js'), put('skin/font.js')]); await window.FONTS;
-for (const f of ['core', 'keys', 'world', 'fx', 'models', 'blade', 'frames', 'forge', 'skin', 'ta07', 'line', 'heavy', 'argos', 'undertow', 'weapons', 'combat', 'player', 'arms', 'duel', 'ace', 'pilot', 'chase', 'tub', 'cockpit', 'avionics', 'desk', 'hud', 'sfx', 'audio', 'score', 'threat', 'hangar', 'board', 'mission', 'koreadata', 'korea', 'city', 'town', 'rail', 'markdata', 'marks', 'orbit', 'catapult', 'sim', 'skiff', 'wing', 'gear', 'saga', 'main', 'dev'])
+for (const f of ['core', 'keys', 'world', 'fx', 'models', 'blade', 'frames', 'forge', 'skin', 'ta07', 'line', 'heavy', 'argos', 'undertow', 'weapons', 'combat', 'player', 'arms', 'sword', 'duel', 'ace', 'pilot', 'chase', 'tub', 'cockpit', 'avionics', 'desk', 'hud', 'sfx', 'audio', 'score', 'threat', 'hangar', 'board', 'mission', 'koreadata', 'korea', 'city', 'town', 'rail', 'markdata', 'marks', 'orbit', 'catapult', 'sim', 'skiff', 'wing', 'gear', 'saga', 'main', 'dev'])
   await put(`js/${f}.js`);
 </script>
 </body>

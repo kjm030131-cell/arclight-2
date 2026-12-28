@@ -22,7 +22,7 @@ A.graph = c => {
   { const lt = ctx.createOscillator(), am = ctx.createOscillator(), ag = g(.4), mg = g(.6), lg = g(0, bus.warn); lt.frequency.value = 1482; am.frequency.value = 23; am.connect(ag).connect(mg.gain); lt.connect(mg).connect(lg); lt.start(); am.start(); A.tone = lg.gain; }
   // layers that never stop
   const loop = (n, to, f0) => { const s = ctx.createBufferSource(); s.buffer = buf[n][0]; s.loop = true; const v = g(0, to), f = f0 ? flt('lowpass', f0, .5, v) : v; s.connect(f); s.start(0, Math.random() * 2); return { g: v.gain, r: s.playbackRate, f: f0 ? f.frequency : null }; }, os = (type, f, to) => { const o = ctx.createOscillator(); o.type = type; o.frequency.value = f; const v = g(0, to); o.connect(v); o.start(); return { f: o.frequency, g: v.gain }; };
-  bus.jet = flt('lowpass', 9000, .4, bus.int); L = { roar: loop('L_roar', bus.jet, 400), sub: loop('L_sub', bus.bodyG), turb: loop('L_turb', bus.jet, 2600), wind: loop('L_wind', bus.int, 900), servo: loop('L_servo', bus.int, 2400), room: loop('L_room', bus.int), o1: os('sine', 37, bus.int), o2: os('sine', 37.9, bus.int), o3: os('triangle', 74, bus.int) };
+  bus.jet = flt('lowpass', 9000, .4, bus.int); L = { roar: loop('L_roar', bus.jet, 400), sub: loop('L_sub', bus.bodyG), turb: loop('L_turb', bus.jet, 2600), wind: loop('L_wind', bus.int, 900), servo: loop('L_servo', bus.int, 2400), room: loop('L_room', bus.int), saber: loop('L_saber', bus.int, 1800), o1: os('sine', 37, bus.int), o2: os('sine', 37.9, bus.int), o3: os('triangle', 74, bus.int) };
   { const tr = ctx.createOscillator(), tg = g(0, L.o3.g); tr.frequency.value = 2.2; tr.connect(tg); tr.start(); L.trF = tr.frequency; L.trG = tg.gain; } A.place('city', true);
 };
 A.start = () => { if (ctx) { ctx.resume(); return; } const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; A.graph(new AC({ latencyHint: 'interactive' })); A.score.begin(); setInterval(() => { if (ctx.state === 'running') A.score.run(ctx.currentTime + .2); }, 60); };
@@ -31,9 +31,10 @@ let thr = 0, jetT = 0; const layers = {
   thrust: v => { param(L.roar.g, v ** 1.25 * .62); param(L.roar.f, 260 + v * v * 2700); param(L.roar.r, .72 + v * .42, .12); param(L.sub.g, v * .55, .1); param(L.sub.r, .7 + v * .5, .15); param(L.turb.g, (.10 + v * .9) * v ** .5 * .085, .15); param(L.turb.r, .55 + v * .62, .28); param(L.turb.f, 700 + v * 3600, .2);
     const t = ctx.currentTime; if (t > jetT) { if (v - thr > .16) { jetT = t + .32; A.play('jetOn', { gain: cl((v - thr) * 1.1, .12, .5), rate: R(.92, 1.08) }); } else if (thr - v > .16) { jetT = t + .4; A.play('jetOff', { gain: cl((thr - v) * .8, .1, .34), rate: R(.92, 1.08) }); } } thr += (v - thr) * .16; },
   wind: v => { param(L.wind.g, v ** 1.6 * .62, .18); param(L.wind.f, 300 + v * 3600, .18); param(L.wind.r, .7 + v * .7, .2); }, servo: v => { param(L.servo.g, Math.min(1, v) ** 1.3 * .075); param(L.servo.r, .5 + Math.min(1.4, v) * .75, .09); param(L.servo.f, 900 + v * 2600); },
+  saber: (v, sw) => { param(L.saber.g, v * .05 + sw * .10, .05); param(L.saber.r, .96 + sw * .5, .05); param(L.saber.f, 700 + sw * 3600, .05); },
   hum: v => { param(L.room.g, v * .17, .5); }, lift: (v, bad) => { param(L.o1.g, v * .11, .2); param(L.o2.g, v * .11, .2); param(L.o2.f, 37.7 + bad * 6, .2); param(L.o3.g, v * .03, .2); param(L.trG, v * .03, .2); param(L.trF, 2.2 + bad * 4, .2); } };
 A.loop = (n, v, x) => { if (ctx && layers[n]) layers[n](v, x || 0); };
-A.silence = () => { A.lockTone(false); ['thrust', 'wind', 'servo', 'lift'].forEach(n => A.loop(n, 0)); };
+A.silence = () => { A.lockTone(false); ['thrust', 'wind', 'servo', 'lift', 'saber'].forEach(n => A.loop(n, 0)); };
 /* ---------- where the pilot is ---------- */
 let where = '', out = null, relT = 6, chk = 0;
 A.place = (w, force) => { const third = G.view !== 'cockpit' && G.state === 'play'; if (!ctx || (w === where && third === out && !force)) return; where = w; out = third; const m = { city: [.34, .05, 0], open: [.04, .30, 0], high: [0, .10, 0], hall: [0, 0, .42], space: [0, 0, 0] }[w]; ['city', 'open', 'hall'].forEach((k, i) => param(bus.room[k].gain, m[i], .5)); const sp = w === 'space';

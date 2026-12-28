@@ -27,7 +27,7 @@ const cache = {}, set = P.setFrame; let raw;
 P.setFrame = id => { set(id); raw = P.F; vulcan(); Z.fit(Z.id); };
 if (P.mech && P.F) { raw = P.F; vulcan(); }
 Z.fit = id => {
-  const o = Z.OPT[Z.id = Z.OPT[id] ? id : 'none'], q = 1 - o.w; raw = raw || P.F; P.F = { ...raw, wk: raw.wk * q, sl: raw.sl * q, jp: raw.jp * q, ac: raw.ac * q, ld: raw.ld * (1 + o.w) };
+  const o = Z.OPT[Z.id = Z.OPT[id] ? id : 'none'], q = 1 - o.w - (G.sword ? G.sword.SHIELDS[G.sword.id].w : 0); raw = raw || P.F; P.F = { ...raw, wk: raw.wk * q, sl: raw.sl * q, jp: raw.jp * q, ac: raw.ac * q, ld: raw.ld * (1 + o.w) };
   for (const f in P.rigs) { const h = P.rigs[f].p.pelvis, old = h.getObjectByName('store'); if (old) h.remove(old); }
   if (o.n) { const g = cache[id] || (cache[id] = model(id)); g.name = 'store'; g.position.set(-2.1, -.3, .35); g.rotation.set(.12, .08, 0); P.mech.p.pelvis.add(g); }
   Z.refill(true);

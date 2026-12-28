@@ -22,7 +22,7 @@ const LIM = [[124.3, 37.98], [124.95, 38.0], [125.4, 37.72], [126.1, 37.68], [12
 const limit = gx => { for (let i = 1; i < LIM.length; i++) if (gx <= LIM[i][0]) { const [a, b] = LIM[i - 1], [c, d] = LIM[i]; return b + (d - b) * cl((gx - a) / (c - a), 0, 1); } return LIM[LIM.length - 1][1]; };
 
 /* ---------- flying ---------- */
-let bank = 0, was = 0, sayT = 0, dist = 0; const f = new T.Vector3(), v = new T.Vector3(), V3 = new T.Vector3(), NOPE = ['fire', 'heavy', 'paint', 'melee', 'under', 'opt', 'flare', 'ciws'];
+let bank = 0, was = 0, sayT = 0, dist = 0; const f = new T.Vector3(), v = new T.Vector3(), V3 = new T.Vector3(), NOPE = ['fire', 'heavy', 'paint', 'melee', 'under', 'opt', 'flare', 'ciws', 'guard'];
 Z.pre = dt => {
   const i = P.inp; if (!Z.world) { for (const k of NOPE) i[k] = false; i.fireNow = i.paintNow = false; } else if (!P.alive || G.saga.seq && !G.catapult.on) { for (const k of [...NOPE, 'dash', 'morph']) i[k] = false; i.fireNow = i.paintNow = false; }
   if (!Z.fight || Math.abs(P.pos.x) > 14000 || Math.abs(P.pos.z) > 14000) K.rebase(); if (Z.auto && Z.dest) steer(dt); };
