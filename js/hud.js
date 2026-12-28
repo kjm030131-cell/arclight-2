@@ -92,6 +92,6 @@ H.draw = dt => {
 let rt, at, queue = []; H.radio = (who, s, t = 4.2) => { H.lastRadio = [who, s]; queue.push([who, s, t]); if (!rt) next(); };
 function next() { const n = queue.shift(); if (!n) { rt = 0; $('radio').classList.remove('on'); return; } $('radio').querySelector('b').textContent = n[0]; $('radio').querySelector('span').textContent = n[1]; $('radio').classList.add('on'); G.audio.play('radio', { gain: .5 }); G.audio.duck?.(n[2]); rt = setTimeout(next, n[2] * 1000); }
 H.wipe = () => { x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); }; H.quiet = () => { queue = []; clearTimeout(rt); rt = 0; $('radio').classList.remove('on'); };
-H.alert = s => { const e = $('alert'); e.textContent = s; e.classList.add('on'); clearTimeout(at); at = setTimeout(() => e.classList.remove('on'), 2600); };
+H.alert = (s, ms = 2600) => { const e = $('alert'); e.textContent = s; e.classList.add('on'); clearTimeout(at); at = setTimeout(() => e.classList.remove('on'), ms); };
 H.goal = s => { $('goal').textContent = s || ''; };
 })();

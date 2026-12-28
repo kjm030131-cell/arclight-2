@@ -37,7 +37,7 @@ X.sit = () => {
 X.update = dt => {
   if (!G.sim || !Z.world) { if (X.st !== 'off') X.reset(); return; }
   if (!P.alive && X.st !== 'off') X.reset(); const s = G.saga.seq;
-  if (P.boosting && !P.landed && !X.on && !Z.fight && !s && X.st === 'off') { solo += dt; if (solo > 3 && G.time > hint) { hint = G.time + 60; G.hud.alert(`${G.touch ? '탑승기 버튼' : G.keys.name('ride')}로 탑승기를 부르면 훨씬 빨라집니다`); } } else solo = 0;
+  if (P.boosting && !P.landed && !X.on && !Z.fight && !s && !G.saga.act && X.st === 'off') { solo += dt; if (solo > 3 && G.time > hint) { hint = G.time + 180; G.hud.alert(`${G.touch ? '탑승기 버튼' : G.keys.name('ride')}로 탑승기를 부르면 훨씬 빨라집니다`); } } else solo = 0;
   if (X.st === 'off') return; body(); t += dt;
   const wide = s && s.k === 'down' ? G.smooth(1.9, 3.4, s.t) : 0; X.open = G.damp(X.open, X.st === 'park' ? (G.saga.data().shield ? 1 : 0) : wide, 5, dt); O.open(g, X.open);
   if (X.st === 'park') { g.quaternion.setFromEuler(new T.Euler(0, P.yaw, 0)); g.position.set(-13, 0, -2).applyQuaternion(g.quaternion).add(P.pos); g.position.y = P.pos.y - 5.4; jets(0, dt); return; }

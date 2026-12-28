@@ -16,7 +16,19 @@ const MAIL = {
   m1: '뉴스 봤어. 인천 앞바다에 불빛이 떨어졌대. 밥은 먹고 다니는 거지?', m2: '오늘은 하늘이 맑아서 이클립스가 보였어. 손 흔들었는데 봤어?', m3: '어젯밤에 잠깐 전기가 들어왔어! 온 동네가 소리를 질렀어. 혹시 이거, 알고 있었어?', m4: '부산 친구가 유성을 엄청 많이 봤대. 다들 소원 빌었다는데, 나는 그냥 무사하라고만 빌었어.', m5: '설악산에 불이 번쩍였다고 난리야. 답장 늦어도 되니까 읽었다는 표시만 해 줘.', m6: '전기가 하루 종일 들어와. 이제 집에 올 수 있는 거야? 방은 그대로 있어.', s8: '대전에 떨어질 뻔한 불빛이 하늘에서 사라졌대. 누군가 막아 준 거라고 다들 그래.', s10: '이상한 꿈을 꿨어. 저 위에 있는 사람들이 전부 집에 돌아가는 꿈.' };
 let queue = [], wait = 0, news = 260; const PORT = [['오늘 밤, 유성우 예보가 있습니다. 창문을 닫고, 소원은 마음껏 비셔도 좋습니다.'], ['서해안 전력 제한이 밤 11시까지 이어집니다. 따뜻하게 입고 주무세요.'], ['정부는 궤도 전선에 투입된 것은 모두 무인기라고 거듭 밝혔습니다.']];
 A.after = id => { if (MAIL[id]) queue.push([SIS, MAIL[id], 6.5]); const k = G.stats.kills; if (k > 2) queue.push([TV, `어젯밤 관측된 유성은 모두 ${k}개였습니다.`, 5]); wait = 7; };
-let sm = 0; A.tick = dt => { for (const p of S.props) if (p.smoke && (sm -= dt) < 0) { sm = .09; const o = p.o.position; G.fx.smoke.add({ x: o.x + R(-2, 2), y: o.y + 2, z: o.z + R(-2, 2), vx: R(1, 4), vy: R(5, 9), vz: R(-1, 1), drag: .2, life: R(4, 7), s0: 2, s1: 11, a: .4, c: [.05, .047, .045], k: 1, w: R(-.3, .3) }); } if (Z.fight || S.seq || S.act || !P.alive || P.boot < 4) return; if (queue.length) { if ((wait -= dt) < 0) { const m = queue.shift(); say(...m); wait = 9; G.audio.play('switch', { gain: .5 }); } return; } if ((news -= dt) < 0) { news = R(420, 700); say(TV, G.pick(PORT)[0], 5.5); } };
+/* the first fights teach the controls: one line at a time, only when it is useful, and never twice */
+let seen = {}; try { seen = JSON.parse(localStorage.getItem('im-coach') || '{}') || {}; } catch (e) {} let gap = 0, held = 0, ft = 0; const kn = k => G.keys.name(k);
+const COACH = [
+  ['fire', () => ft > 1.2, () => `좌클릭으로 사격. ${kn('w1')}, ${kn('w2')}로 총을 바꿉니다`],
+  ['guard', () => G.enemies.some(e => e.alive && e.kind === 'mang') && P.hp.core < G.PARTS.core[1] * .8, () => `${kn('guard')}를 누르고 있으면 쉴드로 막습니다. ${kn('boost')}를 짧게 누르면 회피`],
+  ['flare', () => G.combat.nearest < 420, () => `미사일이 다가오면 ${kn('flare')}로 교란탄을 뿌리세요`],
+  ['saber', () => G.enemies.some(e => e.alive && e.kind === 'mang' && e.pos.distanceTo(P.pos) < 90), () => `${kn('melee')}로 광선검을 꺼내고 좌클릭으로 벱니다`],
+  ['multi', () => ft > 5 && P.darts > 0 && G.enemies.filter(e => e.alive).length > 1, () => '우클릭을 누른 채 적을 훑고 놓으면 여러 적에게 미사일이 갑니다'],
+  ['heavy', () => ft > 16, () => `${kn('heavy')}를 누르고 있다가 놓으면 차지샷이 나갑니다`],
+  ['fix', () => P.landed && !Z.fight && P.kits > 0 && Object.keys(P.hp).some(k => P.hp[k] < G.PARTS[k][1] * .45), () => `땅에 멈춰 서서 ${kn('fix')}를 누르면 응급 수리`]
+];
+A.coach = dt => { ft = Z.fight ? ft + dt : 0; if (G.touch || G.padOn || P.boot < 4 || !P.alive || S.seq || (gap -= dt) > 0) return; if (document.getElementById('alert').classList.contains('on')) { gap = .4; return; } for (const [k, on, t] of COACH) if (!seen[k] && on()) { seen[k] = 1; try { localStorage.setItem('im-coach', JSON.stringify(seen)); } catch (e) {} gap = 6.5; G.hud.alert(t(), 4200); return; } };
+let sm = 0; A.tick = dt => { A.coach(dt); for (const p of S.props) if (p.smoke && (sm -= dt) < 0) { sm = .09; const o = p.o.position; G.fx.smoke.add({ x: o.x + R(-2, 2), y: o.y + 2, z: o.z + R(-2, 2), vx: R(1, 4), vy: R(5, 9), vz: R(-1, 1), drag: .2, life: R(4, 7), s0: 2, s1: 11, a: .4, c: [.05, .047, .045], k: 1, w: R(-.3, .3) }); } if (Z.fight || S.seq || S.act || !P.alive || P.boot < 4) return; if (queue.length) { if ((wait -= dt) < 0) { const m = queue.shift(); say(...m); wait = 9; G.audio.play('switch', { gain: .5 }); } return; } if ((news -= dt) < 0) { news = R(420, 700); say(TV, G.pick(PORT)[0], 5.5); } };
 
 /* ---------- records: read at any base ---------- */
 const LOG = [
