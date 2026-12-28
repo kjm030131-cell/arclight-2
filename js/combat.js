@@ -23,7 +23,7 @@ function bolts(dt) {
     }
     if (!hit && w && w.t <= L) { hit = t2.copy(s.p).addScaledVector(d, w.t).clone(); if (w.b) { W().damageBuilding(w.b, s.dmg * (s.own ? 1.2 : 2), hit); G.fx.dust(hit.x, hit.y, hit.z, 5, [.2, .19, .18]); } else if (!G.korea.on) for (let k = 0; k < 7; k++) G.fx.spray(hit.x, 1.8, hit.z, 5); if (!s.boom) G.scar(w, hit, s.own ? 1.5 + Math.min(3.4, s.dmg * .022) : 2.1); }
     if (s.boom && (hit || s.life < 0)) { const at = hit || s.p; C.blast(at, s.boom, s.dmg * .7, s.near, s.kind === 'orb' ? [3, 1.6, 4.6] : null); if (hit && w && w.b) W().damageBuilding(w.b, s.dmg * 2); G.shots.splice(i, 1); continue; }
-    if (hit) { G.fx.flash(hit, 5 + s.w * 6, s.c.map(x => x * 1.6), .12); G.fx.sparks(hit, 12, s.c.map(x => x * 1.4), 30); G.fx.light(hit, new T.Color(...s.c).multiplyScalar(.3), 700, 9); G.audio.play('hit', { pos: hit, gain: .7, rate: R(.8, 1.2) }); }
+    if (hit) { G.fx.flash(hit, 5 + s.w * 6, s.c.map(x => x * 1.6), .12); G.fx.sparks(hit, 12, s.c.map(x => x * 1.4), 30); G.fx.light(hit, new T.Color(...s.c).multiplyScalar(.3), 240, 12); G.audio.play('hit', { pos: hit, gain: .7, rate: R(.8, 1.2) }); }
     if (hit || s.life < 0) G.shots.splice(i, 1); else s.p.addScaledVector(s.v, dt);
   }
 }
