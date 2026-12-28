@@ -108,3 +108,4 @@ body:not(.touch).inworld #nav .side button[data-z]{display:none}
 #dockL .log{padding:12px 14px;background:rgba(18,22,24,.72);margin:0 0 4px;font-size:16px;line-height:1.6}#dockL .log b{display:block;font-size:17px;margin-bottom:3px}#dockL .log small{color:#9fb0b6;font-size:15px}
 #dock .tabs{display:grid;grid-template-columns:repeat(4,1fr)}
 body:not([data-op="world"]):not([data-op="sim"]) .wx{display:none}
+[data-state=play][data-view=out] #radio{background:linear-gradient(90deg,transparent,rgba(5,11,15,.58) 12%,rgba(5,11,15,.58) 88%,transparent);padding:4px 34px}
