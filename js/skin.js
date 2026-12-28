@@ -7,11 +7,12 @@ vec2 bx(vec3 p, vec3 n) { n = abs(n); return n.x > n.y && n.x > n.z ? p.zy : n.y
 K.make = (id, A, B) => {
   const s = sets[id], m = new T.MeshStandardMaterial({ map: s.tex, metalness: 1, roughness: 1, side: T.DoubleSide, envMapIntensity: 1.2 }), u = { uA: { value: new T.Color(1, 1, 1) }, uB: { value: new T.Color(1, 1, 1) }, uFine: { value: G.mat.gold.map }, uFineN: { value: G.fineN } };
   if (A) u.uA.value.set(A).multiplyScalar(1.7); if (B) u.uB.value.set(B).multiplyScalar(9); m.userData = { skin: id };
+  if (s.src.nrm) { m.normalMap = s.nrm ||= pic(`skin/${id}-n.jpg`); m.normalScale.set(.9, .9); }
   m.onBeforeCompile = c => { Object.assign(c.uniforms, u);
     c.vertexShader = 'varying vec3 vL; varying vec3 vM;\n' + c.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvL = position; vM = normal;');
     c.fragmentShader = HEAD + c.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
       vec3 sk = diffuseColor.rgb; float lu = dot(sk, vec3(.333)), arm = smoothstep(.09, .26, lu), brass = smoothstep(1.7, 2.6, sk.r / max(sk.b, .01)) * step(.02, lu); vec2 fu = bx(vL, normalize(vM)) * .23; vec3 fn = texture2D(uFine, fu).rgb;
-      float dye = smoothstep(1.25, 1.7, sk.b / max(sk.r, .004)) * step(.012, lu); sk = mix(sk * mix(vec3(1.), uB, dye) * .8, sk * uA * .5, arm); sk *= mix(1., .3 + 1.05 * fn.g, .85); if (!gl_FrontFacing) { sk *= .1; arm = 0.; } diffuseColor.rgb = sk;`)
+      float dye = smoothstep(1.25, 1.7, sk.b / max(sk.r, .004)) * step(.012, lu); sk = mix(sk * mix(vec3(1.), uB, dye) * .8, sk * uA * ${s.src.nrm ? ".68" : ".5"}, arm); sk *= mix(1., .3 + 1.05 * fn.g, .85); if (!gl_FrontFacing) { sk *= .1; arm = 0.; } diffuseColor.rgb = sk;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(mix(.52, .46, arm) + (.6 - lu) * .12 * arm - brass * .08, .2, 1.);')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = mix(.62, .1, arm) + brass * .4;')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
