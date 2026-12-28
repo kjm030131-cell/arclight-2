@@ -31,10 +31,10 @@ const glide = dt => { const q = Z.dest, h = far(q), dy = q.alt - P.pos.y, d = Ma
 /* long hauls in the open world: hold the boost and it keeps building, let go and it is an ordinary fighting machine again */
 const rush = (dt, i, old) => {
   const go = P.boosting && !P.landed && !Z.fight && P.mel < 0, top = (G.orbit.on ? 2600 : 2200) * (1 + .08 * (P.upEng || 0)); Z.held = go ? (Z.held || 0) + dt : 0; let r = P.rush || 0;
-  if (go && Z.held > .9) { if (r === 0) { G.audio.play('sonic', { gain: .5, rate: 1.3 }); P.kick(.25); } r = Math.min(1, r + dt / 7); } else r = Math.max(0, r - dt / .9); P.rush = r; if (r <= 0) return;
-  const g = V3.set(0, 0, 0), a = P.aimYaw, c = Math.cos(P.aimPitch), mx = i.mx || 0, mz = i.mz || 0; g.set(-Math.sin(a) * c * mz + Math.cos(a) * mx, Math.sin(P.aimPitch) * mz, -Math.cos(a) * c * mz - Math.sin(a) * mx); if (g.lengthSq() < .01) G.fwd(a, P.aimPitch, g); g.normalize(); if (i.up) g.y += .5; if (i.down) g.y -= .5; g.normalize();
+  if (go && Z.held > .9) { if (r === 0) { G.audio.play('sonic', { gain: .5, rate: 1.3 }); P.kick(.25); } r = Math.min(1, r + dt / 7); } else r = Math.max(0, r - dt / .9); if (i.down && P.alt < 260 && !G.orbit.on) r = Math.max(0, r - dt * 3); P.rush = r; if (r <= 0) return;
+  const g = V3.set(0, 0, 0), a = P.aimYaw, c = Math.cos(P.aimPitch), mx = i.mx || 0, mz = i.mz || 0; g.set(-Math.sin(a) * c * mz + Math.cos(a) * mx, Math.sin(P.aimPitch) * mz, -Math.cos(a) * c * mz - Math.sin(a) * mx); if (g.lengthSq() < .01) G.fwd(a, P.aimPitch, g); g.normalize(); if (i.up) g.y += .7; if (i.down) g.y -= 1.3; g.normalize();
   let v0 = 165 + (top - 165) * r * r * (3 - 2 * r); const q = Z.dest; Z.brake = false; if (q) { const h = far(q), d = G.orbit.on ? Math.hypot(h, q.alt - P.pos.y) : h, e = Math.abs(G.wrap(toward(q.gx, q.gz) - a)); if (e < .6 || d < 3000) { const m = Math.max(170, (d - 900) / 1.5); if (m < v0) { v0 = m; Z.brake = true; } } }
-  if (go && !G.orbit.on) { let rise = 0; for (const s of [.6, 1.4, 2.4]) rise = Math.max(rise, (K.land(P.pos.x + old.x * s, P.pos.z + old.z * s) + 90 - P.pos.y) / s); if (rise > g.y * v0) g.y = Math.min(.75, rise / v0); g.normalize(); }
+  if (go && !G.orbit.on && !(i.down && P.alt < 260)) { let rise = -1e9; for (const s of [.6, 1.4, 2.4]) rise = Math.max(rise, (K.land(P.pos.x + old.x * s, P.pos.z + old.z * s) + 90 - P.pos.y) / s); if (rise > g.y * v0) g.y = Math.min(.75, rise / v0); g.normalize(); }
   const s0 = Math.max(60, old.length()), n = s0 + (v0 - s0) * (1 - Math.exp(-dt * (v0 > s0 ? 1.6 : 1.9))); v.copy(s0 > 70 ? old : g).normalize().lerp(g, 1 - Math.exp(-(go ? 3.4 : 1) * dt)).normalize(); P.vel.copy(v).multiplyScalar(n);
 };
 /* called inside the machine's own step, once its hover and walk physics have had their say */
@@ -42,7 +42,7 @@ Z.fly = (dt, i, old) => {
   if (!Z.fight) { P.prop = 100; P.dry = false; } if (Z.world) { if (!G.saga.fly(dt, i, old)) rush(dt, i, old); else P.rush = 0; bank = G.damp(bank, P.landed ? 0 : cl(P.yr * .85, -1, 1) * cl(P.vel.length() / 160, 0, 1), 3.2, dt); Z.bank = bank; return; } if (Z.cruise && !P.landed) P.vel.copy(old); const sp = P.vel.length();
   if (Z.cruise && P.boot >= 4) {
     if (P.landed) { P.landed = false; P.airT = 0; P.vel.y = Math.max(P.vel.y, 26); P.aimPitch = Math.max(P.aimPitch, .14); }
-    const top = KMH[Z.gear] / 3.6 * (Z.fast || 1) * (P.formOn ? 1.2 : 1), g = G.fwd(P.aimYaw, P.aimPitch, f); const s = Math.max(sp, 40), n = s + (top - s) * (1 - Math.exp(-dt * (top > s ? .5 : .9))); v.copy(sp > 12 ? P.vel : g).normalize().lerp(g, 1 - Math.exp(-3 * dt)).normalize(); P.vel.copy(v).multiplyScalar(n); if (i.up) P.vel.y += 60 * dt; if (i.down) P.vel.y -= 60 * dt; P.boosting = true; if (i.mz < -.4) { Z.cruise = false; if (!Z.auto) G.hud.alert('순항 해제. 감속'); Z.auto = false; }
+    const top = KMH[Z.gear] / 3.6 * (Z.fast || 1) * (P.formOn ? 1.2 : 1), g = G.fwd(P.aimYaw, P.aimPitch, f); const s = Math.max(sp, 40), n = s + (top - s) * (1 - Math.exp(-dt * (top > s ? .5 : .9))); v.copy(sp > 12 ? P.vel : g).normalize().lerp(g, 1 - Math.exp(-3 * dt)).normalize(); P.vel.copy(v).multiplyScalar(n); if (i.up) P.vel.y += Math.max(60, n * .5) * (1 - Math.exp(-6 * dt)) * 3; if (i.down) P.vel.y -= Math.max(60, n * .5) * (1 - Math.exp(-6 * dt)) * 3; P.boosting = true; if (i.mz < -.4) { Z.cruise = false; if (!Z.auto) G.hud.alert('순항 해제. 감속'); Z.auto = false; }
   } else if (!P.landed && sp > 170) P.vel.multiplyScalar(Math.exp(-.55 * dt));
   bank = G.damp(bank, P.landed ? 0 : cl(P.yr * .85, -1, 1) * cl(sp / 160, 0, 1), 3.2, dt); Z.bank = bank;
 };

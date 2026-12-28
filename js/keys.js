@@ -3,21 +3,21 @@
 const G = window.G, X = G.keys = {};
 /* id: [section, what it does, default key] */
 const A = X.A = {
-  fwd: ['이동', '앞으로', 'KeyW'], back: ['이동', '뒤로', 'KeyS'], left: ['이동', '왼쪽', 'KeyA'], right: ['이동', '오른쪽', 'KeyD'], up: ['이동', '점프, 상승', 'Space'], down: ['이동', '하강, 착지', 'KeyX'], boost: ['이동', '짧게 누르면 회피, 누르고 있으면 급가속', 'ShiftLeft'], morph: ['이동', 'SWIFT 변형', 'Tab'],
+  fwd: ['이동', '앞으로', 'KeyW'], back: ['이동', '뒤로', 'KeyS'], left: ['이동', '왼쪽', 'KeyA'], right: ['이동', '오른쪽', 'KeyD'], up: ['이동', '점프, 상승', 'Space'], down: ['이동', '하강, 착지. 짧게 누르면 땅까지 하강', 'ControlLeft'], boost: ['이동', '짧게 누르면 회피, 누르고 있으면 급가속', 'ShiftLeft'], morph: ['이동', 'SWIFT 변형', 'Tab'],
   heavy: ['전투', '차지샷. 누르고 있다가 놓기', 'KeyQ'], melee: ['전투', '검 공격. 이어 누르면 3연속', 'KeyF'], reload: ['전투', '재장전', 'KeyR'], w1: ['전투', '주무장 1', 'Digit1'], w2: ['전투', '주무장 2', 'Digit2'], opt: ['전투', '보조 무장', 'Digit3'], under: ['전투', '원격 포대 (SWIFT)', 'Digit4'], flare: ['전투', '교란탄', 'KeyG'], ciws: ['전투', '요격 기관포 직접 사격', 'KeyB'], fix: ['전투', '응급 수리. 착지해 멈춘 상태', 'KeyH'],
   use: ['행동과 시점', '시동, 상점 열기, 퀘스트 시작, 대기권 돌파와 돌입', 'KeyE'], map: ['행동과 시점', '지도', 'KeyM'], scan: ['행동과 시점', '주변 탐색', 'KeyT'], free: ['행동과 시점', '자유 시점. 누르는 동안 둘러보기, 짧게 누르면 고정', 'KeyC'], view: ['행동과 시점', '1인칭과 3인칭 전환', 'KeyV'], dL: ['행동과 시점', '왼쪽 화면 넘기기', 'KeyJ'], dM: ['행동과 시점', '가운데 화면 넘기기', 'KeyK'], dR: ['행동과 시점', '오른쪽 화면 넘기기', 'KeyL'], names: ['행동과 시점', '지명 표시', 'KeyN'], pause: ['행동과 시점', '일시 정지', 'KeyP']
 };
 const NAME = { Space: 'Space', Tab: 'Tab', ShiftLeft: 'Shift', ShiftRight: '오른쪽 Shift', AltLeft: 'Alt', AltRight: '오른쪽 Alt', ControlLeft: 'Ctrl', CapsLock: 'CapsLock', Enter: 'Enter', Backquote: '`', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', Comma: ',', Period: '.', Slash: '/', Semicolon: ';', Quote: "'", BracketLeft: '[', BracketRight: ']', Minus: '-', Equal: '=', Backslash: '\\' };
 let map = {}, rev = {}; const index = () => { rev = {}; for (const k in A) { map[k] = map[k] || A[k][2]; rev[map[k]] = k; } };
-try { map = JSON.parse(localStorage.getItem('al-keys') || '{}') || {}; } catch (e) {} for (const k in map) if (!A[k]) delete map[k]; index();
+try { map = JSON.parse(localStorage.getItem('al-keys') || '{}') || {}; } catch (e) {} for (const k in map) if (!A[k]) delete map[k]; if (map.down === 'KeyX' && !Object.values(map).includes('ControlLeft')) delete map.down; index(); // X stays as a second key
 const save = () => { try { localStorage.setItem('al-keys', JSON.stringify(map)); } catch (e) {} };
-X.code = a => map[a]; X.act = code => rev[code] || (code === 'ShiftRight' && map.boost === 'ShiftLeft' ? 'boost' : null);
+X.code = a => map[a]; X.act = code => rev[code] || (code === 'ShiftRight' && map.boost === 'ShiftLeft' ? 'boost' : code === 'KeyX' || code === 'ControlRight' ? 'down' : null);
 X.name = a => { const c = map[a]; return NAME[c] || c.replace(/^(Key|Digit|Numpad)/, ''); };
 /* give a key to an action; whatever had it takes the old one, so nothing is ever left without a key */
 X.set = (a, code) => { const o = rev[code], was = map[a]; if (o && o !== a) map[o] = was; map[a] = code; index(); save(); };
 X.reset = () => { map = {}; index(); save(); };
-X.ok = c => !/^(Escape|F\d+|Meta|OS|ControlLeft|ControlRight|ContextMenu|PrintScreen)/.test(c);
-const list = edit => { let s = '', last = ''; for (const a in A) { const [g, n] = A[a]; if (g !== last) { s += `${last ? '</div>' : ''}<h3>${g}</h3><div class="keys">${!edit && g === '전투' ? '<div><kbd>좌클릭</kbd>주무장</div><div><kbd>우클릭</kbd>누른 채 적을 훑고 놓으면 다중 미사일</div><div><kbd>휠</kbd>주무장 바꾸기</div>' : ''}`; last = g; } if (!edit && ['back', 'left', 'right'].includes(a)) continue; s += edit ? `<div><button data-k="${a}">${X.name(a)}</button>${n}</div>` : a === 'fwd' ? `<div>${['fwd', 'left', 'back', 'right'].map(q => `<kbd>${X.name(q)}</kbd>`).join('')}이동. 마우스로 조준</div>` : `<div><kbd>${X.name(a)}</kbd>${n}</div>`; } return s + '</div>'; };
+X.ok = c => !/^(Escape|F\d+|Meta|OS|ControlRight|ContextMenu|PrintScreen)/.test(c);
+const list = edit => { let s = '', last = ''; for (const a in A) { const [g, n] = A[a]; if (g !== last) { s += `${last ? '</div>' : ''}<h3>${g}</h3><div class="keys">${!edit && g === '전투' ? '<div><kbd>좌클릭</kbd>주무장</div><div><kbd>우클릭</kbd>누른 채 적을 훑고 놓으면 다중 미사일</div><div><kbd>휠</kbd>주무장 바꾸기</div>' : ''}`; last = g; } if (!edit && ['back', 'left', 'right'].includes(a)) continue; s += edit ? `<div><button data-k="${a}">${X.name(a)}</button>${n}</div>` : a === 'fwd' ? `<div>${['fwd', 'left', 'back', 'right'].map(q => `<kbd>${X.name(q)}</kbd>`).join('')}이동. 마우스로 조준</div>` : `<div><kbd>${X.name(a)}</kbd>${a === 'down' && !rev.KeyX ? '<kbd>X</kbd>' : ''}${n}</div>`; } return s + '</div>'; };
 X.html = list;
 /* the editing sheet: press a row, then the new key */
 X.edit = el => { const draw = () => { el.innerHTML = list(true); el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { el.querySelectorAll('.wait').forEach(q => { q.classList.remove('wait'); q.textContent = X.name(q.dataset.k); }); b.classList.add('wait'); b.textContent = '새 키 누르기'; X.wait = b.dataset.k; }); }; draw(); X.draw = draw; };

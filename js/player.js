@@ -44,7 +44,10 @@ function move(dt) {
     if (P.jumpT > 0 && (P.jumpT -= dt) <= 0) { P.landed = false; P.airT = 0; P.vel.y = 29 * P.F.jp * legs; P.vel.addScaledVector(wish, 10); P.sv += 3; P.kick(.3); G.audio.play('dash', { gain: .9 }); G.audio.play('step', { gain: 1, rate: .8 }); for (let k = 0; k < 12; k++) G.fx.dust(P.pos.x, P.pos.y - 7, P.pos.z, 5); }
   } else {
     P.airT += dt; const dir = wish.clone(); if (P.boosting) dir.y = mz * Math.sin(P.aimPitch) * .95; const top = (P.boosting ? 168 : 62) * jets * P.F.ac, vx = dir.x * top - P.vel.x, vz = dir.z * top - P.vel.z, k = 1 - Math.exp(-(any ? P.boosting ? 2.3 : 3.1 : 2.1) * dt); P.vel.x += vx * k; P.vel.z += vz * k;
-    const vy = mv && i.up ? 46 * P.F.jp : i.down && on ? -68 : (P.boosting ? dir.y * top : 0) + Math.sin(G.time * 2.2) * .5; P.vel.y += (vy - P.vel.y) * (1 - Math.exp(-(i.up || i.down ? 3.4 : 2.8) * dt));
+    // up and down answer at once and build while held; a drop eases itself off just above whatever is below
+    const roam = G.sim && !G.simu.fight, dn = i.down && on && !(mv && i.up); P.dnT = dn ? (P.dnT || 0) + dt : 0; P.upT = mv && i.up ? (P.upT || 0) + dt : 0;
+    const fall = Math.min(roam ? 170 + Math.max(0, P.dnT - .5) * 420 : 170, roam ? 1100 : 170, 34 + P.alt * 1.15), rise = 62 * P.F.jp + (roam ? Math.min(420, Math.max(0, P.upT - .8) * 130) : 0);
+    const vy = P.upT ? rise : dn ? -fall : (P.boosting ? dir.y * top : 0) + Math.sin(G.time * 2.2) * .5; P.vel.y += (vy - P.vel.y) * (1 - Math.exp(-(dn ? 8 : P.upT ? 4.6 : P.vel.y < -90 ? 4.5 : 2.8) * dt));
   }
   P.upHeld = !!i.up;
   if (mv && i.dash && P.dashT <= 0 && P.prop > 5) { const d = any ? wish.clone().normalize() : f.clone().negate(); P.vel.multiplyScalar(any && P.vel.dot(d) > 60 ? .8 : .3).addScaledVector(d, P.landed ? 74 : 112); P.dashV.copy(d); if (P.landed) P.sv -= 1; P.dashT = .7; P.prop -= 7; P.rest = 0; P.kick(.4); G.audio.play('dash', { gain: 1 }); }
