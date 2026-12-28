@@ -1,0 +1,7 @@
+// the maker's panel. node dv2.js
+(async()=>{const s=await require('./shot.js')({keep:1});const ev=(f,a)=>s.p.evaluate(f,a);
+await ev(async()=>{window.w=ms=>new Promise(r=>setTimeout(r,ms));document.querySelector('[name=op][value=world]').click();document.getElementById('go').click();while(G.simu.hold)await w(50);window.run=async(t,f=()=>{})=>{for(let i=0;i<t/.02;i++){f(i);G.step(.02);if(i%12==0)await w(1)}};for(let i=0;i<4;i++){G.mission.bt=0;G.mission.boot();await run(.6)}});
+await s.p.keyboard.press('Backquote');await s.p.click('#dev [data-d=on]');await s.p.click('#dev [data-d=stat]');
+console.log(await ev(async()=>{const o=[G.gear.d.cr,G.gear.real,JSON.parse(localStorage['al-gear']||'{}').cr];document.querySelector('#dev [data-b=all]').click();o.push(G.gear.d.frames.length);const p=G.simu.PTS.find(p=>p.n==='부산타워')||G.simu.PTS.find(p=>p.k==='mark');o.push(p.n,G.saga.canWarp(p));await G.saga.warp(p);await run(1);o.push(G.simu.far(p)|0);return o}));await w8();await s.snap('dev');
+async function w8(){await s.p.waitForTimeout(1200)}
+console.log(await ev(async()=>{document.querySelector('#dev [data-b=space]').click();await w(3000);await run(1);const a=G.orbit.on;document.querySelector('#dev [data-b=space]').click();await w(6000);await run(1);document.querySelector('#dev [data-d=on]').click();return[a,G.orbit.on,G.gear.d.cr,JSON.parse(localStorage['al-gear']).cr]}));await s.done()})()

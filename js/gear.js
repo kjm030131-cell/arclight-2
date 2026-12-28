@@ -9,7 +9,7 @@ const SLOT = { A: '주 장갑', B: '보조 장갑', S: '장식', L: '발광부' 
 const FRESH = () => ({ cr: 1500, frames: ['arclight'], weps: ['beam', 'rifle'], opts: ['none', 'smoke'], cur: 'arclight', load: {}, up: {}, paint: {}, earned: 0 });
 const read = () => { let d = null; try { d = JSON.parse(localStorage.getItem('al-gear') || 'null'); } catch (e) {} if (d) return { ...FRESH(), ...d }; d = FRESH(); try { // pilots from before there was money are paid for what they had already done
   const o = JSON.parse(localStorage.getItem('im-saga') || 'null'), n = o && o.done ? o.done.length : 0; if (n) { d.cr += n * 2500; const f = localStorage.getItem('im-pick'); if (f in FR && !d.frames.includes(f)) { d.frames.push(f); d.cur = f; } } } catch (e) {} return d; };
-let D = B.d = read(); const save = B.save = () => { try { localStorage.setItem('al-gear', JSON.stringify(D)); } catch (e) {} };
+let D = B.d = read(); const save = B.save = () => { try { localStorage.setItem('al-gear', JSON.stringify(B.real != null ? { ...D, cr: B.real } : D)); } catch (e) {} };
 B.reload = () => { D = B.d = read(); }; B.reset = () => { D = B.d = FRESH(); save(); };
 B.lv = (k, f = P.F.id) => (D.up[f] || {})[k] || 0; B.loadout = (f = D.cur) => D.load[f] || { a: 'beam', b: 'rifle', o: 'smoke' };
 B.earn = (n, why) => { n = Math.round(n); if (!n) return; D.cr = Math.max(0, D.cr + n); if (n > 0) D.earned += n; B.pop = B.popT > 0 && !why && !B.why ? B.pop + n : n; B.why = why || ''; B.popT = why ? 3.4 : 2.2; save(); G.audio.play('coin', { gain: n > 900 ? .7 : .4, rate: n > 900 ? .9 : 1.15 }); };
