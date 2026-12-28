@@ -55,10 +55,7 @@ B.make = cab => {
   }
   // pans either side of the seat close off the view of the machine's own chest
   for (const s of [-1, 1]) { k.box(M.plate, .26, .016, .66, s * .40, -.842, .12, 0, 0, s * .10, .006); k.box(M.shell, .012, .05, .66, s * .285, -.850, .12, 0, 0, 0, .004); for (let i = 0; i < 6; i++) k.box(M.dark, .17, .004, .010, s * .40, -.832, -.10 + i * .075, 0, 0, s * .10, 0); }
-  /* ---- seat ---- */
-  for (let i = 0; i < 4; i++) k.box(M.leather, .33, .075, .118, 0, -.822 + i * .012, .22 - i * .125, .12, 0, 0, .022); for (const s of [-1, 1]) { k.box(M.leather, .085, .12, .50, s * .205, -.785, .04, .10, 0, s * .25, .026); for (let i = 0; i < 5; i++) k.box(M.leather, .078, .125, .10, s * .20, -.66 + i * .135, .315 + i * .020, -.16, -s * .45, 0, .024); } for (let i = 0; i < 5; i++) k.box(M.leather, .30, .124, .08, 0, -.66 + i * .135, .345 + i * .020, -.16, 0, 0, .022);
-  k.box(M.shell, .54, .05, .58, 0, -.885, .05, .08, 0, 0, .014); k.box(M.plate, .30, .07, .40, 0, -.925, .04, 0, 0, 0, .020); k.box(M.shell, .54, .80, .045, 0, -.34, .425, -.16, 0, 0, .016); k.box(M.leather, .24, .17, .08, 0, .05, .30, -.1, 0, 0, .028); for (const s of [-1, 1]) { k.box(M.leather, .06, .19, .17, s * .155, .045, .25, -.1, s * .32, 0, .022); k.box(M.shell, .022, .22, .20, s * .195, .04, .27, -.1, s * .32, 0, .007); k.beam(M.shell, [s * .24, -.90, .10], [s * .56, -.74, .16], .05, .04); k.box(M.orange, .006, .08, .05, s * .285, -.86, -.12, 0, 0, 0, .002); }
-  const g = k.build(true); cab.add(g); return g;
+  const g = k.build(true); cab.add(g); for (const n of ['seat', 'body']) cab.add(G.models.skin.piece('pit', n)); return g;
 };
 /* a flat bar through points, its top always level */
 const spar2 = (k, pts, w, h, pick) => { const cv = new T.CatmullRomCurve3(pts.map(p => V(...p))), n = 20, rows = [], up = V(0, 1, 0); for (let i = 0; i <= n; i++) { const p = cv.getPoint(i / n), t = cv.getTangent(i / n), x = V().crossVectors(t, up).normalize(), y = V().crossVectors(x, t).normalize(), c = h * .30, f = 1 - .18 * i / n; rows.push([[-w / 2 * .7, -h / 2], [w / 2 * .7, -h / 2], [w / 2, h / 2 - c], [w / 2 - c, h / 2], [-w / 2 + c, h / 2], [-w / 2, h / 2 - c]].map(q => p.clone().addScaledVector(x, q[0] * f).addScaledVector(y, q[1]).toArray())); } sheet(k, rows, pick, true); cap(k, rows[n], M.shell); };

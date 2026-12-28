@@ -1,0 +1,9 @@
+// thins each part to its budget and packs it the way js/skin.js reads. node simp.mjs <base of .bin and .json> <out.js>
+import {MeshoptSimplifier as S} from 'meshoptimizer';import fs from 'fs';import zlib from 'zlib';await S.ready;
+const parts=JSON.parse(fs.readFileSync(process.argv[2]+'.json')),b=fs.readFileSync(process.argv[2]+'.bin'),A=b.buffer.slice(b.byteOffset,b.byteOffset+b.length);let o=0,tot=0;const bufs=[],H=[],take=(C,n)=>{const a=new C(A,o,n);o+=n*4;return a};
+for(const p of parts){const n=p.v,P=take(Float32Array,n*3),N=take(Float32Array,n*3),U=take(Float32Array,n*2),F=take(Uint32Array,p.f*3),at=new Float32Array(n*5);for(let i=0;i<n;i++){at.set(N.subarray(i*3,i*3+3),i*5);at.set(U.subarray(i*2,i*2+2),i*5+3)}
+ const lo=[9,9,9],hi=[-9,-9,-9];for(let i=0;i<n;i++)for(let c=0;c<3;c++){lo[c]=Math.min(lo[c],P[i*3+c]);hi[c]=Math.max(hi[c],P[i*3+c])}
+ const ix=p.f<=p.t?F.slice():S.simplifyWithAttributes(F,P,3,at,5,[.25,.25,.25,1,1],null,p.t*3,.05,[])[0],[re,nv]=S.compactMesh(ix);if(nv>65535)throw Error(p.n+' has too many points: '+nv);
+ const q=new Uint16Array(nv*3),r=new Int8Array(nv*3),u=new Uint16Array(nv*2);for(let i=0;i<n;i++){const j=re[i];if(j===0xffffffff)continue;for(let c=0;c<3;c++){q[j*3+c]=Math.round((P[i*3+c]-lo[c])/(hi[c]-lo[c])*65535);r[j*3+c]=Math.round(N[i*3+c]*127)}for(let c=0;c<2;c++)u[j*2+c]=Math.round(U[i*2+c]*65535)}
+ bufs.push(Buffer.from(q.buffer),Buffer.from(u.buffer),Buffer.from(new Uint16Array(ix).buffer),Buffer.from(r.buffer));tot+=ix.length/3;H.push({n:p.n,lo:lo.map(v=>+v.toFixed(5)),hi:hi.map(v=>+v.toFixed(5)),l:[[nv,ix.length]]});console.log(p.n,nv,ix.length/3)}
+const gz=zlib.gzipSync(Buffer.concat(bufs),{level:9});console.log(tot,gz.length);fs.writeFileSync(process.argv[3],`// made by tools/cockpit/fit.py : the sculpted parts of the cockpit\n(window.SKINS ||= {}).pit = ${JSON.stringify({pbr:1,parts:H})};window.SKINS.pit.data="${gz.toString('base64')}";\n`);
