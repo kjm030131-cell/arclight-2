@@ -60,7 +60,7 @@ S.body = (P, dt) => { P.sub = 0; if (G.orbit.on || !G.sim || G.saga.seq) { P.inW
   if (!P.inW) { P.inW = true; const e = Math.max(0, -v.y) + Math.hypot(v.x, v.z) * .25; if (e > 5) { S.splash(x, z, 4.6 + e * .03, e * 1.1); P.kick(cl(e / 70, .1, .9)); P.sv -= Math.min(4, e * .06); if (-v.y > 60) P.hurt((-v.y - 60) * .5, V(0, 1, 0), 'missile'); G.drops && S.wash(e); } v.y *= 1 / (1 + Math.max(0, -v.y) * .012); }
   const sp = v.length(), k = 1 / (1 + (.052 * s * sp + .5 * s) * dt); v.x *= k; v.z *= k; v.y *= 1 / (1 + (.17 * s * Math.abs(v.y) + 1.1 * s) * dt);
   // off the bed and without lift only its weight and what it displaces are left
-  if (!P.landed) { if (!P.upT && !P.boosting && G.desk.hold == null) { P.hop = true; v.y += GV * (s / FLOAT + Math.max(0, s - FLOAT) * 7) * dt; } else v.y += GV * .3 * s * dt; }
+  if (!P.landed) { if (!P.upT && !P.boosting && G.desk.hold == null) { P.hop = true; P.fly = false; v.y += GV * (s / FLOAT + Math.max(0, s - FLOAT) * 7) * dt; } else v.y += GV * .3 * s * dt; }
   if (foot < y - 16.1) { P.pos.y = y - 16.1 + 8; if (v.y < 0) v.y = 0; } // the head stays out
   const r = 3.1; S.plough(x, z, v.x, v.z, r, .55 + s, dt); if (P.landed && Math.hypot(v.x, v.z) > 3) { const w = Math.sin(P.walk || 0); S.poke(x + Math.cos(P.yaw) * w * 2.4, z - Math.sin(P.yaw) * w * 2.4, 2.2, -5 * dt * 5, .8 * dt); }
   if (sp > 16 && Math.random() < dt * sp * 1.1) { const a = Math.atan2(v.x, v.z) + (Math.random() < .5 ? .5 : -.5) * R(.8, 1.6); F.spray(x + Math.sin(a) * 4, y + .4, z + Math.cos(a) * 4, 3 + sp * .07); if (Math.random() < .3) S.wash(sp * .12); } };

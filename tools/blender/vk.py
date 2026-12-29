@@ -63,7 +63,9 @@ def bake(n,ground=True,rays=96,dist=2.2,angle=38):
           if N[i].dot(N[j])>math.cos(math.radians(angle)):s+=N[j]
         N2[i]=s.normalized() if s.length>1e-6 else N[i]
   N=N2;T=[tuple(idx[i:i+3]) for i in range(0,len(idx),3)];pv=[tuple(p) for p in P]
-  if ground:
+  if WALL and n not in('hut',): # what hangs on a wall is shaded by the wall
+    k=len(pv);pv+=[(-60,-60,-.002),(60,-60,-.002),(60,60,-.002),(-60,60,-.002)];T=T+[(k,k+1,k+2),(k,k+2,k+3)]
+  if ground and not(WALL and n not in('lobby','porch','hut','shopa','shopb','shopc','shopd')):
     k=len(pv);pv+=[(-60,-.005,-60),(60,-.005,-60),(60,-.005,60),(-60,-.005,60)];T=T+[(k,k+1,k+2),(k,k+2,k+3)]
   bv=BVHTree.FromPolygons(pv,T);ao=[];g=(1+5**.5)/2
   H=[]
@@ -77,7 +79,7 @@ def bake(n,ground=True,rays=96,dist=2.2,angle=38):
       if t[0] is not None:s+=(1-t[3]/dist)**1.5
     ao.append(1-s/rays)
   P,N,col,mt,ao,idx=weld(P,N,col,mt,ao,idx)
-  return dict(P=np.array([tuple(p) for p in P]),N=np.array([tuple(q) for q in N]),C=np.array(col),M=np.array(mt),A=np.array(ao),I=np.array(idx))
+  return dict(P=np.array([tuple(p) for p in P]),N=np.array([tuple(q) for q in N]),C=np.array(col,float),M=np.array(mt),A=np.array(ao),I=np.array(idx))
 def weld(P,N,C,M,A,I):
   at={};mp=[];keep=[]
   for i in range(len(P)):
@@ -89,7 +91,7 @@ def weld(P,N,C,M,A,I):
     t=(mp[a],mp[b],mp[c])
     if len(set(t))==3:T+=t
   g=lambda L:[L[i] for i in keep];return g(P),g(N),g(C),g(M),g(A),T
-PAL={}
+PAL={};WALL=0
 def pack(n,D):
   p=np.round(D['P']*1000).astype('<i2') if abs(D['P']).max()<32 else None;q=np.round(np.clip(D['N'],-1,1)*127).astype('i1');c=np.clip(D['C'],0,1)**.5*255;r=np.concatenate([c,D['M'][:,None]],1).round().astype('u1')
   a=np.clip(D['A']*255,0,255).round().astype('u1')[:,None];n4=np.concatenate([q,a.view('i1')],1);i=D['I'].astype('<u2')
@@ -105,9 +107,9 @@ def preview(names,out,step=4.2,cam=(9,5,-11),look=(0,1,0),paint=((.5,.03,.02),(.
     x=bpy.data.materials.new('p');x.use_nodes=True;b=x.node_tree.nodes['Principled BSDF'];t=x.node_tree;a=t.nodes.new('ShaderNodeVertexColor');a.layer_name='C';t.links.new(a.outputs[0],b.inputs['Base Color']);b.inputs['Roughness'].default_value=rg;b.inputs['Metallic'].default_value=mt
     if em:t.links.new(a.outputs[0],b.inputs['Emission Color']);b.inputs['Emission Strength'].default_value=em
     return x
-  MT=[mk(0,0,.25,.1),mk(1,0,.05,.2),mk(2,0,.7,0),mk(3,0,.3,.9),mk(4,0,.1,0,.6),mk(5,0,.2,0,.8),mk(6,0,.7,0),mk(7,0,.5,0,1)]
+  MT=[mk(0,0,.25,.1),mk(1,0,.05,.2),mk(2,0,.7,0),mk(3,0,.3,.9),mk(4,0,.1,0,.6),mk(5,0,.2,0,.8),mk(6,0,.7,0),mk(7,0,.5,0,1),mk(8,0,.8,0)]
   for k,n in enumerate(names):
-    D=bake(n);me=bpy.data.meshes.new(n);me.from_pydata([tuple(p) for p in D['P']],[],[tuple(D['I'][i:i+3]) for i in range(0,len(D['I']),3)]);C=D['C'].copy();pc=np.array(paint[k%len(paint)]);C[D['M']==0]*=pc;C*=D['A'][:,None];L=me.color_attributes.new('C','FLOAT_COLOR','POINT');L.data.foreach_set('color',np.concatenate([C,np.ones((len(C),1))],1).ravel())
+    D=bake(n);me=bpy.data.meshes.new(n);me.from_pydata([tuple(p) for p in D['P']],[],[tuple(D['I'][i:i+3]) for i in range(0,len(D['I']),3)]);C=D['C'].copy();pc=np.array(paint[k%len(paint)]);C[(D['M']==0)|(D['M']==8)]*=pc;C*=D['A'][:,None];L=me.color_attributes.new('C','FLOAT_COLOR','POINT');L.data.foreach_set('color',np.concatenate([C,np.ones((len(C),1))],1).ravel())
     for m in MT:me.materials.append(m)
     me.polygons.foreach_set('material_index',[int(D['M'][D['I'][i]]) for i in range(0,len(D['I']),3)]);me.polygons.foreach_set('use_smooth',[True]*len(me.polygons));me.normals_split_custom_set_from_vertices([tuple(q) for q in D['N']])
     o=bpy.data.objects.new(n,me);o.location=((k-(len(names)-1)/2)*step,0,0);SC.collection.objects.link(o)
