@@ -1,7 +1,7 @@
 // spark.js : hot metal, muzzle blast and pressure. Sparks are streaks that fly, bounce and die; guns throw flame in lobes; blasts push air and dust
 (() => {
 const T = window.THREE, G = window.G, F = G.fx, R = (a, b) => a + Math.random() * (b - a), N = 520, S = [], m = new T.Matrix4(), q = new T.Quaternion(), v = new T.Vector3(), s = new T.Vector3(), p = new T.Vector3(), Z = new T.Vector3(0, 0, 1), c = new T.Color(); let I = null, late = [];
-const add = o => { if (S.length < N) S.push(o); };
+const add = F.streak = o => { if (S.length < N) S.push(o); };
 { const f = F.init; F.init = sc => { f(sc); I = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false }), N); I.frustumCulled = false; I.count = 0; I.setColorAt(0, c); sc.add(I); }; }
 { const f = F.update; F.update = (dt, cam) => { f(dt, cam); for (let i = late.length - 1; i >= 0; i--) if ((late[i].t -= dt) < 0) { const l = late[i]; late.splice(i, 1); l.f(); }
   const g = G.orbit.on ? 0 : 30, C = cam.position; let n = 0; for (let i = S.length - 1; i >= 0; i--) { const o = S[i]; if ((o.t += dt) > o.l) { S[i] = S[S.length - 1]; S.pop(); continue; } const e = Math.exp(-o.d * dt); o.vx *= e; o.vz *= e; o.vy = o.vy * e - g * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.z += o.vz * dt; if (o.b && o.y < o.b) { o.y = o.b; o.vy = Math.abs(o.vy) * R(.2, .45); o.vx *= .7; o.vz *= .7; } }

@@ -7,7 +7,7 @@ const body = () => { if (!g) { g = O.carrier(); g.traverse(m => { if (m.isMesh &
 let thr = 0; const jets = (k, dt = .016) => { thr += (k - thr) * (1 - Math.exp(-(k > thr ? 7 : 3.2) * dt)); X.thr = thr; O.burn(g, thr); };
 const drive = s => { if (s) return s.k === 'down' ? .1 : .3; const i = P.inp, ask = Math.min(1, Math.max(0, i.mz || 0) + Math.abs(i.mx || 0) * .35 + (i.up ? .4 : 0)), f = a.set(0, 0, -1).applyQuaternion(P.mech.root.quaternion), v = P.vel.length(); const acc = Math.max(0, b.copy(P.acc).dot(f)) / 90; return cl(ask * (.34 + .16 * Math.min(1, v / 300)) + acc * .5 + (P.boosting && ask ? .35 : 0) + .3 * (P.rush || 0) * ask, 0, 1); };
 const seat = o => { o.copy(P.mech.root.position); o.add(a.set(0, DECK + (P.squat || 0), 0).applyQuaternion(P.mech.root.quaternion)); return o; }; // the soles rest on the plates
-X.can = () => G.sim && Z.world && P.boot >= 4 && P.alive && !Z.dock && !Z.hold && !G.saga.seq;
+X.body = () => g; X.can = () => G.sim && Z.world && P.boot >= 4 && P.alive && !Z.dock && !Z.hold && !G.saga.seq;
 /* call it in: it comes from astern and low, and slips under the feet */
 X.call = f => { if (X.st === 'come' || X.on) { if (f) then = f; return true; } if (!X.can()) return false; then = f || null; start(); G.hud.alert('탑승기 접근 중'); return true; };
 const start = () => { body().visible = true; X.st = 'come'; t = 0; P.formOn = false; from.set(26, P.landed ? 30 : -34, 210); G.audio.play('dash', { gain: .8, rate: .6 }); };
@@ -39,7 +39,7 @@ X.update = dt => {
   if (!P.alive && X.st !== 'off') X.reset(); const s = G.saga.seq;
   if (P.boosting && !P.landed && !X.on && !Z.fight && !s && !G.saga.act && X.st === 'off') { solo += dt; if (solo > 3 && G.time > hint) { hint = G.time + 180; G.hud.alert(`${G.touch ? '탑승기 버튼' : G.keys.name('ride')}로 탑승기를 부르면 훨씬 빨라집니다`); } } else solo = 0;
   if (X.st === 'off') return; body(); t += dt;
-  const wide = s && s.k === 'down' ? G.smooth(1.9, 3.4, s.t) : 0; X.open = G.damp(X.open, X.st === 'park' ? (G.saga.data().shield ? 1 : 0) : wide, 5, dt); O.open(g, X.open);
+  const wide = s && s.k === 'down' && !s.shed ? G.smooth(1.9, 3.4, s.t) : 0; if (s && s.shed) X.open = 0; X.open = G.damp(X.open, X.st === 'park' ? (G.saga.data().shield ? 1 : 0) : wide, 5, dt); O.open(g, X.open);
   if (X.st === 'park') { g.quaternion.setFromEuler(new T.Euler(0, P.yaw, 0)); g.position.set(-13, 0, -2).applyQuaternion(g.quaternion).add(P.pos); g.position.y = P.pos.y - 5.4; jets(0, dt); return; }
   if (X.st === 'come' || X.st === 'on') X.sit();
   if (X.st === 'come') { jets(1 - .85 * G.smooth(.35, .95, t / COME), dt); if (P.alive && t >= COME) board(); }

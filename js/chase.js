@@ -1,13 +1,13 @@
 // chase.js : the outside camera. Follows close and steady in a fight, orbits freely on request, and frames the climb to space and the fall back
 (() => {
 const T = window.THREE, G = window.G, P = G.player, cl = G.clamp, H = G.chase = { dist: 27, k: 1 }, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), E = new T.Euler(0, 0, 0, 'YXZ'), q = new T.Quaternion(), p = V(), to = V(), lag = V(), rt = V();
-let side = 5.5, dist = 27, up = 4.6, yaw = 0, pit = 0, fresh = true, cine = 0, C = null; H.cut = () => { fresh = true; C = null; cine = 0; };
+let side = 5.5, dist = 27, up = 4.6, yaw = 0, pit = 0, fresh = true, cine = 0, C = null, pad = null; H.cut = () => { fresh = true; C = null; cine = 0; };
 /* shots by phase: [az round the machine from dead astern, height angle, distance, field of view] */
 const shot = s => {
   if (s.k === 'cat') return s.g >= 0 ? [.42 + s.g * .1, .10, 34 + s.g * 14, 70] : s.st === 0 ? [2.3 - s.t * .07, .42, 11.6, 84] : s.st === 1 ? [2.35 - s.t * .03, -.04, 25, 46] : [.62, .02, 25, 52];
-  if (s.k === 'up') return s.t < 2.4 ? [2.35, -.16, 27, 50] : s.t < 8 ? [.75, -.30, 40, 58] : s.t < 17 ? [2.5 - (s.t - 8) * .03, .52, 44, 62] : [1.35 - (s.t - 17) * .02, .10, 54, 54];
-  if (s.k === 'coast') return s.t < 5.5 ? [1.7 - s.t * .06, .16, 58, 50] : [0, .13, 30, 60];
-  return s.t < 3.2 ? [2.5, -.22, 30, 52] : (s.heat || 0) < .12 && G.orbit.on ? [.5, .34, 36, 60] : G.orbit.on || P.pos.y > 26000 ? [1.15 + Math.sin(s.t * .12) * .25, .22, 40, 56] : [.2, .22, 32, 62]; };
+  if (s.k === 'up') return s.t < 1.5 ? [2.35, -.12, 25, 48] : s.t < 2.4 ? [.55, -.05, 17, 50] : s.t < 5.4 ? [0, 0, 0, 58, 1] : s.t < 9.5 ? [2.62, .30, 34, 60] : s.t < 16 ? [.62, .46, 46, 62] : P.pos.y < 25000 ? [1.5, .06, 58, 50] : P.pos.y < 31500 ? [1.05, .16, 44, 58] : P.pos.y < 40000 ? [2.7, .62, 40, 64] : [1.25 - (s.t - 17) * .012, .14, 66, 52];
+  if (s.k === 'coast') return s.t < 5.5 ? [1.7 - s.t * .06, .16, 58, 50] : [0, .13, 30, 60]; const u = s.heat || 0, o = G.orbit.on;
+  return s.t < 3.6 ? [2.35, .06, 27, 52] : o && u < .10 ? [.75, .30, 36, 58] : o && u < .75 ? [1.45, .10, 58, 52] : o || P.pos.y > 33000 ? [2.25 + Math.sin(s.t * .14) * .2, .34, 60, 54] : P.pos.y > 18500 ? [.95, .30, 62, 56] : P.pos.y > 12600 ? [2.3, .16, 40, 58] : [.25, .24, 34, 64]; };
 const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 H.update = (cam, dt) => {
   const s = G.saga.seq, i = P.inp, free = !!i.look, tr = P.trauma * P.trauma, t = G.time * 31, n = k => (Math.sin(t * k) * .6 + Math.sin(t * k * 2.3 + k) * .4) * tr;
@@ -16,7 +16,8 @@ H.update = (cam, dt) => {
   // the load the machine feels pushes the view the other way for a moment, so a burst of thrust reads as weight
   lag.lerp(p.copy(P.push).multiplyScalar(-3.4), 1 - Math.exp(-5 * dt));
   if (s) {
-    const S = shot(s), a = P.yaw; if (!C) C = [0, .16, 27, 62]; const k = fresh ? 99 : s.t < .3 && s.k !== 'coast' ? 5 : 1.25; C = C.map((v, j) => j ? damp(v, S[j], k, dt) : v + G.wrap(S[0] - v) * (1 - Math.exp(-k * dt)));
+    const S = shot(s), a = P.yaw, K = G.korea; if (S[4]) { // the camera stays where it was and lets the machine go
+      if (!pad) { p.set(Math.sin(a + .8) * 30, -15, Math.cos(a + .8) * 30).add(P.pos); pad = { x: p.x + K.ox, y: Math.max(p.y, K.land(p.x, p.z) + 4), z: p.z + K.oz }; } cam.position.set(pad.x - K.ox + n(1.9) * .5, pad.y + n(1.3) * .5, pad.z - K.oz); to.copy(P.pos); const D = cam.position.distanceTo(to); cam.fov = cl(2 * Math.atan(Math.max(17, D * .10) / D) * 57.3, 13, 62); cam.up.set(0, 1, 0); cam.lookAt(to); fresh = true; C = null; cine = 1; return cam.updateProjectionMatrix(); } pad = null; if (!C) C = [0, .16, 27, 62]; const k = fresh ? 99 : s.t < .3 && s.k !== 'coast' ? 5 : 1.25; C = C.map((v, j) => j ? damp(v, S[j], k, dt) : v + G.wrap(S[0] - v) * (1 - Math.exp(-k * dt)));
     const az = a + C[0] + P.hx, el = cl(C[1] - P.hy, -1.35, 1.35), R = C[2] * (H.zoom || 1); p.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(R); cam.position.copy(P.pos).add(p); to.copy(P.pos); to.y += s.k === 'up' && s.t > 2.4 ? 2 : 3.6; cam.fov = C[3];
     cam.position.x += n(1.9) * .35; cam.position.y += n(1.3) * .35; cam.up.set(0, 1, 0); cam.lookAt(to); cam.rotateZ(n(.9) * .012); fresh = false; cine = 1; side = 0; dist = R; H.C = C; return cam.updateProjectionMatrix();
   }
