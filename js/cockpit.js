@@ -66,7 +66,7 @@ K.init = () => {
       // warnings live in the top edge of the glass: dark until they matter
       if (n === 'main') [['warn', '경고', '#ff4a38', -.285], ['caut', '주의', '#ffab47', -.180], ['msl', '미사일', '#ff4a38', .180], ['lift', '부양 중', '#74e39a', .285]].forEach(([id, nm, c, a]) => { const m = new T.Mesh(new T.PlaneGeometry(.056, .0125), new T.MeshBasicMaterial({ transparent: true, map: G.tex(G.canvas(280, 62, (x, w, h) => { x.fillStyle = c; x.beginPath(); x.roundRect(2, 2, w - 4, h - 4, 14); x.fill(); x.fillStyle = '#0a0705'; font(x, 44, 700); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(nm, w / 2, h / 2 + 2, w - 22); })), side: T.DoubleSide })); m.position.set(...at(a, -.075, .004)); m.rotation.set(-.12, -a * wide, 0, 'YXZ'); g.add(m); lights['l_' + id] = m; });
       g.add(q.build(false)); } }
-  G.desk.make(cab); K.screens = screens;
+  G.desk.make(cab); G.berth.make(cab); K.screens = screens;
   G.pilot.make(cab, { suit: SUIT, glv: GLV, pad: PAD, dark: RB, frame: CB, mark: OR });
   // identity tag on the right horn: a real pendulum, so it shows the load on the frame
   tag = new T.Group(); tag.position.set(.700, -.330, -.330); { const b = new G.Kit(4); b.cyl(m.steel, .0012, .0012, .07, 0, -.035, 0, 0, 0, 0, 6); b.plate(m.steel, [[-.013, 0], [-.008, .008], [.008, .008], [.013, 0], [.013, -.046], [.008, -.054], [-.008, -.054], [-.013, -.046]], .003, 0, -.078, 0, 0, .3, 0, .0008); tag.add(b.build(false)); const c = new G.Kit(4); c.pipe(m.steel, [[.700, -.330, -.330], [.735, -.318, -.330], [.775, -.350, -.325], [.785, -.450, -.320]], .0028, 20); cab.add(c.build(false)); } cab.add(tag);
@@ -121,7 +121,7 @@ K.board = (dt, wcam, o, ap) => {
   const u = wall.material.uniforms; u.uOn.value = 0; u.uIdle.value = .35; u.uAp.value = ap; u.uT.value = G.time % 600; lights.world.intensity = .16 + 1.1 * ap; lights.amb.intensity = .16 + .5 * ap; lights.dash.intensity = 0; lights.street.intensity = 0; for (const k in G.av.lamp) lights['l_' + k].material.opacity = 0;
 };
 let seatY = 0; const up = new T.Vector3();
-K.update = (dt, wcam) => {
+K.update = (dt, wcam) => { G.berth.update(dt);
   const P = G.player, i = P.inp, bo = P.boot; cam.fov = wcam.fov; cam.aspect = wcam.aspect; cam.updateProjectionMatrix();
   // the cradle holds the seat level against the frame: the glass trails the eye, and load pushes the seat along its travel
   const pit = new T.Quaternion(); seatRide(dt, P); sq.copy(P.q).slerp(aq.setFromEuler(ae.set(P.aimPitch, P.aimYaw, P.camRoll + st.r.z)), .74); qi.copy(wcam.quaternion).invert(); K.cab.quaternion.copy(qi).multiply(sq); K.hull.quaternion.copy(qi).multiply(P.q);

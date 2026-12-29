@@ -1,5 +1,7 @@
-// the start-up, filmed: node bt.js [day|night]   frames bt_<n>.jpg
-(async()=>{const s=await require('./shot.js')({vp:{width:1280,height:720}});const run=(f,a)=>s.p.evaluate(f,a);
-await run(t=>{document.querySelector('[value=port]').click();document.querySelector('[name=tod][value='+t+']').click();const b=document.getElementById('board');b.checked=false;b.onchange({target:b});document.getElementById('go').click();window.run_=t=>{for(let i=0;i<t/.02;i++)G.step(.02)};run_(1);G.hud.quiet()},process.argv[2]||'day');
-const F=[['k',.45],['',.4],['',1.5],['k',.3],['',1.8],['k',.35],['',1.2],['',1.2],['',.55],['',.35],['',.5],['k',.8]];let n=0;for(const[k,t]of F){await run(([k,t])=>{if(k)G.mission.boot();run_(t);G.hud.quiet()},[k,t]);console.log(n,JSON.stringify(await run(()=>[G.player.boot,+G.cockpit.wt.toFixed(2),+G.cockpit.hatch.toFixed(2)])));if(!process.argv[3]||process.argv[3].split(',').includes(String(n)))await s.snap('bt_'+n);n++}
-await s.done()})()
+// the things round the seat, pressed one by one: node bt.js
+(async()=>{const s=await require('./shot.js')({vp:{width:1280,height:720},keep:1}),p=s.p;console.log(JSON.stringify(await p.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));localStorage.setItem('im-saga',JSON.stringify({done:['m1','m2','s5'],base:'인천국제공항',track:null,seen:['x'],bases:['인천국제공항'],forts:['f1','f2'],con:[],sup:2}));document.querySelector('[name=op][value=world]').click();document.getElementById('go').click();while(G.simu.hold)await w(50);const P=G.player,B=G.berth,D=G.desk,out={};P.boot=4;P.flex=9;P.lower=0;G.cockpit.hatch=1;G.view='cockpit';P.landed=false;P.pos.y+=300;for(let i=0;i<20;i++)G.step(.02);G.render(.02);
+for(const q of D.things){const a=q.st();let e=null;try{q.go()}catch(x){e=x.message}for(let i=0;i<5;i++)G.step(.02);out[q.n]=e||[a,q.st()]}
+// the sight line from the seat reaches each of them
+const T=THREE;for(const L of [0,1,2,3,4,5])for(const M of [0,1,2,3,4,5]){G.av.L=L;G.av.M=M;G.av.R=Math.min(L,4);G.step(.02);G.render(.02)}
+const n0=B.orderName();B.give();out.order=[n0,B.orderName()];B.noise();out.jam=[B.jam,B.jamC];const V=(x,y,z)=>new T.Vector3(x,y,z);let hit=0;for(let i=0;i<12;i++)G.combat.missile(P.pos.clone().add(V(300,20*i,0)),V(-100,0,0));const A=G.player.pos;for(let i=0;i<60;i++){P.pos.y=Math.max(P.pos.y,300);G.step(.02)}out.jammed=G.combat.missiles.filter(m=>m.jm&&m.tgt&&m.tgt.p).length+'/'+G.combat.missiles.length;B.seal();out.coat=B.coat;for(let i=0;i<3;i++)B.ask(i);
+G.step(.02);return out})));await s.done()})()

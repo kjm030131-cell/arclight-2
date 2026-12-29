@@ -4,7 +4,7 @@ const T = window.THREE, G = window.G, C = G.combat, P = G.player, V = (x = 0, y 
 const LIMB = { armR: ['오른팔 파괴. 사격 불가', ['farmR', 'handR', 'uarmR', 'padR'], .20], armL: ['왼팔 파괴', ['farmL', 'handL', 'uarmL', 'padL'], .20], leg: ['다리 파괴. 움직임 둔화', ['shinR', 'footR'], .24], head: ['머리 파괴. 조준 마비', ['head'], .15], pack: ['추진기 파손. 급가속 불가', [], .26] };
 const note = s => G.hud.note(s, 1), boom = (at, k) => { G.fx.boom(at, k); G.audio.play('boom', { pos: at, gain: .9, rate: 1.15 }); };
 /* which piece was struck, from where the shot met the machine */
-const where = (e, at) => { a.copy(at).sub(e.pos); const s = Math.sin(e.yaw), k = Math.cos(e.yaw), x = a.x * k - a.z * s, z = a.x * s + a.z * k; if (a.y > 5.4) return 'head'; if (a.y < -2.2) return 'leg'; if (Math.abs(x) > 2.3) return x > 0 ? 'armR' : 'armL'; return z > 1.6 ? 'pack' : null; };
+const where = (e, at) => { a.copy(at).sub(e.pos); const s = Math.sin(e.yaw), k = Math.cos(e.yaw), x = a.x * k - a.z * s, z = a.x * s + a.z * k; if (a.y > 7) return 'head'; if (a.y < -1.6) return 'leg'; if (Math.abs(x) > 2.8) return x > 0 ? 'armR' : 'armL'; return z > 1.6 ? 'pack' : null; };
 const tear = (e, n) => {
   const [s, parts] = LIMB[n]; e.off[n] = 1; B.n.limb++; const at = e.mid(); note(s);
   for (const q of parts) { const o = e.m.p[q]; if (!o || !o.visible) continue; if (q !== 'uarmR' && q !== 'uarmL') { const d = o.clone(true); e.root.add(d); G.fx.shed(d, e.vel); } o.visible = false; }
