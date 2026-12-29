@@ -76,6 +76,12 @@ Z.eval = (rig, o, dt) => {
 };
 /* hang a carried thing somewhere else without taking it off the part that owns it */
 const im = new T.Matrix4(), wm = new T.Matrix4(), pos = V(), quat = new T.Quaternion(), one = V(1, 1, 1), sc = V(), p0 = V(), q0 = new T.Quaternion();
+/* the one place every gun is hung: on the side of the backpack, muzzle down. The spot is read off the machine's own back, once, and it moves with the chest */
+const rk = new T.Vector3(), rq = new T.Quaternion(), RQ = new T.Quaternion().setFromEuler(new T.Euler(-Math.PI / 2 - .07, 0, 0));
+const pack = rig => { if (rig.pk) return rig.pk; const c = rig.p.chest, xs = [], v = V(), S = rig.D.sh || [2, 3, 0]; if (!c) return { x: S[0] - .2, y: S[1] - .4, z: 1.7 }; c.updateWorldMatrix(true, true); const inv = new T.Matrix4().copy(c.matrixWorld).invert(), m = new T.Matrix4();
+  c.traverse(o => { const g = o.isMesh && o.geometry?.attributes.position; if (!g || g.count < 200) return; m.multiplyMatrices(inv, o.matrixWorld); for (let i = 0, k = Math.max(1, g.count / 4000 | 0); i < g.count; i += k) { v.fromBufferAttribute(g, i).applyMatrix4(m); if (v.z > .9 && v.y > S[1] - 2.2 && v.y < S[1] + 1.2) xs.push([Math.abs(v.x), v.z]); } });
+  if (xs.length < 30) return { x: S[0] - .2, y: S[1] - .4, z: 1.7 }; xs.sort((a, b) => a[0] - b[0]); const e = xs[xs.length * .97 | 0][0], zs = xs.map(q => q[1]).sort((a, b) => a - b), zm = zs[zs.length * .9 | 0]; return rig.pk = { x: G.clamp(e, .8, S[0] + 1.2), y: S[1] - .5, z: (.9 + zm) / 2 + .1 }; };
+Z.rack = (rig, sd) => { const k = pack(rig), c = rig.p.chest; rk.set(sd * (k.x + .5), k.y, k.z); rq.copy(RQ); if (c) { rk.applyQuaternion(c.quaternion).add(c.position); rq.premultiply(c.quaternion); } return { at: rk, q: rq, x: k.x }; };
 Z.carry = (obj, part, at, q, w) => { if (w < .001) { obj.position.set(0, 0, 0); obj.quaternion.identity(); obj.scale.set(1, 1, 1); return; } p0.copy(part.position); q0.copy(part.quaternion); pos.lerpVectors(p0, at, w); quat.copy(q0).slerp(q, w); wm.compose(pos, quat, part.scale); im.compose(part.position, part.quaternion, part.scale).invert().multiply(wm).decompose(obj.position, obj.quaternion, sc); obj.scale.copy(sc); };
 
 /* ---------- shields ---------- */

@@ -46,8 +46,9 @@ const groundMat = (tex, far) => {
         float best=0., code=0.; for(int i=0;i<4;i++){ float s=dot(wt,vec4(equal(cd,vec4(cd[i])))); if(s>best){best=s;code=cd[i];} }
         float fp=max(fw,.004), fk=1.-smoothstep(.1,.6,fp); float gn=.80+.26*n2+.20*(n4-.5)*k4+.16*(n5-.5)*k5; vec3 g=land; float am=0.;
         vec3 grass=mix(vec3(.050,.072,.022),vec3(.085,.088,.034),n2)*(.75+.5*n4)*(.8+.4*n5), slab=mix(vec3(.205,.20,.19),vec3(.165,.165,.165),step(.5,n1))*gn, asph=vec3(.125,.126,.13)*gn;
+        bool mown=code>14.5&&code<15.5; if(mown) code=1.;
         if(code<.5){ am=smoothstep(.10,.4,den)*(1.-green*.9); vec2 jq=vP/3.; float jt=max(1.-bw_(fract(jq.x),.006,.994,fp/3.),1.-bw_(fract(jq.y),.006,.994,fp/3.)); g=mix(slab,asph,.2+.55*smoothstep(.45,.85,n1+n2*.3-.1))*(1.-.25*jt*fk)*mix(1.,clamp(lum/.19,.65,1.9),.75); }
-        else if(code<1.5){ g=grass; am=.92; float path=smoothstep(.016,.008,abs(texture2D(uNoise,vP*.0031+n0*.3).r-.5))*smoothstep(.52,.58,texture2D(uNoise,vP*.0013+.4).r); g*=.8+.5*n1; g=mix(g,vec3(.25,.21,.16)*gn,path*.7); }
+        else if(code<1.5){ g=grass; am=.92; float path=smoothstep(.016,.008,abs(texture2D(uNoise,vP*.0031+n0*.3).r-.5))*smoothstep(.52,.58,texture2D(uNoise,vP*.0013+.4).r)*(mown?0.:1.); g*=.8+.5*n1; g=mix(g,vec3(.25,.21,.16)*gn,path*.7); }
         else if(code<2.5){ float cr=texture2D(uNoise,vP*.093+.3).r; g=mix(land*1.15,mix(vec3(.040,.060,.020),vec3(.072,.078,.030),n2),.55)*(.55+.95*cr)*(.8+.4*n4); am=.8; }
         else if(code<3.5){ float st=step(.5,fract(vP.x/11.)); g=mix(vec3(.040,.095,.030),vec3(.050,.115,.036),st)*(.85+.3*n5); if(n1>.60) g=vec3(.20,.115,.075)*gn; am=.95; }
         else if(code<4.5){ vec2 pq=vec2(vP.x/2.5,vP.y/11.5); float inb=step(abs(fract(pq.y)-.5),.43); float ln=(1.-bw_(fract(pq.x),.022,.978,fp/2.5))*inb+bw_(fract(pq.y),.494,.506,fp/11.5); g=mix(asph,vec3(.62),ln*.85*fk); g*=1.-.35*smoothstep(.55,.75,n4)*fk*inb; am=.95; }
