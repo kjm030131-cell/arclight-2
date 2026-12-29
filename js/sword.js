@@ -95,7 +95,11 @@ X.bear = (rig, id) => { const fid = rig.frame; if (rig.bears === id) return; con
 Z.usual = id => ({ arclight: 'kite', breakwater: 'tower' })[id] || 'none';
 /* held up in front: outer face forward, long axis upright, tipped a little with the forearm */
 const face = (o, yaw, tilt) => { const e = new T.Euler(tilt, yaw, 0, 'YXZ'), b = new T.Matrix4().makeBasis(V(0, 0, 1), V(0, 1, 0), V(-1, 0, 0)); return o.setFromEuler(e).multiply(new T.Quaternion().setFromRotationMatrix(b)); }, qF = face(new T.Quaternion(), .16, -.10), qC = face(new T.Quaternion(), .34, -.06), hp = V();
-Z.cover = (rig, o, S) => { const g = o.guard || 0, s = rig.shield; if (!s) return; if (o.fp) { s.visible = g > .03; hp.set(-2.75 - (1 - g) * 2.2, 3.7 - (1 - g) * 4.4, -5.0 + (1 - g) * .6); Z.carry(s, rig.p.farmL, hp, qC, 1); s.scale.multiplyScalar(.74); } else { s.visible = true; hp.set(-.75, S[1] - 1.5, -3.45); Z.carry(s, rig.p.farmL, hp, qF, sm(0, 1, g)); } if (rig.pane) { rig.pane.visible = g > .05; } };
+/* carried: the plate rides a swivel on the outside of the forearm, so it hangs beside the body with its tip down whatever the arm does, and streams back in the wind */
+const cq = new T.Quaternion(), cE = new T.Euler(0, 0, 0, 'YXZ'), cp = V(), gq = new T.Quaternion();
+Z.cover = (rig, o, S, dt = .016) => { const g = o.guard || 0, s = rig.shield; if (!s) return; if (o.fp) { s.visible = g > .03; hp.set(-2.75 - (1 - g) * 2.2, 3.7 - (1 - g) * 4.4, -5.0 + (1 - g) * .6); Z.carry(s, rig.p.farmL, hp, qC, 1); s.scale.multiplyScalar(.74); } else { s.visible = true; const A = rig.p.farmL.position, H = rig.p.handL.position, f = rig.fv, sw = rig.sw, F = Math.max(0, -f.z), air = o.air ? 1 : 0, w = sm(0, 1, g), t = rig.t || 0;
+  cE.set(cl(-.10 - F * (air || o.slide ? .85 : .15) + Math.max(0, f.z) * .35 + sw.z * .45 - cl((A.z - H.z) * .04, -.1, .16) + .02 * Math.sin(t * .8), -1.25, .55), -.30 + cl(rig.yr || 0, -2, 2) * .10 + F * .16 * air, -.13 - Math.abs(f.x) * .10 + cl(sw.x, -1, 1) * .22 - (rig.wg || 0) * .03 * Math.cos(o.phase || 0)); cq.setFromEuler(cE).premultiply(gq.setFromAxisAngle(cp.set(0, 1, 0), (rig.hy || 0) * .35));
+  const q = rig.shQ ||= cq.clone(); q.slerp(cq, 1 - Math.exp(-dt * 9)); gq.copy(q).slerp(qF, w); cp.copy(A).lerp(H, .52); cp.x -= .12; hp.set(-.75, S[1] - 1.5, -3.45); hp.lerpVectors(cp, hp, w); Z.carry(s, rig.p.farmL, hp, gq, 1); } if (rig.pane) { rig.pane.visible = g > .05; } };
 
 /* ---------- the pilot's side ---------- */
 const TIME = { h: .80, r: .74, v: .98, s: .92 }, CUT = { h: .72, r: .72, v: 1.3, s: 1.05 }, GO = .63;

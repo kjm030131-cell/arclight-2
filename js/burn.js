@@ -27,15 +27,22 @@ B.fit = rig => {
   if (rig.p.padL) for (const [part, x, y, z, d] of D.rcs || RCS(D)) { const f = add(rig, part, x, y, z, .19, 1.5, GAS, 'rcs', d); if (f) L.push(f); }
 };
 /* small jets are moved onto the skin of the machine once its shape is known: a line is shot at the armour from outside, and a jet that meets none stays off */
-const port = new T.CylinderGeometry(1, .82, .5, 20, 1, true).rotateX(Math.PI / 2).translate(0, 0, .1), hole = new T.CircleGeometry(.86, 20), black = new T.MeshBasicMaterial({ color: 0x050506 }), rc = new T.Raycaster(), box = new T.Box3(), inv = new T.Matrix4(), m4 = new T.Matrix4(), seats = {};
+const port = new T.CylinderGeometry(1, .82, .5, 20, 1, true).rotateX(Math.PI / 2).translate(0, 0, .1), hole = new T.CircleGeometry(.86, 20), bowl = new T.RingGeometry(.42, .84, 20), black = new T.MeshBasicMaterial({ color: 0x050506 }), rc = new T.Raycaster(), box = new T.Box3(), inv = new T.Matrix4(), m4 = new T.Matrix4(), seats = {};
+/* the sole of a foot, read from its own shape: the flat plates that touch the ground, one under the toes and one under the heel */
+const plate = (rig, foot) => {
+  const P = []; foot.updateWorldMatrix(true, true); inv.copy(foot.matrixWorld).invert(); for (const c of foot.children) { if (c.kind || c.isPort || Object.values(rig.p).includes(c)) continue; (c.isLOD ? c.levels[0].object : c).traverse(q => { const g = q.isMesh && q.geometry.attributes.position; if (!g) return; m4.multiplyMatrices(inv, q.matrixWorld); for (let i = 0; i < g.count; i++) P.push(aa.fromBufferAttribute(g, i).applyMatrix4(m4).clone()); }); }
+  if (P.length < 30) return null; let lo = 1e9; for (const v of P) lo = Math.min(lo, v.y); const F = P.filter(v => v.y < lo + .16), z0 = Math.min(...F.map(v => v.z)), z1 = Math.max(...F.map(v => v.z)), L = z1 - z0, mid = (l, z) => { const h = l.filter(v => Math.abs(v.z - z) < L * .09); if (h.length < 4) return null; const x0 = Math.min(...h.map(v => v.x)), x1 = Math.max(...h.map(v => v.x)); return { x: (x0 + x1) / 2, y: lo, z, w: x1 - x0 }; };
+  return [mid(F, z0 + L * .85), mid(F, z0 + L * .47)];   // heel, ball
+};
 B.seat = rig => {
   const sk = window.SKINS[rig.frame] && G.models.skin.set(rig.frame); if (sk && !sk.done) return; rig.seated = true; const own = rig === G.player.mech, at = seats[rig.frame] ||= [];
+  for (const n of ['footL', 'footR']) { const S = rig.flames.filter(f => f.kind === 'sole' && f.host === rig.p[n]); if (!S.length) continue; const k = 's' + n, pl = at[k] ||= plate(rig, rig.p[n]) || []; S.forEach((f, i) => { const q = pl[i]; if (!q) return; const r = Math.min(q.w * .30, i ? .30 : .26); f.pl = V(q.x, q.y + .02, q.z); f.children[0].scale.set(r, r, i ? 3.2 : 2.6); }); }
   rig.flames.forEach((f, i) => { if (f.wing || f.kind === 'main' && f.host !== rig.p.shinL && f.host !== rig.p.shinR) return;
-    let s = at[i]; if (!s) { f.host.updateWorldMatrix(true, true); inv.copy(f.host.matrixWorld).invert(); let best = 1e9; const o = f.position.clone(), d = f.d, from = o.clone().addScaledVector(d, 5);
+    let s = f.pl || at[i]; if (!s) { f.host.updateWorldMatrix(true, true); inv.copy(f.host.matrixWorld).invert(); let best = 1e9; const o = f.position.clone(), d = f.d, from = o.clone().addScaledVector(d, 5);
       for (const c of f.host.children) { if (c.kind || c.isPort || c.name === 'gun' || c.name === 'shield' || Object.values(rig.p).includes(c)) continue; (c.isLOD ? c.levels[Math.min(1, c.levels.length - 1)].object : c).traverse(q => { if (!q.isMesh || !q.geometry.attributes.position) return; m4.multiplyMatrices(inv, q.matrixWorld); const w = q.matrixWorld.clone(); q.matrixWorld.copy(m4); rc.set(from, d.clone().negate()); rc.far = 7; const h = []; T.Mesh.prototype.raycast.call(q, rc, h); q.matrixWorld.copy(w); for (const t of h) if (t.distance < best) best = t.distance; }); }
       s = at[i] = best < 7 ? from.addScaledVector(d, -best) : false; }
     if (!s) { f.dead = true; return; } f.position.copy(s);
-    if (own) { const g = new T.Group(), r = f.children[0].scale.x * (f.kind === 'rcs' ? .55 : 1); g.isPort = true; g.position.copy(s); g.quaternion.copy(f.quaternion); const a = new T.Mesh(port, G.mat.dark), b = new T.Mesh(hole, black); b.position.z = .02; g.add(a, b); g.scale.setScalar(r * 1.15); f.host.add(g); } });
+    if (own) { const g = new T.Group(), r = f.children[0].scale.x * (f.kind === 'rcs' ? .55 : 1); g.isPort = true; g.position.copy(s); g.quaternion.copy(f.quaternion); const a = new T.Mesh(port, G.mat.dark), b = new T.Mesh(hole, black); b.position.z = .02; if (f.kind === 'sole') { a.scale.z = .5; const h = new T.Mesh(bowl, f.glow = new T.MeshBasicMaterial({ color: 0, side: T.DoubleSide })); h.position.z = .05; g.add(h); } g.add(a, b); g.scale.setScalar(r * 1.15); f.host.add(g); } });
 };
 /* o: thrust, push, vel, air, slide, quiet (no engine at all), spin {y, p} turn rates, wing carriers etc. */
 B.run = (rig, o, dt) => {
@@ -56,7 +63,7 @@ B.run = (rig, o, dt) => {
       if (live && !f.off && !f.dead && !(mo > .4 && D.noJet && D.noJet.includes(i))) { if (mo > .4) t = f.kind === 'main' ? th : 0; else { e.copy(f.d).applyQuaternion(f.host.quaternion); const c = -w.dot(e); t = cl((c - .07) * (f.kind === 'sole' ? 1.35 : 1.9), 0, 1); } }
       f.k += (t - f.k) * (t > f.k ? up : dn);
     }
-    const v = f.k; f.visible = v > .03; if (!f.visible) continue; f.u.value = Math.min(1, v * 1.25) * (.9 + .1 * g); f.scale.set(.82 + v * .2, .82 + v * .2, Math.max(.05, (.18 + .82 * v) * (.92 + .16 * Math.random())));
+    const v = f.k; if (f.glow) f.glow.color.setRGB(.05 + v * .9, .08 + v * 1.5, .1 + v * 2.2); f.visible = v > .03; if (!f.visible) continue; f.u.value = Math.min(1, v * 1.25) * (.9 + .1 * g); f.scale.set(.82 + v * .2, .82 + v * .2, Math.max(.05, (.18 + .82 * v) * (.92 + .16 * Math.random())));
   }
 };
 })();

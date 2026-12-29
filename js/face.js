@@ -1,0 +1,21 @@
+// face.js : the eye and the head guns (on the hero they look out of the dark housing in the crest, never beside each other like a pair of eyes). On a sculpted head both are laid on its real surface, so nothing stands off the face
+(() => {
+const T = window.THREE, G = window.G, X = G.models, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), ray = new T.Raycaster();
+const PORT = { arclight: [.085, .80, -.62], nightjar: [.34, -.02, -.5], falcon: [.42, .06, -.5], longshore: [.36, -.02, -.5], breakwater: [.38, .06, -.6] };
+/* first solid surface of the head along a ray given in its own space */
+const hit = (list, o, d) => { let best = null; for (const [m, inv, fwd] of list) { ray.ray.origin.copy(o).applyMatrix4(inv); ray.ray.direction.copy(d).transformDirection(inv); ray.near = 0; ray.far = 1e4; const mw = m.matrixWorld; m.matrixWorld = ID; const L = []; T.Mesh.prototype.raycast.call(m, ray, L); m.matrixWorld = mw; for (const h of L) { const p = h.point.applyMatrix4(fwd), t = p.distanceTo(o); if (!best || t < best.t) best = { t, p, n: h.face.normal.clone().transformDirection(fwd) }; } } if (best && best.n.dot(d) > 0) best.n.negate(); return best; }, ID = new T.Matrix4();
+
+const F = G.face = rig => { const h = rig.p.head, S = X.skin.set, sk = rig.frame === 'arclight'; if (h.getObjectByName('vulcan')) return; if (sk && !rig.faced) { rig.faced = 1; S('arclight').ready.then(() => { rig.faced = 2; F(rig); }); return; } if (rig.faced === 1) return;
+  const at = PORT[rig.frame] || PORT.arclight, m = G.mat, g = new T.Group(); g.name = 'vulcan'; h.updateWorldMatrix(true, true); const inv = h.matrixWorld.clone().invert(); let list = []; h.traverse(o => { if (o.isMesh && (!sk || o.name === 'head') && o.material.blending !== T.AdditiveBlending && o.material !== m.decal) { const f = inv.clone().multiply(o.matrixWorld); list.push([o, f.clone().invert(), f]); } }); if (sk && list.length) list = [list.reduce((a, b) => b[0].geometry.drawRange.count > a[0].geometry.drawRange.count ? b : a)];
+  for (const s of [-1, 1]) { const q = hit(list, V(s * at[0], at[1], -6), V(0, 0, 1)); if (!q) continue; const k = new G.Kit(.2); if (!sk) { k.cyl(m.black, .105, .105, .10, 0, 0, .035, Math.PI / 2, 0, 0, 20); k.tor(m.iron, .105, .014, 0, 0, -.016, 0, 0, 0); } for (const e of [-1, 1]) { k.cyl(m.iron, .030, .030, .16, e * .044, 0, -.02, Math.PI / 2, 0, 0, 12, true); k.cyl(m.black, .018, .018, .01, e * .044, 0, -.101, Math.PI / 2, 0, 0, 10); } const w = k.build(); w.position.copy(q.p); w.quaternion.setFromUnitVectors(V(0, 0, -1), q.n.lerp(V(0, 0, -1), sk ? 1 : .35).normalize()); g.add(w); }
+  if (sk) eye(h, g, list); h.add(g);
+};
+F.PORT = PORT; F.EYE = [0, .84, .238, .096, .024, 0];
+/* the eye: a thin line of light lying in the dark slot under the brow, following the face all the way round */
+const eye = (h, g, list) => {
+  let flat = null; h.traverse(o => { if (o.isMesh && o.name !== 'head' && o.material.type === 'MeshBasicMaterial' && !flat) flat = o; }); if (!flat) return; const N = 26, mat = flat.material; h.traverse(o => { if (o.isMesh && o.name !== 'head' && !g.getObjectById(o.id)) { let p = o; while (p && p !== h) { if (p.name === 'vulcan') return; p = p.parent; } o.visible = false; o.userData.gone = true; } });
+  for (const s of [-1, 1]) { const P0 = [], ix = []; let last = null; for (let i = 0; i <= N; i++) { const f = i / N, a = F.EYE[0] + (F.EYE[1] - F.EYE[0]) * f, y = F.EYE[2] + F.EYE[3] * f, hw = F.EYE[4] * Math.min(1, .25 + (1 - f) * 3.2), d = V(-s * Math.sin(a), 0, Math.cos(a)), row = [-1, 1].map(e => { const o = V(0, y + e * hw, F.EYE[5]).addScaledVector(d, -5), q = hit(list, o, d); return q && q.t > 3 ? q.p.addScaledVector(d, -.012) : null; }); if (!row[0] || !row[1]) { last = null; continue; } const n = P0.length / 3; for (const r of row) P0.push(r.x, r.y, r.z); if (last !== null) ix.push(last, last + 1, n, last + 1, n + 1, n); last = n; }
+    const e = new T.BufferGeometry(); e.setAttribute('position', new T.Float32BufferAttribute(P0, 3)); e.setIndex(ix); e.computeVertexNormals(); const q = new T.Mesh(e, mat.clone()); q.material.side = T.DoubleSide; q.name = 'eye'; g.add(q); }
+};
+const make = X.arclight; X.arclight = (...a) => { const r = make(...a); F(r); return r; };
+})();

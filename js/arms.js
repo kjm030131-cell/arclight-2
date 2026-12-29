@@ -16,13 +16,8 @@ const model = id => {
   if (id === 'siege') { k.box(m.ink, .8, .95, 2.4, 0, 0, .6, 0, 0, 0, .12); k.cyl(m.iron, .3, .36, 4.2, 0, .05, -2.5, Math.PI / 2, 0, 0, 18); k.box(m.dark, .85, .7, .9, 0, .05, -4.7, 0, 0, 0, .1); k.box(m.brass, .88, .08, .5, 0, .05, -4.7, 0, 0, 0, .02); k.cyl(m.dark, .34, .34, 1.2, .5, -.3, .7, Math.PI / 2, 0, 0, 14); }
   return k.build();
 };
-/* head guns: a slim twin-barrel housing on each temple, one pair for every frame */
-const HEAD = { arclight: [.69, .72, -.24], nightjar: [.45, -.05, -.1], falcon: [.63, .0, -.1], longshore: [.5, -.1, -.1], breakwater: [.52, .0, -.22] };
-const vulcan = () => {
-  const h = P.mech.p.head, at = HEAD[raw.id] || HEAD.arclight; if (h.getObjectByName('vulcan')) return; const m = G.mat, k = new G.Kit(.4);
-  for (const s of [-1, 1]) { const x = s * at[0], y = at[1], z = at[2]; k.box(m.dark, .17, .3, .62, x, y, z + .06, 0, 0, 0, .04); k.box(m.ash, .19, .1, .4, x + s * .015, y + .13, z + .1, 0, 0, 0, .03); for (const e of [-1, 1]) { k.cyl(m.iron, .038, .044, .5, x, y + e * .07 - .02, z - .4, Math.PI / 2, 0, 0, 12, true); k.cyl(m.steel, .052, .052, .07, x, y + e * .07 - .02, z - .62, Math.PI / 2, 0, 0, 12, true); } }
-  const g = k.build(); g.name = 'vulcan'; h.add(g);
-};
+/* head guns: sunk in the brow, see face.js */
+const HEAD = G.face.PORT, vulcan = () => G.face(P.mech);
 const cache = {}, set = P.setFrame; let raw;
 P.setFrame = id => { set(id); raw = P.F; vulcan(); Z.fit(Z.id); };
 if (P.mech && P.F) { raw = P.F; vulcan(); }
@@ -35,7 +30,7 @@ Z.fit = id => {
 Z.refill = all => { Z.n = Z.OPT[Z.id].n; Z.pd = PD; Z.pdR = 0; Z.pdUse = 0; if (all) { Z.optT = Z.pdT = 0; } };
 Z.clear = () => { Z.smoke.length = Z.shells.length = 0; Z.hook = null; };
 const reset = P.reset; P.reset = () => { reset(); Z.clear(); Z.refill(true); P.inp.opt = false; };
-const port = i => { const l = HEAD[raw.id] || HEAD.arclight, h = P.mech.p.head, s = i % 2 ? 1 : -1; h.updateWorldMatrix(true, false); return V(s * l[0], l[1], l[2] - .75).applyMatrix4(h.matrixWorld).addScaledVector(P.vel, .016); };
+const port = i => { const l = HEAD[raw.id] || HEAD.arclight, h = P.mech.p.head, s = i % 2 ? 1 : -1; h.updateWorldMatrix(true, false); return V(s * l[0], l[1], l[2] - .3).applyMatrix4(h.matrixWorld).addScaledVector(P.vel, .016); };
 const blast = (p, rad, dmg) => { G.fx.boom(p, 1.1); G.audio.play('boom', { pos: p, gain: 1.1, rate: .85 }); for (const e of [...G.enemies]) { const D = e.mid().distanceTo(p) - e.radius; if (D < rad) e.hurt(dmg * (1 - Math.max(0, D) / rad * .6), p.clone(), null); } const w = G.world.at(p.x, p.z, 4); if (w && p.y < w.top + 6) G.world.damageBuilding(w, dmg * 2); };
 const eyeAim = () => { const d = G.camera.getWorldDirection(V()), e = G.camera.position, h = C.rayEnemies(e, d, 900), w = G.world.ray(e, d, 900, 4); return { d, e, h: h && (!w || h.t < w.t) ? h : null, t: Math.max(30, Math.min(h ? h.t : 900, w ? w.t : 900)) }; };
 function gun(dt) {
