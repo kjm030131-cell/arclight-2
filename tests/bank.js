@@ -1,0 +1,5 @@
+(async()=>{const s=await require('./shot.js')({vp:{width:1280,height:720}});
+await s.p.evaluate(async()=>{window.w=ms=>new Promise(r=>setTimeout(r,ms));localStorage.setItem('im-saga',JSON.stringify({done:['m1'],seen:[1],n0:1}));document.querySelector('[name=op][value=world]').click();document.getElementById('go').click();while(G.simu.hold)await w(50);window.run=async t=>{for(let i=0;i<t/.02;i++){G.step(.02);if(i%25==0)await w(1)}};const P=G.player;P.boot=4;G.cockpit.reset();P.flex=9;P.lower=0;await run(3);
+window.look=(x,y,n=20)=>{const P=G.player;for(let i=0;i<n;i++){P.hx=x;P.hy=y;P.inp.look=true;G.step(.02)}};G.proc.trip('jet');look(.80,-.28)});await s.snap('bk0');
+console.log(await s.p.evaluate(async()=>{const q=G.desk.things.find(t=>t.n.startsWith('추진'));const a=q.st();q.go();look(.8,-.28,30);const b=q.st();look(.8,-.28,60);return [a,b,q.st(),G.proc.f]}));
+await s.p.evaluate(()=>look(0,.95));await s.snap('bk1');await s.p.evaluate(()=>look(0,-1.0));await s.snap('bk2');await s.p.evaluate(()=>look(.3,-1.0));await s.snap('bk3');await s.done()})()

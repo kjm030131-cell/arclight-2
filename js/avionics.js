@@ -51,14 +51,6 @@ A.count = COUNT; A.zm = 0; A.zoom = d => { const o = [3, 0, 1, 2], i = cl(o.inde
 K.mode = () => P.mel >= 0 ? '베기' : P.stun > 0 ? '충격 흡수' : P.form > 0 && P.form < 1 ? '변형 중' : P.formOn ? '고속 형태' : P.guard > .5 ? '방어' : P.saber ? '근접전' : P.slide ? '활주' : P.landed ? (Math.abs(P.stride) > .1 ? '걷기' : '정지') : P.rush > .05 ? '초고속 비행' : G.skiff.on ? '탑승 비행' : P.boosting ? '급가속' : P.vel.y > 4 ? '상승' : '공중 정지';
 
 /* ---------- start-up ---------- */
-const STEP = [['동력로', '%', 100], ['관절 유압', '%', 100], ['전방위 화면', '%', 100], ['무장', '%', 100]], LOG = [['배터리', '냉각수', '연료 공급', '동력로 점화'], ['유압 펌프', '발목', '무릎', '허리', '어깨'], ['카메라', '화면 연결', '수평 맞춤', '부양 장치'], ['손 관절', '총 연결', '미사일 점검', '안전장치 해제']];
-const prog = i => P.boot > i + 1 ? 1 : P.boot === i + 1 ? cl(A.bt / 1.15, 0, 1) ** .7 : 0;
-const start = (x, W, H) => {
-  x.fillStyle = 'rgba(134,196,214,.13)'; x.fillRect(0, 0, W, 48); x.fillStyle = CY; x.fillRect(0, 0, 6, 48); t(x, `${P.F.code} ${P.F.name}`, 20, 26, 32, WH); t(x, '시동 중', W - 20, 26, 23, CY, 'right');
-  STEP.forEach(([n, u, m], i) => { const y = 76 + i * 45, f = prog(i), next = P.boot === i && (i === 0 || prog(i - 1) >= 1), c = f >= 1 ? GR : f > 0 ? AMB : next ? WH : DIM; t(x, n, 20, y, 27, c); t(x, f > 0 ? Math.round(f * m) + u : next ? (G.touch ? '화면 터치' : `${G.keys.name('use')} 시동`) : '꺼짐', 380, y, 27, next && !bl(1.6) ? DIM : c, 'right'); bar(x, 20, y + 17, 360, 5, f, c); });
-  const s = cl(P.boot - 1, 0, 3), n = Math.floor(A.bt / .24); rule(x, 402, 62, 402, H - 14); LOG[s].forEach((l, i) => { if (P.boot < 1 || i > n) return; const y = 76 + i * 36; t(x, l, 420, y, 20, DIM, 'left', 700, 190); if (i < n) t(x, '정상', W - 20, y, 20, GR, 'right'); else t(x, '···', W - 20, y, 20, AMB, 'right'); });
-};
-
 /* ---------- main display: engine figures, tactical picture, warning receiver, power split ---------- */
 function map(x, W, H) {
   const cx = W / 2, cy = H * .70, k = .40 / [1, 1.6, 2.4][A.sp || 0], q = .60, z = .36, c = Math.cos(P.aimYaw), s = Math.sin(P.aimYaw), at = (wx, wz, wy = 0) => { const dx = wx - P.pos.x, dz = wz - P.pos.z; return [cx + (dx * c - dz * s) * k, cy + (dx * s + dz * c) * k * q - (wy - P.pos.y + 8) * k * z]; };
@@ -94,7 +86,7 @@ const strip = U.strip = (x, w, n) => { x.fillStyle = 'rgba(5,12,16,.80)'; x.fill
 const chip = U.chip = (x, X, Y, w, h, s, c, on, z = 19) => { x.fillStyle = on ? c : 'rgba(5,12,16,.82)'; rr(x, X, Y, w, h, 7); x.fill(); x.strokeStyle = c; x.lineWidth = 1.6; rr(x, X + 1, Y + 1, w - 2, h - 2, 6); x.stroke(); t(x, s, X + w / 2, Y + h / 2 + 1, z, on ? '#0a0d0e' : c, 'center', 700, w - 10); };
 const dial = U.dial = (x, a, cx, cy, R) => { x.save(); x.translate(cx, cy); x.strokeStyle = LN; x.lineWidth = 2; x.beginPath(); x.arc(0, 0, R, 0, 7); x.stroke(); x.rotate(-a); x.fillStyle = Math.abs(a) < .1 ? GR : AMB; x.beginPath(); x.moveTo(0, -R + 4); x.lineTo(13, 10); x.lineTo(0, 2); x.lineTo(-13, 10); x.fill(); x.restore(); };
 const main = (x, W, H) => {
-  if (P.boot < 3 || P.boot === 3 && A.bt < 1.15) return start(x, W, H); if (G.free) return G.simu.main(x, W, H); const L = 162, D = 162, B = H - 42, w = W - L - D, only = G.duel.only(), pg = only ? 0 : A.M;
+  if (G.wake.busy()) return G.wake.screen(x, W, H); if (G.free) return G.simu.main(x, W, H); const L = 162, D = 162, B = H - 42, w = W - L - D, only = G.duel.only(), pg = only ? 0 : A.M;
   x.save(); x.translate(L, 0); x.beginPath(); x.rect(0, 0, w, B); x.clip(); U.ox = L; if (!only) zone(0, 0, w, B, '가운데 화면 넘기기', () => A.page('M')); if (pg === 1) flight(x, w, B); else if (pg === 2) around(x, w, B); else if (pg === 3) system(x, w, B); else if (pg === 4) A.front(x, w, B); else if (pg === 5) A.foes(x, w, B); else if (G.sim) G.simu.chart(x, w, B); else map(x, w, B); strip(x, w, MP[pg]); if (pg === 0) { const hv = zone(w - 74, B - 40, 66, 32, '지도 범위 바꾸기', () => A.span()); chip(x, w - 74, B - 40, 66, 32, `×${[1, 2, 4][A.sp || 0]}`, hv ? '#ffffff' : CY); } U.ox = 0; x.restore();
   const all = Object.keys(G.PARTS).reduce((s, k) => s + P.frac(k), 0) / 6, core = P.frac('core'), hv = only ? G.duel.me / 100 : Math.min(core, all); stat(x, 0, '장갑', Math.round(hv * 100), hv, hv < .3 ? RED : hv < .6 ? AMB : WH, !only && zone(8, 8, 146, 65, '기체 상태 보기', () => { A.M = 3; A.L = 0; })); stat(x, 1, '부스트', Math.round(P.prop), P.prop / 100, P.dry ? RED : P.prop < 30 ? AMB : WH);
   if (only) stat(x, 2, '검 출력', Math.round(G.duel.pw), G.duel.pw / 100, G.duel.pw < 25 ? RED : WH); else stat(x, 2, '미사일', P.darts, P.darts / P.F.darts, P.darts ? WH : AMB, zone(8, 150, 146, 65, '소모품 보기', () => { A.L = 2; }));

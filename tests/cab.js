@@ -1,0 +1,5 @@
+// look round the cabin: node cab.js tag "hx,hy;hx,hy;..." [boot]
+(async()=>{const [,,tag,L,b]=process.argv,s=await require('./shot.js')({vp:{width:1280,height:720}});
+await s.p.evaluate(async b=>{window.w=ms=>new Promise(r=>setTimeout(r,ms));localStorage.setItem('im-saga',JSON.stringify({done:['m1'],seen:[1],n0:1}));document.querySelector('[name=op][value=world]').click();document.getElementById('go').click();while(G.simu.hold)await w(50);window.run=async t=>{for(let i=0;i<t/.02;i++){G.step(.02);if(i%25==0)await w(1)}};const P=G.player;P.boot=b;G.cockpit.reset();P.flex=9;P.lower=0;await run(3)},+(b||4));
+const f=[];for(const [i,q] of L.split(';').entries()){const [x,y]=q.split(',').map(Number);await s.p.evaluate(async([x,y])=>{const P=G.player;P.inp.look=true;P.hx=x;P.hy=y;for(let i=0;i<20;i++){P.hx=x;P.hy=y;P.inp.look=true;G.step(.02)}},[x,y]);await s.snap(`cab_${tag}_${i}`);f.push(`/tmp/cab_${tag}_${i}.jpg`)}
+await s.done();require('child_process').execSync(`python3 /home/user/t/sheet.py /tmp/cab_${tag}.jpg ${f.join(' ')}`)})()

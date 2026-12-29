@@ -1,0 +1,6 @@
+// the start-up from cold to ready, from the seat. node wake.js tag [out]
+(async()=>{const [,,tag,view]=process.argv,s=await require('./shot.js')({vp:{width:1280,height:720}});
+await s.p.evaluate(async v=>{window.w=ms=>new Promise(r=>setTimeout(r,ms));localStorage.setItem('im-saga',JSON.stringify({done:['m1'],seen:[1],n0:1}));document.querySelector('[name=op][value=world]').click();document.getElementById('go').click();while(G.simu.hold)await w(50);if(v==='out')G.view='drone';window.run=async t=>{for(let i=0;i<t/.02;i++){G.step(.02);if(i%25==0)await w(1)}};await run(1)},view);
+const S=(process.env.SEQ||'0:.2,1:.5,1:1.4,2:.5,2:1.5,3:.5,3:1.6,3:3.6,4:.5,4:2').split(',').map(x=>x.split(':').map(Number));let b=0,t=0,n=0;const files=[];
+for(const [k,u] of S){const r=await s.p.evaluate(async([k,u,b,t])=>{if(k>b){G.mission.bt=0;for(let i=b;i<k;i++){G.mission.bt=0;G.mission.boot();if(i<k-1)await run(2)}t=0;}await run(u-t);return [G.player.boot,document.getElementById('alert').textContent]},[k,u,b,t]);b=k;t=u;const f='wake_'+tag+'_'+(n++);await s.snap(f);files.push('/tmp/'+f+'.jpg');console.log(k,u,JSON.stringify(r));}
+await s.done();require('child_process').execSync('python3 /home/user/t/sheet.py /tmp/wake_'+tag+'.jpg '+files.join(' '))})()
