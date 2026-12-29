@@ -6,7 +6,8 @@ const X = G.pierce = { pin: null, wrecks: [], n: { pin: 0, down: 0, shot: 0, off
 /* where the hatch is on this machine, in the chest's own space */
 const spot = e => e.m.hatchAt ||= V(0, e.m.D.sh[1] * .87, -1.1);
 const at = (e, out) => e.m.p.chest.localToWorld(out.copy(spot(e))), front = (e, out) => out.set(0, 0, -1).transformDirection(e.m.p.chest.matrixWorld);
-const ok = e => e.kind === 'mang' && e.alive && e.m?.p?.chest && !e.pinned;
+/* a named ace only lets the point in at the very end: last phase, stance broken */
+const ok = e => (e.kind === 'mang' || e.kind === 'ace' && e.w && !e.over && G.duel.live && e.bk > 0 && e.ph >= 3) && e.alive && e.m?.p?.chest && !e.pinned;
 /* how far the line of sight passes from the hatch */
 const miss = (e, from, dir) => { at(e, b).sub(from); const l = b.dot(dir); return l < 0 ? 99 : b.addScaledVector(dir, -l).length(); };
 const TOL = 2.5; X.REACH = 18.5;
@@ -14,7 +15,7 @@ const TOL = 2.5; X.REACH = 18.5;
 /* ---------- the blade goes in ---------- */
 X.take = (e, dir) => {
   if (!ok(e) || X.pin) return false; const open = e.bk > 0; if (!open && (e.sh > 0 || e.gdT > 0)) return false; const f = G.camera.getWorldDirection(V()); if (!open && (miss(e, G.camera.position, f) > TOL || front(e, a).dot(dir) > -.2)) return false;
-  const firm = !open && e.hp > e.max * .7, d = V(e.pos.x - P.pos.x, 0, e.pos.z - P.pos.z).normalize(), l = spot(e).clone(); e.pinned = true; e.mel = -1; e.burst = 0; e.tell = false; e.threat = 0; if (C.duel === e) C.duel = null;
+  const firm = !open && e.hp > e.max * .7, d = V(e.pos.x - P.pos.x, 0, e.pos.z - P.pos.z).normalize(), l = spot(e).clone(); e.t ||= 0; e.pinned = true; e.mel = -1; e.burst = 0; e.tell = false; e.threat = 0; if (C.duel === e) C.duel = null;
   // two bodies of about the same weight: what the runner brought is shared
   const v = P.vel.clone().add(e.vel).multiplyScalar(.5); v.y *= .4; if (v.length() > 34) v.setLength(34); e.vel.copy(v); P.vel.copy(v); X.n.pin++; X.pin = { e, d, l, t: 0, firm, T: firm ? .52 : 1.35, set: M.bore(e.m, 'chest', l), back: 0, s: 0, z: 0, gap: P.pos.distanceTo(e.pos) };
   at(e, a); F.sparks(a, 60, [6, 4, 2], 60); F.flash(a, 1.8, [2.4, 1.7, .9], .08); F.light(a, 0xffb060, 160, 6); G.hitstop = .06; P.kick(.7); G.audio.play('cut', { gain: 1.2 }); G.audio.play('clang', { pos: e.pos, gain: .9, rate: .7 }); return true; };
@@ -47,8 +48,10 @@ const lamps = (e, dt) => { const q = e.lamps; if (!q) return; q.t += dt; const o
 
 /* ---------- and it falls ---------- */
 const down = (e, dir, say) => {
-  e.end = true; e.alive = false; e.hp = 0; e.pinned = false; G.stats.kills++; G.stats.score += e.k.score + 300; G.gear?.kill(e); G.stats.last = e.name; if (C.duel === e) C.duel = null; e.ribs?.forEach(F.drop); if (e.ribs) e.ribs = []; if (e.guard) e.guard.visible = false; if (!e.lamps) dark(e, .8); X.n.down++; G.hud.note(say, 1); e.off = e.off || {};
-  const s = Math.random() < .5 ? -1 : 1, g = R(.25, .75) * s, f = dir.clone().setY(0).normalize().applyAxisAngle(UP, g), ax = V(f.z, 0, -f.x), w = { e, t: 0, th: 0, om: 0, ax, f, s: 0, hit: 0, q: e.root.quaternion.clone(), air: 0, knee: 0, tw: R(-.12, .12), foot: V() }; X.wrecks.push(w); while (X.wrecks.length > 5) gone(X.wrecks.shift()); };
+  e.end = true; e.alive = false; e.hp = 0; e.pinned = false; G.stats.kills++; G.stats.score += (e.k?.score || 900) + 300; if (e.kind !== 'ace') G.gear?.kill(e); G.stats.last = e.name; if (C.duel === e) C.duel = null; e.ribs?.forEach(F.drop); if (e.ribs) e.ribs = []; if (e.guard) e.guard.visible = false; if (!e.lamps) dark(e, .8); X.n.down++; G.hud.note(say, 1); e.off = e.off || {};
+  const s = Math.random() < .5 ? -1 : 1, g = R(.25, .75) * s, f = dir.clone().setY(0).normalize().applyAxisAngle(UP, g), ax = V(f.z, 0, -f.x), w = { e, t: 0, th: 0, om: 0, ax, f, s: 0, hit: 0, q: e.root.quaternion.clone(), air: 0, knee: 0, tw: R(-.12, .12), foot: V() }; X.wrecks.push(w); while (X.wrecks.length > 5) gone(X.wrecks.shift()); if (e.kind === 'ace') { G.stats.kills--; e.over = e.sunk = true; e.sp = null; G.duel.finish(0); } };
+/* the same machine is about to stand up again: put it back in order first */
+X.renew = r => { for (const w of X.wrecks.filter(w => w.e.m === r)) { if (w.e.lamps) for (const [o, m] of w.e.lamps.L) o.material = m; for (const f of r.flames || []) f.visible = true; if (r.p.blade) r.p.blade.visible = true; r.root.rotation.set(0, 0, 0); gone(w); X.wrecks.splice(X.wrecks.indexOf(w), 1); } };
 const gone = w => { G.scene.remove(w.e.root); M.heal(w.e.m); };
 const sink = (w, dt) => {
   const e = w.e, W = G.world, o = G.orbit.on; w.t += dt; lamps(e, dt); if (w.t > 150 || w.t > 40 && e.pos.distanceTo(P.pos) > 700) return gone(w), true;

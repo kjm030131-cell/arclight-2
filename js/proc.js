@@ -6,9 +6,9 @@ const DIR = ['북', '북동', '동', '남동', '남', '남서', '서', '북서']
 
 /* ---------- the pad: a ring of lamps where the machine is meant to stand, and a lane of lamps that runs toward it ---------- */
 let pad = null; const N = 30, build = b => {
-  const q = G.wear.stand(b), g = new T.Group(), y0 = K.land(q.gx - K.ox, q.gz - K.oz), geo = new T.CylinderGeometry(.16, .3, .34, 12).translate(0, .3, 0), M = [new T.MeshBasicMaterial({ color: new T.Color(1.4, 7.5, 4.4) }), new T.MeshBasicMaterial({ color: new T.Color(8, 4.4, 1) })], L = new T.InstancedMesh(geo, M[0], N), R = new T.InstancedMesh(geo, M[1], 24), m = new T.Matrix4(), a = q.ry || 0;
-  for (let i = 0; i < N; i++) { const t = i / N * 6.283, x = Math.cos(t) * 18, z = Math.sin(t) * 18; L.setMatrixAt(i, m.makeTranslation(x, K.land(q.gx + x - K.ox, q.gz + z - K.oz) - y0 + .25, z)); }
-  for (let i = 0; i < 24; i++) { const u = i % 2 ? 9 : -9, w = 34 + (i >> 1) * 15, x = u * Math.cos(a) + w * Math.sin(a), z = -u * Math.sin(a) + w * Math.cos(a); R.setMatrixAt(i, m.makeTranslation(x, K.land(q.gx + x - K.ox, q.gz + z - K.oz) - y0 + .25, z)); } L.frustumCulled = R.frustumCulled = false; g.add(L, R); G.scene.add(g); return { b, q, g, y0, R, L, m };
+  const q = G.wear.stand(b), g = new T.Group(), at = (x, z) => q.y ?? K.land(x, z), y0 = at(q.gx - K.ox, q.gz - K.oz), geo = new T.CylinderGeometry(.16, .3, .34, 12).translate(0, .3, 0), M = [new T.MeshBasicMaterial({ color: new T.Color(1.4, 7.5, 4.4) }), new T.MeshBasicMaterial({ color: new T.Color(8, 4.4, 1) })], L = new T.InstancedMesh(geo, M[0], N), R = new T.InstancedMesh(geo, M[1], 24), m = new T.Matrix4(), a = q.ry || 0;
+  for (let i = 0; i < N; i++) { const t = i / N * 6.283, x = Math.cos(t) * 18, z = Math.sin(t) * 18; L.setMatrixAt(i, m.makeTranslation(x, at(q.gx + x - K.ox, q.gz + z - K.oz) - y0 + .25, z)); }
+  for (let i = 0; i < 24; i++) { const u = i % 2 ? 9 : -9, w = q.y ? 23 + (i >> 1) * 3.6 : 34 + (i >> 1) * 15, x = u * Math.cos(a) + w * Math.sin(a), z = -u * Math.sin(a) + w * Math.cos(a); R.setMatrixAt(i, m.makeTranslation(x, at(q.gx + x - K.ox, q.gz + z - K.oz) - y0 + .25, z)); } L.frustumCulled = R.frustumCulled = false; g.add(L, R); G.scene.add(g); return { b, q, g, y0, R, L, m };
 };
 const off = () => { if (pad) { G.scene.remove(pad.g); pad.L.dispose(); pad.R.dispose(); pad.L.geometry.dispose(); pad = null; } };
 
