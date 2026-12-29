@@ -2,7 +2,7 @@
 (() => {
 const G = window.G, T = window.THREE, K = G.korea, F = G.fx, R = (a, b) => a + Math.random() * (b - a), N = 180, UP = new T.Vector3(0, 1, 0);
 /* the wall or roof of a real building at a point, or nothing */
-const wall = (x, y, z) => { let h = null; K.each(x, z, 0, (tp, a, b, w, d, c, s) => { if (y > tp || h && h.top > tp) return; const f = w - Math.abs(a) < d - Math.abs(b), u = f ? Math.sign(a) || 1 : 0, q = f ? 0 : Math.sign(b) || 1; h = { top: tp, nx: u * c - q * s, nz: u * s + q * c }; }); return h; };
+const wall = (x, y, z) => { let h = null; K.each(x, z, 0, (tp, a, b, w, d, c, s) => { if (y > tp || h && h.top > tp || G.town?.cur?.brk && G.brk.open(G.town.cur, x, y, z)) return; const f = w - Math.abs(a) < d - Math.abs(b), u = f ? Math.sign(a) || 1 : 0, q = f ? 0 : Math.sign(b) || 1; h = { top: tp, nx: u * c - q * s, nz: u * s + q * c }; }); return h; };
 const ground = K.ray, tall = 330;
 K.ray = (o, d, max, step = 6) => {
   if (G.orbit.on) return ground(o, d, max, step); const g = ground(o, d, max, step), end = g ? g.t : max, st = Math.min(step, 5); let out = false;
@@ -26,7 +26,7 @@ const put = (p, n, size, life = 75, cold = 0) => { if (!K.root) return; if (!m) 
 const lay = new T.Vector3(), slope = p => { const e = 2, h = K.land(p.x, p.z); return lay.set(h - K.land(p.x + e, p.z), e, h - K.land(p.x, p.z + e)).normalize(); };
 const chips = (p, n, s) => { const c = [.21, .20, .19]; for (let i = 0; i < 3 + s; i++) F.smoke.add({ x: p.x, y: p.y, z: p.z, vx: n.x * R(4, 16) + R(-5, 5), vy: n.y * R(4, 14) + R(-3, 7), vz: n.z * R(4, 16) + R(-5, 5), drag: 1.8, life: R(1.2, 3), s0: .5 + s * .15, s1: R(1.6, 3) + s * .9, a: .42, c, k: 1, w: R(-.5, .5) }); for (let i = 0; i < 4 + s * 1.5; i++) F.fire.add({ x: p.x, y: p.y, z: p.z, vx: n.x * R(6, 26) + R(-9, 9), vy: n.y * R(8, 26) + R(-2, 14), vz: n.z * R(6, 26) + R(-9, 9), g: -26, drag: .4, life: R(.5, 1.2), s0: .22, s1: .1, a: 1, c: [1.7, 1.1, .6], cool: 1 }); };
 G.scar = (w, p, size = 2) => {
-  if (!K.on || G.orbit.on || !w) return false; if (w.b) { put(p, w.n, size); chips(p, w.n, size); if (size > 4.5) hot.push({ x: p.x + K.ox + w.n.x, y: p.y, z: p.z + K.oz + w.n.z, t: R(9, 16), s: size, e: 0 }); return true; }
+  if (!K.on || G.orbit.on || !w) return false; if (w.b) { chips(p, w.n, size); if (G.brk?.hit(p, w.n, size)) return true; put(p, w.n, size); if (size > 4.5) hot.push({ x: p.x + K.ox + w.n.x, y: p.y, z: p.z + K.oz + w.n.z, t: R(9, 16), s: size, e: 0 }); return true; }
   const y = K.land(p.x, p.z); if (K.wet(p.x, p.z)) { for (let k = 0; k < 7; k++) F.spray(p.x, Math.max(p.y, y), p.z, 5); return true; } const n = slope(p); P3.set(p.x, y, p.z); const q = P3.clone(); if (p.y - y < 3) put(q, n, size * 1.2); chips(q, n, size); if (size > 4.5) hot.push({ x: q.x + K.ox, y, z: q.z + K.oz, t: R(9, 16), s: size, e: 0 }); return true;
 };
 /* a blast in the open: mark whatever stands within reach */

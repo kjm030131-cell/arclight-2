@@ -10,8 +10,8 @@ class Rival {
     const F = G.FRAMES[id]; Object.assign(this, { kind: 'ace', id, name: F.name, k: { r: 6 }, pos: p.clone(), vel: V(), alive: true, hp: 100, max: 100, pw: 100, radius: 6, yaw: 0, st: 'space', t: R(.8, 1.4), side: 1, mel: -1, cut: false, guard: 0, gT: 0, stag: 0, spring: 0, sv: 0, phase: 0, walk: 0, thr: 0, threat: 1, fireT: 9, burst: 0, dir: '', left: 0, stun: 0, push: V(), over: false });
     this.m = rigFor(id); this.root = this.m.root; this.root.traverse(o => { if (o.isGroup) o.visible = true; }); G.scene.add(this.root); this.update(0);
   }
-  mid() { return V(this.pos.x, this.pos.y + 2, this.pos.z); }
-  hits() { return [{ c: this.mid(), r: 5 }]; }
+  mid() { return V(this.pos.x, this.pos.y + 3.4, this.pos.z); }
+  hits() { return [{ c: this.mid(), r: 6.4 }]; }
   hurt(d, at) {
     if (!this.alive || !D.live) return; const into = P.pos.clone().sub(this.pos).setY(0).normalize().dot(G.fwd(this.yaw, 0)) > .2;
     if (this.guard > .5 && into && this.stun <= 0) { D.block(at, .7); this.pw -= 34; if (this.pw <= 0) { this.stagger(1.5); G.hud.alert('상대 가드 붕괴'); } else { P.vel.addScaledVector(P.pos.clone().sub(this.pos).setY(0).normalize(), 26); if (Math.random() < .55) { this.st = 'wind'; this.t = K.wind * .7; this.pick(); } } return; }
@@ -41,7 +41,7 @@ class Rival {
     const h = Math.hypot(this.vel.x, this.vel.z), slide = h > 34; if (!air && !slide && h > 2) { const o = this.walk; this.walk += G.models.gait(h) * dt; if (Math.floor(o / Math.PI) !== Math.floor(this.walk / Math.PI)) { this.sv -= 1; G.audio.play('step', { pos: this.pos, gain: .8 }); } } if (slide && Math.random() < dt * 60) fl <= 0 ? G.fx.spray(this.pos.x, 1.7, this.pos.z, 7) : G.fx.dust(this.pos.x, fl + .5, this.pos.z, 4);
     if (this.st !== 'stun') this.yaw += G.wrap(G.yawTo(to.x, to.z) - this.yaw) * (1 - Math.exp(-9 * dt)); const c = Math.cos(this.yaw), s = Math.sin(this.yaw), L = v => V(v.x * c - v.z * s, v.y, v.x * s + v.z * c); if (dt) this.push.lerp(L(this.vel.clone().sub(old).divideScalar(dt * 90)).clampLength(0, 1), 1 - Math.exp(-6 * dt));
     this.root.position.copy(this.pos); this.root.position.y += this.spring * .6 - (this.over ? 2.2 : 0); this.root.rotation.set(this.over ? -.25 : this.stun > 0 ? .12 : 0, this.yaw, this.stun > 0 ? Math.sin(G.time * 20) * .04 : 0, 'YXZ');
-    this.m.pose(G.time, dt, { air, phase: this.walk, stride: air || slide ? 0 : G.clamp(h / 12, 0, 1), crouch: Math.max(0, -this.spring) * .9 + (this.over ? 2.2 : 0), slide, thrust: this.thr, push: this.push, aim: V(0, G.clamp(y / 60, -.4, .4), -1), recoil: 0, melee: this.mel, cutDir: this.dir, saber: this.over ? 0 : 1, guard: this.guard, lower: 1, spread: this.thr }); this.root.updateMatrixWorld();
+    this.m.pose(G.time, dt, { big: true, air, phase: this.walk, stride: air || slide ? 0 : G.clamp(h / 12, 0, 1), crouch: Math.max(0, -this.spring) * .9 + (this.over ? 2.2 : 0), slide, thrust: this.thr, push: this.push, aim: V(0, G.clamp(y / 60, -.4, .4), -1), recoil: 0, melee: this.mel, cutDir: this.dir, saber: this.over ? 0 : 1, guard: this.guard, lower: 1, spread: this.thr }); this.root.updateMatrixWorld();
     if (dt) G.blade.trail(this.m, this.mel > .3 && this.mel < .62, dt, true); if (this.mel > .25 && this.mel < .7) glow(this.m, .5);
   }
   land(to) {

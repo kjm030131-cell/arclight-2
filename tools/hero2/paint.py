@@ -22,6 +22,7 @@ okf=np.maximum(gaussian_filter(ok.reshape(W,W).astype('f4'),4),.02);ok1=np.maxim
 def soft(m,wide=True):a=(gaussian_filter((m&ok).reshape(W,W).astype('f4'),4 if wide else 1.3)/(okf if wide else ok1)).ravel();a=np.clip((a-.3)/.4,0,1);return a*a*(3-2*a)  # a paint edge, not a stair
 knee=sh&(F>.008+.0*y)&(y>-.215)&(y<-.07)&(F>.034+(-.13-y)*.35)
 kp=sh&(y>-.205)&(F>np.where(y>-.13,.012,.012+(-.13-y)*.55))
+cap=ok&kp&pale&(F>.034);pale&=~cap;blue|=cap   # the knee plate is one navy piece, without white splashes
 hatch=ch&(ax<.042)&(nz<.2)&(F>-.03)
 toW=blue&(L0>np.where(sat>.3,9,20))&((ch&~hatch&((F>-.06)|(ax>.043)))|(sh&~kp&~((y<-.345)&(F>-.03)))|fa)
 under=fa&(ny<-.35);

@@ -89,10 +89,10 @@ class Enemy {
     this.ribs = kind === 'jang' ? [] : this.m.flames.slice(0, 2).map(() => G.fx.ribbon(kind === 'wisp' ? [1.5, .4, .25] : [1.8, .5, .12], .5, .5));
     if (this.m.plates) for (const q of this.m.plates) { q.visible = true; q.userData.hp = 260 * G.diff.hp; }
   }
-  mid() { const v = this.pos.clone(); if (this.kind === 'mang') v.y += 2.6; if (this.kind === 'jang') v.y += 5; return v; }
+  mid() { const v = this.pos.clone(); if (this.kind === 'mang') v.y += 4.2; if (this.kind === 'jang') v.y += 5; return v; }
   hits() {
     if (this.kind === 'wisp') return [{ c: this.pos, r: 3.4 }];
-    if (this.kind === 'mang') return [{ c: this.mid(), r: 4.4 }, { c: this.pos.clone().add(t2.set(0, -4, 0)), r: 3.6, leg: true }];
+    if (this.kind === 'mang') return [{ c: this.mid(), r: 5.8 }, { c: this.pos.clone().add(t2.set(0, -3.2, 0)), r: 4.8, leg: true }];
     const l = [{ c: this.mid(), r: 7.5 }, { c: this.pos.clone().add(t2.set(0, 14, 0)), r: 4.5, head: true }, { c: this.pos.clone().add(t2.set(0, -7, 0)), r: 6 }];
     for (const q of this.m.plates) if (q.visible) l.push({ c: q.getWorldPosition(V()), r: 5.4, plate: q }); return l;
   }
@@ -161,7 +161,7 @@ class Enemy {
     const to = t1.copy(P.pos).sub(this.pos); this.yaw += G.wrap(G.yawTo(to.x, to.z) - this.yaw) * (1 - Math.exp(-k.turn * dt)); this.pitch = Math.atan2(to.y, Math.hypot(to.x, to.z));
     this.root.position.copy(this.pos); this.root.position.y += this.spring * .6;
     if (kind === 'wisp') { this.root.rotation.set(this.pitch, this.yaw, 0, 'YXZ'); this.m.pose(this.t, this.thr); }
-    else { const c = Math.cos(this.yaw), s = Math.sin(this.yaw), L = v => t2.set(v.x * c - v.z * s, v.y, v.x * s + v.z * c); const ps = L(this.push).clone(), am = L(to).normalize().clone(); const bv = L(this.vel).multiplyScalar(1 / 90).clampLength(0, 1).clone(), h = Math.min(dt, .033); this.kvx = (this.kvx || 0) + (-(this.kx || 0) * 60 - (this.kvx || 0) * 6.5) * h; this.kx = G.clamp((this.kx || 0) + this.kvx * h, -.7, .7); this.kvz = (this.kvz || 0) + (-(this.kz || 0) * 60 - (this.kvz || 0) * 6.5) * h; this.kz = G.clamp((this.kz || 0) + this.kvz * h, -.6, .6); this.root.rotation.set((air ? ps.z * .3 + bv.z * .34 : 0) + this.kx, this.yaw, this.kz + (air ? -ps.x * .28 - bv.x * .3 + (this.stag > .5 ? Math.sin(this.t * 26) * .06 : 0) : 0), 'YXZ'); this.m.pose(this.t, dt, { air, phase: this.phase, stride, crouch: Math.max(0, -this.spring) * .9, thrust: this.thr, push: ps, vel: bv, aim: am, recoil: this.recoil, melee: this.lost ? -1 : this.mel, lower: 0 }); if (this.lost) this.m.p.blade.visible = false; if (kind === 'mang') G.blade.trail(this.m, !this.lost && this.mel > .3 && this.mel < .62, dt, false); }
+    else { const c = Math.cos(this.yaw), s = Math.sin(this.yaw), L = v => t2.set(v.x * c - v.z * s, v.y, v.x * s + v.z * c); const ps = L(this.push).clone(), am = L(to).normalize().clone(); const bv = L(this.vel).multiplyScalar(1 / 90).clampLength(0, 1).clone(), h = Math.min(dt, .033); this.kvx = (this.kvx || 0) + (-(this.kx || 0) * 60 - (this.kvx || 0) * 6.5) * h; this.kx = G.clamp((this.kx || 0) + this.kvx * h, -.7, .7); this.kvz = (this.kvz || 0) + (-(this.kz || 0) * 60 - (this.kvz || 0) * 6.5) * h; this.kz = G.clamp((this.kz || 0) + this.kvz * h, -.6, .6); this.root.rotation.set((air ? ps.z * .3 + bv.z * .34 : 0) + this.kx, this.yaw, this.kz + (air ? -ps.x * .28 - bv.x * .3 + (this.stag > .5 ? Math.sin(this.t * 26) * .06 : 0) : 0), 'YXZ'); this.m.pose(this.t, dt, { big: true, air, phase: this.phase, stride, crouch: Math.max(0, -this.spring) * .9, thrust: this.thr, push: ps, vel: bv, aim: am, recoil: this.recoil, melee: this.lost ? -1 : this.mel, lower: 0 }); if (this.lost) this.m.p.blade.visible = false; if (kind === 'mang') G.blade.trail(this.m, !this.lost && this.mel > .3 && this.mel < .62, dt, false); }
     this.root.updateMatrixWorld(); if (this.thr > .2) this.ribs.forEach((r, i) => G.fx.feed(r, this.m.flames[i].getWorldPosition(t2)));
     if (this.hp < this.max * .5 && Math.random() < dt * 9) { const q = this.mid(); G.fx.dust(q.x, q.y, q.z, 3, [.05, .045, .04]); if (Math.random() < .14) G.fx.sparks(q, 4, [5, 2.6, 1], 12); }
     if (P.alive && G.phase === 'fight' && this.mode !== 'duel') kind === 'jang' ? this.bossFire(dt, t1.copy(P.pos).sub(this.pos), D) : this.fire(dt, D);
@@ -180,7 +180,7 @@ class Enemy {
     if (this.warn > 0) { this.warn -= dt; this.bd.lerp(t2.copy(G.player.pos).sub(mouth).normalize(), 1 - Math.exp(-3.2 * dt)).normalize(); const e = W().ray(mouth, this.bd, 1200, 6); G.fx.beam(0, mouth, t2.copy(mouth).addScaledVector(this.bd, e ? e.t : 1200), .25, [3, .3, .1], .25 + .25 * Math.sin(this.t * 40)); if (Math.random() < dt * 30) G.fx.flash(mouth, R(3, 8) * (2 - this.warn), [4, 1, .25], .12); if (this.warn <= 0) { this.beamT = 1.9; G.audio.play('bossBeam', { pos: this.pos, gain: 1.6 }); W().u.uFlash.value = .2; } return; }
     if (this.beamT > 0) {
       this.beamT -= dt; this.bd.lerp(t2.copy(G.player.pos).sub(mouth).normalize(), 1 - Math.exp(-.75 * dt)).normalize(); const e = W().ray(mouth, this.bd, 1300, 5), L = e ? e.t : 1300, end = mouth.clone().addScaledVector(this.bd, L);
-      G.fx.beam(0, mouth, end, 2.4 + Math.random() * .6, [5, 1.2, .3]); if (e) { if (Math.random() < dt * 70) G.fx.sparks(end, 5, [7, 2.4, .7], 60); if (Math.random() < dt * 40) G.fx.dust(end.x, end.y, end.z, 14); if (Math.random() < .2) G.fx.light(end, 0xff5a20, 3500, 7); if (e.b) W().damageBuilding(e.b, 1500 * dt); }
+      G.fx.beam(0, mouth, end, 2.4 + Math.random() * .6, [5, 1.2, .3]); if (e) { if (Math.random() < dt * 70) G.fx.sparks(end, 5, [7, 2.4, .7], 60); if (Math.random() < dt * 40) G.fx.dust(end.x, end.y, end.z, 14); if (Math.random() < .2) G.fx.light(end, 0xff5a20, 3500, 7); if (e.b) { W().damageBuilding(e.b, 1500 * dt); if (Math.random() < dt * 9) G.scar(e, end, 5); } }
       if (segSphere(mouth, this.bd, L, G.player.pos, 7) >= 0) G.player.hurt(44 * dt * G.diff.dmg, this.bd.clone(), 'stream'); return;
     }
     if (this.fireT < 0) {

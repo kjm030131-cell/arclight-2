@@ -1,7 +1,7 @@
 // player.js : a walking machine first. Stride, crouch-and-leap, skating thrust, falling weight, blade, rifle, darts
 (() => {
 const T = window.THREE, G = window.G, V = () => new T.Vector3(), a1 = V(), a2 = V(), a3 = V(), E = new T.Euler(0, 0, 0, 'YXZ'), IQ = new T.Quaternion();
-const EYE = new T.Vector3(0, 4.75, -1.9), FEET = 8;
+const EYE = new T.Vector3(0, 9.85, -2.66), FEET = 8;
 G.PARTS = { head: ['머리', 70], core: ['몸통', 190], armR: ['오른팔', 90], armL: ['왼팔', 90], wing: ['추진기', 120], leg: ['다리', 110] };
 const P = G.player = { pos: V(), vel: V(), acc: V(), q: new T.Quaternion(), qi: new T.Quaternion(), inp: {}, aimB: new T.Vector3(0, 0, -1), push: V(), dashV: V() };
 const BASE = {}; for (const k in G.PARTS) BASE[k] = G.PARTS[k][1];
@@ -40,7 +40,7 @@ function move(dt) {
   P.form = G.clamp(P.form + (P.formOn ? dt : -dt) / 1.05, 0, 1); const hull = P.formOn && P.form > .5; if (hull && !any) wish.copy(f).multiplyScalar(.62);
   P.boosting = mv && i.boost && any && P.prop > 0 && !P.dry; if (hull && mv && P.prop > 0 && !P.dry && P.landed) P.boosting = true; P.slide = P.landed && P.boosting; const old = P.vel.clone();
   if (P.landed) {
-    const top = P.slide ? (hull ? i.boost ? 158 : 118 : 64 * P.F.sl * (1 + .3 * P.cruise)) * jets : 18 * P.F.wk * legs, rate = P.slide ? hull ? 1.6 : 3.1 : any ? 5 : 7; P.vel.x += (wish.x * top - P.vel.x) * (1 - Math.exp(-rate * dt)); P.vel.z += (wish.z * top - P.vel.z) * (1 - Math.exp(-rate * dt));
+    const top = P.slide ? (hull ? i.boost ? 158 : 118 : 64 * P.F.sl * (1 + .3 * P.cruise)) * jets : 15 * P.F.wk * legs, rate = P.slide ? hull ? 1.6 : 3.1 : any ? 5 : 7; P.vel.x += (wish.x * top - P.vel.x) * (1 - Math.exp(-rate * dt)); P.vel.z += (wish.z * top - P.vel.z) * (1 - Math.exp(-rate * dt));
     if (i.up && !P.upHeld && mv && P.jumpT <= 0) { P.jumpT = .2; P.sv -= 3.4; G.audio.play('servoUp', { gain: .7 }); }   // knees load first
     if (P.jumpT > 0 && (P.jumpT -= dt) <= 0) { P.landed = false; P.airT = 0; P.vel.y = 29 * P.F.jp * legs; P.vel.addScaledVector(wish, 10); P.sv += 3; P.kick(.3); G.audio.play('dash', { gain: .9 }); G.audio.play('step', { gain: 1, rate: .8 }); for (let k = 0; k < 12; k++) G.fx.dust(P.pos.x, P.pos.y - 7, P.pos.z, 5); }
   } else {
@@ -53,7 +53,7 @@ function move(dt) {
   P.upHeld = !!i.up;
   if (mv && i.dash && P.dashT <= 0 && P.prop > 5) { const d = any ? wish.clone().normalize() : f.clone().negate(); P.vel.multiplyScalar(any && P.vel.dot(d) > 60 ? .8 : .3).addScaledVector(d, P.landed ? 74 : 112); P.dashV.copy(d); if (P.landed) P.sv -= 1; P.dashT = .7; P.prop -= 7; P.rest = 0; P.kick(.4); G.audio.play('dash', { gain: 1 }); }
   P.dashT -= dt; i.dash = false;
-  if (P.mel >= 0 && P.melTgt && P.melTgt.alive && P.mel < .45) { const d = P.melTgt.pos.clone().sub(P.pos), D = d.length(); d.y += D > 25 ? 4 : 0; const gap = D - 14 - (P.melTgt.radius > 8 ? P.melTgt.radius : 0); { const u = 1 - Math.exp(-6 * dt); P.aimYaw += G.wrap(G.yawTo(d.x, d.z) - P.aimYaw) * u; P.aimPitch += (G.clamp(Math.atan2(d.y - 1, Math.hypot(d.x, d.z)), -.5, .7) - P.aimPitch) * u; } if (gap > .5) P.vel.lerp(d.normalize().multiplyScalar(Math.min(105, 14 + gap * 7)), 1 - Math.exp(-6 * dt)); else P.vel.multiplyScalar(Math.exp(-7 * dt)); if (P.landed && d.y > 8) P.landed = false; }
+  if (P.mel >= 0 && P.melTgt && P.melTgt.alive && P.mel < .45) { const d = P.melTgt.pos.clone().sub(P.pos), D = d.length(); d.y += D > 25 ? 4 : 0; const gap = D - 16.5 - (P.melTgt.radius > 8 ? P.melTgt.radius : 0); { const u = 1 - Math.exp(-6 * dt); P.aimYaw += G.wrap(G.yawTo(d.x, d.z) - P.aimYaw) * u; P.aimPitch += (G.clamp(Math.atan2(d.y - 1, Math.hypot(d.x, d.z)), -.5, .7) - P.aimPitch) * u; } if (gap > .5) P.vel.lerp(d.normalize().multiplyScalar(Math.min(105, 14 + gap * 7)), 1 - Math.exp(-6 * dt)); else P.vel.multiplyScalar(Math.exp(-7 * dt)); if (P.landed && d.y > 8) P.landed = false; }
 
   if (G.sim) G.simu.fly(dt, i, old);
   P.pos.addScaledVector(P.vel, dt); for (const e of G.enemies) { if (e.kind === 'wisp' || e.kind === 'ace') continue; const x = P.pos.x - e.pos.x, z = P.pos.z - e.pos.z, D = Math.hypot(x, z) || 1, r = e.kind === 'jang' ? e.radius + 7 : 12.5; if (D < r && Math.abs(P.pos.y - e.pos.y) < (e.kind === 'jang' ? 24 : 13)) { const nx = x / D, nz = z / D, vn = P.vel.x * nx + P.vel.z * nz; P.pos.x += nx * (r - D); P.pos.z += nz * (r - D); if (vn < 0) { P.vel.x -= nx * vn; P.vel.z -= nz * vn; } } }
@@ -126,7 +126,7 @@ P.pose = dt => {
   P.hot = P.inp.fire || P.inp.heavy || P.charge > 0 || P.sb > .02 || P.guard > .02 || P.target && P.tDist < 700 || G.enemies.some(e => e.alive && e.pos.distanceTo(P.pos) < 260) || G.guns.rl > 0 || G.guns.sw > 0 ? 2.2 : Math.max(0, (P.hot || 0) - dt);
   const ride = !!(G.skiff && G.skiff.on); if (ride) P.squat = G.damp(P.squat ?? .55, .55 + .75 * (P.rush || 0) + G.clamp(-P.spring, 0, 1.2) * .7 + Math.min(.5, P.push.length() * .5), 7, dt); else P.squat = .55;
   const m = P.mech, fp = G.view === 'cockpit', p = m.p, fl = P.flex, rs = P.boot >= 4 && fl < 3 ? Math.sin(G.clamp(fl / 3, 0, 1) * Math.PI) : 0;
-  m.pose(G.time, dt, { fp, air: !P.landed && !(G.skiff && G.skiff.on), phase: P.walk, stride: P.stride, hipYaw: P.hipYaw, crouch: P.landed ? Math.max(0, -P.spring) * .9 : ride ? P.squat : 0, slide: P.slide, ride, quiet: ride, spin: { y: P.yr, p: P.pr }, calm: P.hot > 0 || G.duel.live ? 0 : 1, gas: fp ? null : P.vel, cruise: P.cruise, thrust: P.thr, push: P.push, vel: fp ? null : P.bv, aim: fp ? P.aimB : aimO.copy(P.aimB).applyQuaternion(attI), recoil: P.recoil, lower: P.lower, melee: P.mel, morph: P.form, guard: P.guard, cutDir: P.cutDir, saber: P.sb || 0, spread: P.boosting ? 1 : P.landed ? .1 : .5, raise: rs, curl: rs > .1 ? (Math.sin(fl * 7) > 0 ? 1 : .05) : .4 });
+  m.pose(G.time, dt, { big: true, fp, air: !P.landed && !(G.skiff && G.skiff.on), phase: P.walk, stride: P.stride, hipYaw: P.hipYaw, crouch: P.landed ? Math.max(0, -P.spring) * .9 : ride ? P.squat : 0, slide: P.slide, ride, quiet: ride, spin: { y: P.yr, p: P.pr }, calm: P.hot > 0 || G.duel.live ? 0 : 1, gas: fp ? null : P.vel, cruise: P.cruise, thrust: P.thr, push: P.push, vel: fp ? null : P.bv, aim: fp ? P.aimB : aimO.copy(P.aimB).applyQuaternion(attI), recoil: P.recoil, lower: P.lower, melee: P.mel, morph: P.form, guard: P.guard, cutDir: P.cutDir, saber: P.sb || 0, spread: P.boosting ? 1 : P.landed ? .1 : .5, raise: rs, curl: rs > .1 ? (Math.sin(fl * 7) > 0 ? 1 : .05) : .4 });
   p.chest.visible = p.head.visible = p.pelvis.visible = !fp; if (p.nose) p.nose.visible = !fp; p.wings.visible = !fp || P.form > .3; p.padL.visible = p.padR.visible = !fp; { const h = !(fp && P.form > .25); for (const n of ['uarmL', 'uarmR', 'farmL', 'farmR', 'handL', 'handR', 'thighL', 'thighR', 'shinL', 'shinR', 'footL', 'footR']) p[n].visible = h; if (!h) p.wings.children.forEach(w => { w.position.y -= 5.4 * P.form; }); } G.wreck.hide(m);
 };
 P.camera = (cam, dt) => {
