@@ -16,7 +16,7 @@ let bolt = 14; const base = K.update, u0 = 1 / 52000;
 K.update = (dt, cam, vel) => {
   base(dt, cam, vel); const W = G.world, u = W.u, N = W.now, d = N.day, P = G.player;
   if (X.mode === 'auto' && (X.t -= dt) < 0) pick(); if (X.quest !== null && !G.saga.act) X.quest = null; const goal = X.force ?? X.quest ?? X.to; X.w += G.clamp(goal - X.w, -dt * (X.quest !== null ? .09 : .035), dt * (X.quest !== null ? .09 : .035)); if (X.force !== null) X.w = X.force;
-  const alt = Math.max(0, cam.position.y), s = O.on ? 0 : X.w * (1 - sm(1700, 3600, alt)), rain = sm(.45, .85, s); X.rain = rain; W.squall = rain * .5; K.u.uRain.value = rain; K.u.uHaze.value = u0 * (1 + 7 * s);
+  const alt = Math.max(0, cam.position.y), s = O.on ? 0 : X.w * (1 - sm(1700, 3600, alt)), rain = sm(.45, .85, s); X.rain = rain; W.squall = rain * .5; K.u.uRain.value = rain; K.u.uHaze.value = u0 * (1 + 7 * s) + (G.brk?.veil || 0);
   W.rain.visible = rain > .02 && G.quality !== 'low' || rain > .3; sound(G.state === 'play' ? rain * .34 : 0, dt); if (O.on || s < .004) { W.rain.visible = false; return; }
   u.uSq.value = d ? s * .8 : 0; u.uWet.value = rain * (d ? .95 : 1); const r = W.rainU; r.uS.value = 2.2; r.uRk.value = d ? 2.6 : 3.4; r.uT.value += dt; r.uC.value.copy(cam.position); r.uV.value.copy(P.vel).clampLength(0, 90);
   if (d) { grey.copy(wet).multiplyScalar(d); const k = s * .78; u.uHor.value.lerp(grey, k); u.uHorB.value.lerp(grey, k); u.uZen.value.lerp(grey, k * .75); u.uSunC.value.multiplyScalar(1 - s * .68); W.moon.intensity *= 1 - s * .96; if (W.sun2) W.sun2.intensity *= 1 - s * .96; W.hemi.intensity *= 1 + s * .42; W.scene.environmentIntensity *= 1 - s * .22; }

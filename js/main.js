@@ -141,9 +141,10 @@ G.cockpit.update(.016, cam); G.state = 'play'; G.render(.016); G.warm.forEach(o 
 // the title stays until the first key or tap, which also lets the browser start the sound
 if (!window.__TEST || window.__TITLE) { const b = document.body; b.classList.add('titled'); $('loadTxt').textContent = G.touch ? '화면을 누르면 시작합니다' : '아무 키나 누르면 시작합니다'; const go = e => { if (!b.classList.contains('titled') || e.repeat || /^(F\d+|Alt|Control|Meta)/.test(e.key || '')) return; e.preventDefault(); e.stopImmediatePropagation(); b.classList.remove('titled'); G.audio.start(); removeEventListener('keydown', go, true); removeEventListener('pointerdown', go, true); setTimeout(() => $('go').focus(), 400); }; addEventListener('keydown', go, true); addEventListener('pointerdown', go, true); }
 if (window.__TEST) return;
-let last = performance.now(), ema = .016; const loop = now => {
-  requestAnimationFrame(loop); const raw = (now - last) / 1000; if (raw < .0072) return; last = now; if (G.state === 'pause') return; let dt = Math.min(.05, raw); if (G.state === 'result') dt *= .3; const k = Math.ceil(dt / .0125); for (let i = 0; i < k; i++) G.step(dt / k); G.render(dt);
+let last = performance.now(), ema = .016, busy = .004, hold = 6, up = -99, downT = 0; const loop = now => {
+  requestAnimationFrame(loop); const raw = (now - last) / 1000; if (raw < .0072) return; last = now; if (G.state === 'pause') return; let dt = Math.min(.05, raw); if (G.state === 'result') dt *= .3; const c0 = performance.now(), k = Math.ceil(dt / .0125); for (let i = 0; i < k; i++) G.step(dt / k); G.render(dt);
   // resolution follows the measured frame time both ways; loading hitches are ignored
-  if ((grace -= raw) > 0 || raw > .1) return; ema += (raw - ema) * .02; const d = G.dyn || 1; if (ema > .0215 && d > .6) { G.dyn = Math.max(.6, d * .88); ema = .016; grace = 2; G.resize(); } else if (ema < .0125 && d < 1) { G.dyn = Math.min(1, d * 1.1); ema = .016; grace = 6; G.resize(); }
+  // only when the picture itself is what is slow: fewer pixels do not help a busy processor. It always finds its way back up, at 60 frames too
+  if ((grace -= raw) > 0 || raw > .06) return; ema += (raw - ema) * .02; busy += ((performance.now() - c0) / 1000 - busy) * .02; const d = G.dyn || 1; if (ema > .024 && busy < ema * .6 && d > .82) { if (G.time - up < 12) hold = Math.min(90, hold * 2); G.dyn = Math.max(.82, d * .91); ema = .016; grace = 2; G.resize(); up = -99; downT = 0; } else if (d < 1) { downT = ema < .0195 ? downT + raw : 0; if (downT > hold) { G.dyn = Math.min(1, d * 1.1); up = G.time; downT = 0; ema = .016; grace = 2; G.resize(); } }
 }; requestAnimationFrame(loop);
 })();

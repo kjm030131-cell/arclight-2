@@ -15,7 +15,7 @@ P.reset = () => {
 /* looking round inside the capsule: the machine keeps its heading, the head turns */
 P.hx = P.hy = 0; const gq = new T.Quaternion(), ge = new T.Euler(0, 0, 0, 'YXZ'); P.glance = (cam, dt) => { if (!P.inp.look) { const k = Math.exp(-9 * dt); P.hx *= k; P.hy *= k; if (Math.abs(P.hx) + Math.abs(P.hy) < .004) P.hx = P.hy = 0; } const nd = G.pilot.nod; if (P.hx || P.hy || Math.abs(nd) > .001) cam.quaternion.multiply(gq.setFromEuler(ge.set(P.hy + nd, P.hx, 0))); };
 P.look = (dx, dy) => { if (P.inp.look) { const o = G.view !== 'cockpit'; P.hx = o ? G.wrap(P.hx - dx * 1.7) : G.clamp(P.hx - dx * 1.5, -2.7, 2.7); P.hy = G.clamp(P.hy - dy * 1.5, -1.15, 1.2); return; } P.aimYaw -= dx; P.aimPitch = G.clamp(P.aimPitch - dy, -1.1, 1.2); };
-P.kick = t => { P.trauma = Math.min(1, P.trauma + t); };
+P.kick = t => { P.trauma = Math.min(1, P.trauma + t); }; P.jolt = t => { P.trauma = Math.max(P.trauma, t); };
 P.frac = k => Math.max(0, P.hp[k] / G.PARTS[k][1]);
 P.hurt = (d, dir, type) => {
   if (!P.alive || G.state !== 'play' || G.mission.safe) return; const l = a1.copy(dir).applyQuaternion(P.qi), r = Math.random();
@@ -31,6 +31,8 @@ const beam = new T.SpotLight(0xffe6c4, 1700, 230, .3, .75, 1.35), lamp = () => {
 P.place = () => { const fp = G.view === 'cockpit'; E.set(P.pitch * (fp ? .82 : .22) + (P.landed ? 0 : P.push.z * .13), P.yaw, P.roll); P.q.setFromEuler(E); P.qi.copy(P.q).invert(); const r = P.mech.root; r.position.copy(P.pos); r.position.y += P.spring * .6; r.quaternion.copy(P.q); if (!fp && P.cruise > .01) { r.position.y -= 2.7 * P.cruise; r.rotateX(-.3 * P.cruise * (1 - P.form)); } if (P.form > 0) { r.position.y += (2.7 * P.cruise - 4.3) * P.form * (fp ? 0 : 1); if (!fp) r.rotateZ(-P.push.x * .3 * P.form); } if (!fp && P.pdt) P.tip(P.pdt, r); G.skiff?.sit(); lamp(); };
 
 const pull = (v, x, y, z, rate, a, dt) => { const k = 1 - Math.exp(-rate * dt); let dx = (x - v.x) * k, dy = y === null ? 0 : (y - v.y) * k, dz = (z - v.z) * k; const l = Math.hypot(dx, dy, dz), m = a * dt; if (l > m) { const q = m / l; dx *= q; dy *= q; dz *= q; } v.x += dx; v.y += dy; v.z += dz; };
+/* it does not walk its face into a building: the frame eases off and stands clear of the wall. A dodge is meant, so that goes through */
+const WO = new T.Vector3(), WD = new T.Vector3(); let told = 0, press = 0; const wall = (P, D, dt) => { if (!G.sim || G.orbit.on || G.skiff?.on || G.saga.seq || P.mel >= 0 || P.ramT > 0 || D.clear === false) return; const h = Math.hypot(P.vel.x, P.vel.z); if (h < 2) { press = 0; return; } WD.set(P.vel.x / h, 0, P.vel.z / h); const gap = G.view === 'cockpit' ? 13 : 8, far = Math.min(240, h * h / 190 + gap + 6); let on = false; for (const s of [0, -4.5, 4.5]) { WO.set(P.pos.x + WD.z * s, P.pos.y + 1, P.pos.z - WD.x * s); const q = G.korea.ray(WO, WD, far); if (!q || !q.n || q.ground || q.n.y > .5) continue; const c = -(WD.x * q.n.x + WD.z * q.n.z); if (c < .08) continue; const d = q.t * c, vn = -(P.vel.x * q.n.x + P.vel.z * q.n.z), lim = d <= gap ? 0 : Math.sqrt(190 * (d - gap)); if (vn > lim) { const k = Math.min(vn - lim, 260 * dt); P.vel.x += q.n.x * k; P.vel.z += q.n.z * k; on = true; } } press = on ? press + dt : 0; if (press > .5 && told < 3 && G.time > (wall.t || 0)) { told++; wall.t = G.time + 25; G.hud.alert('충돌 방지로 감속. 뚫고 가려면 회피 키를 짧게'); } };
 /* in orbit there is no down and nothing slows it: thrust adds speed, and the flight computer only trims the drift across it */
 const DV = new T.Vector3(); const drift = (P, D, i, wish, any, mv, mz, jets, dt) => { const g = DV.copy(wish), up = mv && i.up ? 1 : 0, dn = mv && i.down ? 1 : 0; g.y = (P.boosting ? mz * Math.sin(P.aimPitch) * .95 : 0) + (up - dn) * .8; const on = any || up || dn, a = (P.boosting ? 88 : 36) * jets * P.F.ac, cap = (P.boosting ? 230 : 95) * jets; P.upT = up ? (P.upT || 0) + dt : 0; P.dnT = dn ? (P.dnT || 0) + dt : 0; D.hold = null;
   if (on) { const l = g.length() || 1; g.divideScalar(l); const v = P.vel.dot(g); P.vel.addScaledVector(g, Math.min(a * Math.min(1, l) * dt, Math.max(0, cap - v))); if (D.assist !== false) { const k = 1 - Math.exp(-(P.boosting ? 1.5 : 1.2) * dt), w = P.vel.dot(g); P.vel.x -= (P.vel.x - g.x * w) * k; P.vel.y -= (P.vel.y - g.y * w) * k; P.vel.z -= (P.vel.z - g.z * w) * k; } } else if (D.assist !== false) P.vel.multiplyScalar(Math.exp(-(P.vel.length() < 12 ? .9 : .22) * dt)); };
@@ -54,17 +56,20 @@ function move(dt) {
     P.airT += dt; const dir = wish.clone(); if (P.boosting) dir.y = mz * Math.sin(P.aimPitch) * .95; const top = (P.boosting ? 168 : 62) * jets * P.F.ac; pull(P.vel, dir.x * top, null, dir.z * top, any ? P.boosting ? 2.3 : 3.1 : 1.5, any ? P.boosting ? 135 : 60 : 42, dt);
     // up and down answer at once and build while held; a drop eases itself off just above whatever is below
     const roam = G.sim && !G.simu.fight, dn = i.down && on && !(mv && i.up); P.dnT = dn ? (P.dnT || 0) + dt : 0; P.upT = mv && i.up ? (P.upT || 0) + dt : 0;
-    const fall = Math.min(roam ? 170 + Math.max(0, P.dnT - .5) * 420 : 170, roam ? 1100 : 170, 34 + P.alt * 1.15), rise = 62 * P.F.jp + (roam ? Math.min(420, Math.max(0, P.upT - .8) * 130) : 0);
+    const fall = Math.min(roam ? 170 + Math.max(0, P.dnT - .5) * 420 : 170, roam ? 1100 : 170, (P.dive ? 48 : 34) + P.alt * 1.15), rise = 62 * P.F.jp + (roam ? Math.min(420, Math.max(0, P.upT - .8) * 130) : 0);
     if (D.hold !== null && (P.upT || dn)) D.hold = P.pos.y + P.vel.y * .4; const vy = P.upT ? rise : D.hold !== null && !dn ? G.clamp((D.hold - P.pos.y) * 1.4, -40, 40) : dn ? -fall : (P.boosting ? dir.y * top : 0) + Math.sin(G.time * 2.2) * .5; 
     // off its feet without lift it is only weight; holding up, or the jets, take it again
     if (P.upT > .28 && P.airT > .35 || P.boosting || D.hold !== null || hull || G.skiff?.on) P.hop = false; if (P.hop && !dn) P.vel.y = Math.max(-95, P.vel.y - 15.5 * dt); else { const dv = (vy - P.vel.y) * (1 - Math.exp(-(dn ? 8 : P.upT ? 4.6 : P.vel.y < -90 ? 4.5 : 2.8) * dt)), m = (dn ? 170 : P.upT ? 95 : 165) * dt; P.vel.y += G.clamp(dv, -m, m); }
+    // the legs come down softly by themselves; only a dive (down and boost together) is let hit at full weight
+    P.dive = !!(dn && i.boost); { const soft = Math.sqrt(90 + 250 * P.alt), over = -P.vel.y - soft; P.flr = 0; if (!P.dive && over > 0 && !hull) { P.vel.y += Math.min(over, 320 * dt); P.flr = 1; } }
   }
   P.upHeld = !!i.up;
-  if (mv && i.dash && P.dashT <= 0 && P.prop > 5) { const d = any ? wish.clone().normalize() : f.clone().negate(); P.vel.multiplyScalar(any && P.vel.dot(d) > 60 ? .8 : .3).addScaledVector(d, P.landed ? 74 : 112); P.dashV.copy(d); if (P.landed) P.sv -= 1; P.dashT = .7; P.prop -= 7; P.rest = 0; P.kick(.4); G.audio.play('dash', { gain: 1 }); }
+  if (i.dash && i.down && !any && !P.landed) i.dash = false; P.ramT = Math.max(0, (P.ramT || 0) - dt); if (G.brk && G.time - (G.brk.inT || -9) < .3) P.ramT = Math.max(P.ramT, .45);
+  if (mv && i.dash && P.dashT <= 0 && P.prop > 5) { P.ramT = .8; const d = any ? wish.clone().normalize() : f.clone().negate(); P.vel.multiplyScalar(any && P.vel.dot(d) > 60 ? .8 : .3).addScaledVector(d, P.landed ? 74 : 112); P.dashV.copy(d); if (P.landed) P.sv -= 1; P.dashT = .7; P.prop -= 7; P.rest = 0; P.kick(.4); G.audio.play('dash', { gain: 1 }); }
   P.dashT -= dt; i.dash = false;
   if (P.mel >= 0 && P.melTgt && P.melTgt.alive && P.mel < .45) { const d = P.melTgt.pos.clone().sub(P.pos), D = d.length(); d.y += D > 25 ? 4 : 0; const gap = D - 16.5 - (P.melTgt.radius > 8 ? P.melTgt.radius : 0); { const u = 1 - Math.exp(-6 * dt); P.aimYaw += G.wrap(G.yawTo(d.x, d.z) - P.aimYaw) * u; P.aimPitch += (G.clamp(Math.atan2(d.y - 1, Math.hypot(d.x, d.z)), -.5, .7) - P.aimPitch) * u; } if (gap > .5) P.vel.lerp(d.normalize().multiplyScalar(Math.min(105, 14 + gap * 7)), 1 - Math.exp(-6 * dt)); else P.vel.multiplyScalar(Math.exp(-7 * dt)); if (P.landed && d.y > 8) P.landed = false; }
 
-  if (G.sim) G.simu.fly(dt, i, old);
+  if (G.sim) G.simu.fly(dt, i, old); wall(P, D, dt);
   P.pos.addScaledVector(P.vel, dt); for (const e of G.enemies) { if (e.kind === 'wisp' || e.kind === 'ace') continue; const x = P.pos.x - e.pos.x, z = P.pos.z - e.pos.z, D = Math.hypot(x, z) || 1, r = e.kind === 'jang' ? e.radius + 7 : 12.5; if (D < r && Math.abs(P.pos.y - e.pos.y) < (e.kind === 'jang' ? 24 : 13)) { const nx = x / D, nz = z / D, vn = P.vel.x * nx + P.vel.z * nz; P.pos.x += nx * (r - D); P.pos.z += nz * (r - D); if (vn < 0) { P.vel.x -= nx * vn; P.vel.z -= nz * vn; } } }
   const sp = P.vel.length(), hit = W.collide(P.pos, P.vel, 5.6, FEET, dt);
   if (hit && hit.v > 24) { W.damageBuilding(hit.b, hit.v * (hit.b.top < 16 ? 30 : 6)); P.hurt(hit.v * .05, a3.copy(hit.n).negate(), 'missile'); for (let k = 0; k < 9; k++) G.fx.dust(P.pos.x - hit.n.x * 5, P.pos.y + (Math.random() - .5) * 14, P.pos.z - hit.n.z * 5, 8); G.audio.play('crash', { gain: 1 }); }
@@ -91,7 +96,7 @@ function move(dt) {
   // one gauge: boosters burn it, and it comes back whenever they rest, faster on the ground
   const cost = P.boosting ? (P.landed ? hull ? i.boost ? 3 : .2 : 3 - P.cruise : 4.2) : !P.landed && i.up ? 1.6 : 0; P.rest = cost ? 0 : P.rest + dt; P.prop = G.clamp(P.prop + (cost ? -cost : P.rest > .4 ? P.landed ? 38 : 15 : 0) * dt, 0, 100); if (P.prop <= 0 && !P.dry) { P.dry = true; G.hud.alert('부스트 소진. 잠시 놓으면 회복'); G.audio.play('liftFail', { gain: .5 }); } if (P.prop > 18) P.dry = false;
   G.audio.loop('lift', P.landed ? .25 : 1, 0);
-  const u = P.boosting ? 1 : P.landed ? 0 : i.up ? .7 : any ? .35 : .1; P.thr = G.damp(P.thr, u, 9, dt); G.audio.loop('thrust', P.thr * .9); G.audio.loop('wind', G.orbit.on ? G.orbit.heat.value : G.clamp(sp / 190, 0, 1)); G.audio.loop('servo', G.clamp(Math.abs(P.yr) * .5 + Math.abs(P.pr) * .45 + (P.mel >= 0 ? .8 : 0), 0, 1));
+  const u = P.boosting ? 1 : P.landed ? 0 : i.up ? .7 : P.flr ? .8 : any ? .35 : .1; P.thr = G.damp(P.thr, u, 9, dt); G.audio.loop('thrust', P.thr * .9); G.audio.loop('wind', G.orbit.on ? G.orbit.heat.value : G.clamp(sp / 190, 0, 1)); G.audio.loop('servo', G.clamp(Math.abs(P.yr) * .5 + Math.abs(P.pr) * .45 + (P.mel >= 0 ? .8 : 0), 0, 1));
 }
 
 function arms(dt) {

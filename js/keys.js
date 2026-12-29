@@ -3,7 +3,7 @@
 const G = window.G, X = G.keys = {};
 /* id: [section, what it does, default key] */
 const A = X.A = {
-  fwd: ['이동', '앞으로', 'KeyW'], back: ['이동', '뒤로', 'KeyS'], left: ['이동', '왼쪽', 'KeyA'], right: ['이동', '오른쪽', 'KeyD'], up: ['이동', '점프, 상승', 'Space'], down: ['이동', '하강, 착지. 짧게 누르면 땅까지 하강', 'ControlLeft'], boost: ['이동', '짧게 누르면 회피, 누르고 있으면 급가속. 탑승기 위에서는 초고속 비행', 'ShiftLeft'], morph: ['이동', 'SWIFT 변형', 'Tab'],
+  fwd: ['이동', '앞으로', 'KeyW'], back: ['이동', '뒤로', 'KeyS'], left: ['이동', '왼쪽', 'KeyA'], right: ['이동', '오른쪽', 'KeyD'], up: ['이동', '점프, 상승', 'Space'], down: ['이동', '하강, 착지. 급가속과 같이 누르면 급강하해 옥상을 뚫음', 'ControlLeft'], boost: ['이동', '짧게 누르면 회피, 누르고 있으면 급가속. 탑승기 위에서는 초고속 비행', 'ShiftLeft'], morph: ['이동', 'SWIFT 변형', 'Tab'],
   heavy: ['전투', '차지샷. 누르고 있다가 놓기', 'KeyQ'], melee: ['전투', '광선검 꺼내기, 넣기', 'KeyF'], guard: ['전투', '막기. 쉴드로, 없으면 꺼내 든 광선검으로', 'KeyT'], reload: ['전투', '재장전', 'KeyR'], w1: ['전투', '주무장 1', 'Digit1'], w2: ['전투', '주무장 2', 'Digit2'], opt: ['전투', '보조 무장', 'Digit3'], under: ['전투', '원격 포대 (SWIFT)', 'Digit4'], flare: ['전투', '교란탄', 'KeyG'], ciws: ['전투', '헤드 발칸. 가까운 미사일은 자동 요격', 'KeyB'], fix: ['전투', '응급 수리. 착지해 멈춘 상태', 'KeyH'],
   sup: ['전투', '궤도 지원 사격 (지상)', 'KeyU'],
   hatch: ['행동과 시점', '조종석 해치 열고 닫기', 'KeyO'], wheel: ['행동과 시점', '빠른 명령. 누르고 있는 동안 고르기', 'Digit5'],
