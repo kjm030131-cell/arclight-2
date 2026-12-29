@@ -5,11 +5,16 @@ const MAX = 2600, v = new T.Vector3();
 class Pool {
   constructor(add) {
     this.p = []; this.g = new T.InstancedBufferGeometry(); this.g.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, -1, 0, 1, 1, 0, -1, 1, 0], 3));
-    this.a = new Float32Array(MAX * 4); this.c = new Float32Array(MAX * 4); this.k = new Float32Array(MAX * 2);
-    for (const [n, a, s] of [['aP', this.a, 4], ['aC', this.c, 4], ['aK', this.k, 2]]) { const b = new T.InstancedBufferAttribute(a, s); b.setUsage(T.DynamicDrawUsage); this.g.setAttribute(n, b); }
-    this.m = new T.Mesh(this.g, new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: add ? T.AdditiveBlending : T.NormalBlending, uniforms: { uN: { value: G.noiseTex }, uClear: { value: add ? 0 : 1 }, uK: { value: 1 } },
-      vertexShader: 'uniform float uClear;attribute vec4 aP,aC;attribute vec2 aK;varying vec2 vU;varying vec4 vC;varying vec2 vK;void main(){vU=position.xy;vC=aC;vK=aK;float c=cos(aK.x),s=sin(aK.x);vec4 p=modelViewMatrix*vec4(aP.xyz,1.);float S=aP.w; if(S<1.&&uClear<.5&&aK.y<.5) S=min(S,max(.03,-p.z*.016)); p.xy+=mat2(c,s,-s,c)*position.xy*S;float z=-p.z;vC.a*=smoothstep(1.,7.,z);if(uClear>.5){vec4 o=modelViewMatrix*vec4(aP.xyz,1.);vC.a*=smoothstep(aP.w*.8+4.,aP.w*1.6+34.,-o.z);float off=length(o.xy)/max(-o.z,.1);vC.a*=mix(mix(mix(.1,.7,smoothstep(26.,80.,-o.z)),1.,smoothstep(.16,.6,off)),1.,smoothstep(170.,420.,-o.z));}gl_Position=projectionMatrix*p;}',
-      fragmentShader: 'varying vec2 vU,vK;varying vec4 vC;uniform sampler2D uN;uniform float uK;void main(){float d=length(vU);if(d>1.)discard;float a;if(vK.y<.5)a=pow(1.-d,2.);else if(vK.y<1.5){float n=texture2D(uN,vU*.22+vK.x*.37).r;a=smoothstep(0.,.55,(1.-d)*(.35+n*1.2)-(.12+.3*(1.-vC.a)));}else a=smoothstep(.12,0.,abs(d-.86));gl_FragColor=vec4(vC.rgb*uK,a*vC.a);}' }));
+    this.a = new Float32Array(MAX * 4); this.c = new Float32Array(MAX * 4); this.k = new Float32Array(MAX * 3);
+    for (const [n, a, s] of [['aP', this.a, 4], ['aC', this.c, 4], ['aK', this.k, 3]]) { const b = new T.InstancedBufferAttribute(a, s); b.setUsage(T.DynamicDrawUsage); this.g.setAttribute(n, b); }
+    this.m = new T.Mesh(this.g, new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: add ? T.AdditiveBlending : T.NormalBlending, uniforms: { uN: { value: G.noiseTex }, uClear: { value: add ? 0 : 1 }, uK: { value: 1 }, uL: { value: new T.Vector3(.3, .8, .4) } },
+      vertexShader: `uniform float uClear;attribute vec4 aP,aC;attribute vec3 aK;varying vec2 vU,vW;varying vec4 vC;varying vec3 vK;void main(){vU=position.xy;vC=aC;vK=aK;float c=cos(aK.x),s=sin(aK.x);vec4 p=modelViewMatrix*vec4(aP.xyz,1.);float S=aP.w; if(S<1.&&uClear<.5&&aK.y<.5) S=min(S,max(.03,-p.z*.016)); vW=mat2(c,s,-s,c)*position.xy; p.xy+=vW*S;float z=-p.z;vC.a*=smoothstep(1.,7.,z);if(uClear>.5){vec4 o=modelViewMatrix*vec4(aP.xyz,1.);vC.a*=smoothstep(aP.w*.8+4.,aP.w*1.6+34.,-o.z);float off=length(o.xy)/max(-o.z,.1);vC.a*=mix(mix(mix(.1,.7,smoothstep(26.,80.,-o.z)),1.,smoothstep(.16,.6,off)),1.,smoothstep(170.,420.,-o.z));}gl_Position=projectionMatrix*p;
+       /* a puff that meets the ground is not cut by it */ if(aK.y>.5){vec4 q=projectionMatrix*vec4(p.xy,p.z+min(S*.75,z*.5),1.);gl_Position.z=q.z/q.w*gl_Position.w;}}`,
+      fragmentShader: `varying vec2 vU,vW;varying vec3 vK;varying vec4 vC;uniform sampler2D uN;uniform float uK,uClear;uniform vec3 uL;void main(){float d=length(vU);if(d>1.)discard;float a;vec3 c=vC.rgb*uK;if(vK.y<.5)a=pow(1.-d,2.);else if(vK.y<1.5){
+       vec2 o=vec2(vK.x*.37,vK.x*.71);float n=texture2D(uN,vU*.19+o).r*.62+texture2D(uN,vU*.47-o.yx+vK.z*.05).r*.38; float m=1.-d*d*.9+(n-.5)*1.9; float e=vK.z;
+       if(uClear<.5){a=smoothstep(.18+e*.55,.62+e*.5,m)*smoothstep(1.,.72,d);float h=smoothstep(.45+e*.35,1.25+e*.3,m);c*=mix(vec3(.62,.30,.16),vec3(1.12,1.04,1.),h)*(.45+.85*h);}
+       else{a=smoothstep(.14+e*.5,.78+e*.42,m)*smoothstep(1.,.7,d);vec2 l=uL.xy; float n2=texture2D(uN,vU*.19+o+vec2(dot(l,vec2(cos(vK.x),-sin(vK.x))),dot(l,vec2(sin(vK.x),cos(vK.x))))*.028).r;c*=clamp(.86+(n-.5)*.7+(n-n2)*2.6+dot(vW,l)*.5,.32,1.9);}
+      }else a=smoothstep(.12,0.,abs(d-.86));gl_FragColor=vec4(c,a*vC.a);}` }));
     this.m.frustumCulled = false; this.m.renderOrder = add ? 6 : 5;
   }
   add(o) { if (this.p.length >= MAX) this.p.shift(); o.t = 0; o.r = o.r ?? Math.random() * 6; this.p.push(o); }
@@ -19,7 +24,7 @@ class Pool {
       const o = l[i]; o.t += dt; if (!(o.t < o.life)) continue; l[n] = o;
       const k = o.t / o.life; if (o.drag) { const e = Math.exp(-o.drag * dt); o.vx *= e; o.vy *= e; o.vz *= e; } o.vy += (o.g || 0) * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.z += o.vz * dt; o.r += (o.w || 0) * dt;
       const s = o.s0 + (o.s1 - o.s0) * (1 - (1 - k) ** 2), a = o.a * (k < .08 ? k / .08 : 1 - (k - .08) / .92) , h = o.cool ? Math.max(.05, 1 - k * o.cool) : 1;
-      this.a.set([o.x, o.y, o.z, s], n * 4); this.c.set([o.c[0] * h, o.c[1] * h * (o.cool ? h : 1), o.c[2] * h * (o.cool ? h * h : 1), a], n * 4); this.k.set([o.r, o.k || 0], n * 2); n++;
+      this.a.set([o.x, o.y, o.z, s], n * 4); this.c.set([o.c[0] * h, o.c[1] * h * (o.cool ? h : 1), o.c[2] * h * (o.cool ? h * h : 1), a], n * 4); this.k.set([o.r, o.k || 0, k], n * 3); n++;
     }
     l.length = n; this.g.instanceCount = n; for (const k of ['aP', 'aC', 'aK']) { const b = this.g.attributes[k]; b.clearUpdateRanges(); b.addUpdateRange(0, n * b.itemSize); b.needsUpdate = true; }
   }
@@ -81,6 +86,7 @@ F.collapse = b => { for (let i = 0; i < 46; i++) F.dust(b.x + R(-.7, .7) * b.w, 
 F.beam = (i, a, b, r, c, o = 1) => { const m = F.beams[i]; m.visible = true; m.ttl = .05; m.position.copy(a); m.lookAt(b); m.scale.set(r, r, a.distanceTo(b)); m.core.material.color.setRGB(c[0] * .6 + 3 * o, c[1] * .6 + 3 * o, c[2] * .6 + 3 * o); m.halo.material.color.setRGB(...c); m.core.material.opacity = o; m.halo.material.opacity = o * .4; };
 const M = new T.Matrix4(), Qn = new T.Quaternion(), S = new T.Vector3(), Z = new T.Vector3(0, 0, 1), col = new T.Color();
 F.update = (dt, cam) => {
+  F.smoke.m.material.uniforms.uL.value.copy(G.world.sunAt).normalize().transformDirection(cam.matrixWorldInverse);
   F.fire.update(dt); F.smoke.update(dt); wreck(dt); bits(dt); ribbons(dt, cam.position);
   for (const l of F.lights) l.intensity = l.intensity < 1 ? 0 : l.intensity * Math.exp(-l.userData.k * dt);
   for (const b of F.beams) if (b.visible && (b.ttl -= dt) < 0) b.visible = false;

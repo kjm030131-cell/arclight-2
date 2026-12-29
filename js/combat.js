@@ -23,7 +23,7 @@ function bolts(dt) {
     }
     if (!hit && w && w.t <= L) { hit = t2.copy(s.p).addScaledVector(d, w.t).clone(); if (w.b) { W().damageBuilding(w.b, s.dmg * (s.own ? 1.2 : 2), hit); G.fx.dust(hit.x, hit.y, hit.z, 5, [.2, .19, .18]); } else if (!G.korea.on) for (let k = 0; k < 7; k++) G.fx.spray(hit.x, 1.8, hit.z, 5); if (!s.boom) G.scar(w, hit, s.own ? 1.5 + Math.min(3.4, s.dmg * .022) : 2.1); }
     if (s.boom && (hit || s.life < 0)) { const at = hit || s.p; C.blast(at, s.boom, s.dmg * .7, s.near, s.kind === 'orb' ? [3, 1.6, 4.6] : null); if (hit && w && w.b) W().damageBuilding(w.b, s.dmg * 2); G.shots.splice(i, 1); continue; }
-    if (hit) { G.fx.flash(hit, 5 + s.w * 6, s.c.map(x => x * 1.6), .12); G.fx.sparks(hit, 12, s.c.map(x => x * 1.4), 30); G.fx.light(hit, new T.Color(...s.c).multiplyScalar(.3), 240, 12); G.audio.play('hit', { pos: hit, gain: .7, rate: R(.8, 1.2) }); }
+    if (hit) { G.fx.impact(hit, d, s.c, s.w, s.own); G.fx.light(hit, new T.Color(...s.c).multiplyScalar(.3), 240, 12); G.audio.play('hit', { pos: hit, gain: .7, rate: R(.8, 1.2) }); }
     if (hit || s.life < 0) G.shots.splice(i, 1); else s.p.addScaledVector(s.v, dt);
   }
 }
@@ -167,7 +167,7 @@ class Enemy {
     if (P.alive && G.phase === 'fight' && this.mode !== 'duel') kind === 'jang' ? this.bossFire(dt, t1.copy(P.pos).sub(this.pos), D) : this.fire(dt, D);
   }
   muz() { return this.m.muzzle ? this.m.muzzle.getWorldPosition(V()) : this.pos.clone().addScaledVector(G.fwd(this.yaw, this.pitch), 3); }
-  shoot(sp, err, dmg, w) { const p = this.muz(), P = G.player, d = P.pos.distanceTo(p), w8 = G.wing && G.wing.mark(this), dir = (w8 ? w8.pos.clone().addScaledVector(w8.vel, d / sp) : P.pos.clone().addScaledVector(P.vel, d / sp * R(.82, 1.06))).add(new T.Vector3(R(-1, 1), R(-1, 1), R(-1, 1)).multiplyScalar(d * err)).sub(p).normalize(); C.bolt({ p, v: dir.multiplyScalar(sp), dmg: dmg * G.diff.dmg, w, len: 20, c: this.kind === 'wisp' ? [4, .55, .5] : [4, 1.1, .3], life: 2.6 }); this.recoil = 1; G.fx.flash(p, 3.4, [5, 1.8, .5], .08, this.vel); G.audio.play('raiderShot', { pos: this.pos, gain: .8, rate: R(.9, 1.1) }); }
+  shoot(sp, err, dmg, w) { const p = this.muz(), P = G.player, d = P.pos.distanceTo(p), w8 = G.wing && G.wing.mark(this), dir = (w8 ? w8.pos.clone().addScaledVector(w8.vel, d / sp) : P.pos.clone().addScaledVector(P.vel, d / sp * R(.82, 1.06))).add(new T.Vector3(R(-1, 1), R(-1, 1), R(-1, 1)).multiplyScalar(d * err)).sub(p).normalize(); C.bolt({ p, v: dir.multiplyScalar(sp), dmg: dmg * G.diff.dmg, w, len: 20, c: this.kind === 'wisp' ? [4, .55, .5] : [4, 1.1, .3], life: 2.6 }); this.recoil = 1; G.fx.flash(p, 2.4, [5, 1.8, .5], .07, this.vel); G.fx.muzzle(p, dir.clone().normalize(), 'shot', w > .5 ? 1.2 : .7, this.vel); G.audio.play('raiderShot', { pos: this.pos, gain: .8, rate: R(.9, 1.1) }); }
   fire(dt, D) {
     const w = this.kind === 'wisp'; this.fireT -= dt; if (this.burst > 0) { this.threat = 3; if ((this.bT -= dt) < 0) { this.burst--; this.bT = w ? .16 : .3; this.shoot(w ? 380 : 560, G.diff.err, w ? 3 : 8, w ? .24 : .5); } return; }
     if (this.nx === undefined) this.nx = !w && Math.random() < .3 ? 'msl' : 'gun'; const see = D < 520 && (this.fireT > 1.3 || (this.look = (this.look || 0) - dt) > 0 ? this.seen : (this.look = .2, this.seen = W().los(this.muz(), G.player.pos))); this.threat = !see ? 1 : this.fireT < (this.nx === 'msl' ? 1.1 : .5) ? 3 : this.fireT < 1.3 ? 2 : 1;

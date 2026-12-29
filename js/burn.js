@@ -64,7 +64,7 @@ B.run = (rig, o, dt) => {
       if (live && !f.off && !f.dead && !f.mute && !(mo > .4 && D.noJet && D.noJet.includes(i))) { if (mo > .4) t = f.kind === 'main' ? th : 0; else { e.copy(f.d).applyQuaternion(f.host.quaternion); const c = -w.dot(e); t = cl((c - .07) * (f.kind === 'sole' ? 1.35 : 1.9), 0, 1); } }
       f.k += (t - f.k) * (t > f.k ? up : dn);
     }
-    const v = f.k; if (f.glow) f.glow.color.setRGB(.05 + v * .9, .08 + v * 1.5, .1 + v * 2.2); f.visible = v > .03; if (!f.visible) continue; f.u.value = Math.min(1, v * 1.25) * (.9 + .1 * g); f.scale.set(.82 + v * .2, .82 + v * .2, Math.max(.05, (.18 + .82 * v) * (.92 + .16 * Math.random())));
+    const v = f.k; if (f.glow) f.glow.color.setRGB(.05 + v * .9, .08 + v * 1.5, .1 + v * 2.2); f.visible = v > .03; if (!f.visible) continue; if (v > .35 && f.r !== 0) { const e9 = f.matrixWorld.elements; G.post.heat({ x: e9[12] + e9[8] * -0, y: e9[13], z: e9[14] }, 2.2 + v * 1.6, v * .8); } f.u.value = Math.min(1, v * 1.25) * (.9 + .1 * g); f.scale.set(.82 + v * .2, .82 + v * .2, Math.max(.05, (.18 + .82 * v) * (.92 + .16 * Math.random())));
   }
 };
 })();
