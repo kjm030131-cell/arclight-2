@@ -88,6 +88,7 @@ const holoOf = mech => { const id = mech.root.uuid + (mech.kitKey || ''); if (ba
     g.userData.y0 = b.min.y; g.userData.h = b.max.y - b.min.y; for (const n in keep) if (keep[n]) Array.isArray(keep[n]) ? keep[n].forEach((v, i) => mech[n][i].copy(v)) : mech[n].copy(keep[n]); }
   g.userData.L = L; g.visible = false; K.slot.add(g); return bank[id] = g; };
 const _c = new T.Color(), tint = f => f > .6 ? _c.setRGB(.62, .88, 1) : f > .28 ? _c.setRGB(1, .55, .16) : _c.setRGB(1, .14, .08);
+K.prep = () => holoOf(G.player.mech);
 const hologram = (bo) => { const P = G.player, h = holoOf(P.mech); if (holo !== h) { if (holo) holo.visible = false; holo = h; } h.visible = bo >= 2 && (rise > .8 || K.wt < 3.9); if (!h.visible) return; if (h.userData.S) h.userData.S.visible = !!P.mech.shield?.visible; for (const p in hc) { const f = P.frac(p); hc[p].uniforms.c.value.copy(tint(f)); hc[p].uniforms.a.value = f <= 0 ? .18 + .14 * Math.sin(G.time * 9) : bo >= 4 ? 1 : .5; }
   // on the left glass it lies almost flat against the screen, in the free column beside the list; on the welcome it stands on the ring that is drawn for it
   const w = K.wt < 3.9 ? 1 - ease((K.wt - 3.1) / .8) : 0, { h: tall, y0 } = h.userData; h.visible = h.visible && (w > 0 ? bo === 3 : bo >= 3 && G.av.L === 0);
