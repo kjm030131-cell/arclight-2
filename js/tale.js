@@ -14,6 +14,7 @@ const key = e => { if (!A.on) return; e.preventDefault(); e.stopImmediatePropaga
 const MAIL = {
   s11: '대피소에서 옆자리 할머니가 귤을 나눠 주셨어. 위에서 쿵쿵 울릴 때마다 다들 네 이야기를 했어. 이름은 모르면서.',
   s12: '친구가 그 열차에 탔대. 창밖으로 하얀 기체가 나란히 날아서 다 같이 손을 흔들었대. 혹시 봤어?',
+  s13: '선배가 거기 도서관에 있었대. 밖이 조용해지고 문이 열렸는데, 잔디밭이 그대로여서 다들 울었대.',
   m1: '뉴스 봤어. 인천 앞바다에 불빛이 떨어졌대. 밥은 먹고 다니는 거지?', m2: '오늘은 하늘이 맑아서 이클립스가 보였어. 손 흔들었는데 봤어?', m3: '어젯밤에 잠깐 전기가 들어왔어! 온 동네가 소리를 질렀어. 혹시 이거, 알고 있었어?', m4: '부산 친구가 유성을 엄청 많이 봤대. 다들 소원 빌었다는데, 나는 그냥 무사하라고만 빌었어.', m5: '설악산에 불이 번쩍였다고 난리야. 답장 늦어도 되니까 읽었다는 표시만 해 줘.', m6: '전기가 하루 종일 들어와. 이제 집에 올 수 있는 거야? 방은 그대로 있어.', s8: '대전에 떨어질 뻔한 불빛이 하늘에서 사라졌대. 누군가 막아 준 거라고 다들 그래.', s10: '이상한 꿈을 꿨어. 저 위에 있는 사람들이 전부 집에 돌아가는 꿈.' };
 let queue = [], wait = 0, news = 260; const PORT = [['오늘 밤, 유성우 예보가 있습니다. 창문을 닫고, 소원은 마음껏 비셔도 좋습니다.'], ['서해안 전력 제한이 밤 11시까지 이어집니다. 따뜻하게 입고 주무세요.'], ['정부는 궤도 전선에 투입된 것은 모두 무인기라고 거듭 밝혔습니다.']];
 A.after = id => { if (MAIL[id]) queue.push([SIS, MAIL[id], 6.5]); const k = G.stats.kills; if (k > 2) queue.push([TV, `어젯밤 관측된 유성은 모두 ${k}개였습니다.`, 5]); wait = 7; };
@@ -80,8 +81,19 @@ const more = [
     yield until(at(.46)); if (hp > 0) say(DR, '위에 계신 분, 고맙습니다. 아이들이 창가에 붙어서 떨어지질 않네요.', 4.2);
     yield until(at(.56)); if (hp > 0) { say(OP, '마지막 무리예요. 저격형이 섞여 있어요!', 3.4); goal('마지막 추격대 저지'); wave([['mang', 'gun', 620, 200, 70], ['mang', 'none', 420, -120, 50], ['wisp', 'none', 300, 80, 80], ['wisp', 'none', 330, -60, 100]]); }
     yield until(at(1)); if (hp <= 0) return 'lost'; S.bar = null; Z.dest = null; G.mission.way = null; goal(''); if (!clear()) { goal('남은 적 격파'); yield clear; goal(''); }
-    yield* talk(DR, '방호 구간에 들어왔습니다. 912명, 모두 무사합니다.', 4.4); yield* talk(OP, hp > 70 ? '유리창 하나 안 깨졌대요. 열차가 전조등을 세 번 깜빡였어요. 고맙다는 인사래요.' : '많이 긁혔지만 끝까지 달렸어요. 열차가 전조등을 세 번 깜빡였어요. 고맙다는 인사래요.', 5); } }
+    yield* talk(DR, '방호 구간에 들어왔습니다. 912명, 모두 무사합니다.', 4.4); yield* talk(OP, hp > 70 ? '유리창 하나 안 깨졌대요. 열차가 전조등을 세 번 깜빡였어요. 고맙다는 인사래요.' : '많이 긁혔지만 끝까지 달렸어요. 열차가 전조등을 세 번 깜빡였어요. 고맙다는 인사래요.', 5); } },
+  { id: 's13', w: 'earth', n: '도서관의 불빛', where: '순천향대학교', p: spot(126.9315, 36.7695, 150), lost: '도서관이 무너졌다. 학생들은 지하 통로로 빠져나왔다. 다시 도전할 수 있다', text: '아르고스 드론이 아산의 대학 캠퍼스 위로 흘러들었다. 학생 340명이 도서관 지하에 대피해 있다. 도서관을 지키고 구조 버스가 나갈 길을 열어라. 건물은 부서지니 조심해서 쏴라.', cr: 6000, *run() {
+    const X = G.campus, ST = '대피소 학생', [bx, bz] = X.lib, [px, pz] = X.plaza, [tx, tz] = X.stu, gl = (x, z) => K.land(x - K.ox, z - K.oz), B0 = { gx: bx, gz: bz, alt: gl(bx, bz) + 45 }, lib = () => X.state().find(s => s[0] === '향설도서관')?.[1], gone = () => { const s = lib(); return s === 'down' || s === 'falling' || s > .45; };
+    const near = (kind, role, d, up) => { const a = R(0, 6.28), x = bx + Math.sin(a) * d - K.ox, z = bz + Math.cos(a) * d - K.oz; G.roles.force = role; const e = G.combat.spawn(kind, V(x, Math.max(K.floor(x, z, 1e5) + 14, B0.alt + up), z)); G.roles.force = null; return e; };
+    let hp = 100, last = G.time, warn = 0; const care = () => { const n = Math.min(.1, G.time - last); last = G.time; let m = 0; for (const e of G.enemies) if (e.alive && Math.hypot(e.pos.x + K.ox - bx, e.pos.z + K.oz - bz) < 420) m += e.kind === 'wisp' ? .10 : .32; const s = lib(); hp = Math.max(0, hp - m * n); const v = Math.min(hp, 100 - (typeof s === 'number' ? s * 150 : 0)); if (v < 45 && !warn) { warn = 1; say(ST, '천장에서 먼지가 떨어져요. 그래도 다들 괜찮아요. 서로 손잡고 있어요.', 3.8); } S.bar = { t: `도서관 대피소 ${Math.max(0, Math.ceil(v))}%`, f: Math.max(0, v / 100) }; return v <= 0 || gone(); }, until = f => () => care() || f(), bad = () => hp <= 0 || gone();
+    mark(B0, '도서관'); say(OP, '학교예요. 수업 중에 경보가 울려서 340명이 도서관 지하로 내려갔어요.', 4.4); yield 4.6; say(ST, '여기 향설도서관이에요. 불은 껐고, 전화기 불빛만 켜고 있어요. 위에서 소리가 나요.', 4.8); goal('도서관으로 접근'); yield () => Math.hypot(P.pos.x + K.ox - bx, P.pos.z + K.oz - bz) < 700;
+    last = G.time; goal('도서관 위 드론 격추'); for (let i = 0; i < 5; i++) near('wisp', 'none', 240 + i * 30, 30 + i * 12); G.audio.warn('rwr2', .5, 0); yield until(clear); if (bad()) return 'lost';
+    say(OP, '언덕 쪽에서 검투기가 내려와요. 건물을 등지고 쏘게 두지 마세요. 잘못 맞으면 무너져요!', 4.4); goal('검투기를 도서관에서 떼어 내 격파'); near('mang', 'none', 420, 10); near('mang', 'guard', 460, 10); supply(); yield until(clear); if (bad()) return 'lost'; S.bar = null;
+    yield* talk(OP, '조용해졌어요. 학생회관 앞에 버스가 멈춰 있어요. 문이 쓰러진 구조물에 막혔대요.', 4.6); goal('학생회관 위에 멈춰 구조물 들어 올리기'); yield* hold({ gx: tx, gz: tz, alt: gl(tx, tz) + 55 }, 60, 7, '구조물 들어 올리기'); if (gone()) return 'lost';
+    say('버스 기사', '문 열렸습니다! 학생들 태우고 정문으로 나갑니다. 8분, 아니 5분이면 됩니다.', 4.4); mark({ ...B0 }, '도서관'); last = G.time; goal('버스가 나갈 때까지 하늘 지키기'); const boss = near('mang', 'none', 480, 30); boss.name = '추격대장'; boss.max = boss.hp *= 1.8; for (let i = 0; i < 3; i++) near('wisp', 'none', 300 + i * 40, 50); G.audio.warn('rwr2', .5, 0); yield until(clear); if (bad()) return 'lost'; S.bar = null; Z.dest = null; G.mission.way = null; yield 1; supply();
+    yield* talk(ST, '밖이 보여요. 잔디밭도, 나무도 그대로예요. ...위에 계신 분, 우리 사진 한 장만 찍어도 돼요?', 5.2); mark({ gx: px, gz: pz, alt: gl(px, pz) + 40 }, '잔디 광장'); S.free = true; goal('잔디 광장에 내려 인사하기'); yield () => P.landed && Math.hypot(P.pos.x + K.ox - px, P.pos.z + K.oz - pz) < 170; const lost = X.state().filter(s => s[1] === 'down' || s[1] === 'falling').length;
+    yield* talk(OP, lost ? `건물 ${lost}동이 무너졌지만 340명 모두 나왔어요. 건물은 다시 지으면 돼요.` : '340명, 모두 나왔어요. 무너진 건물도 하나 없어요. 내일도 수업이 있겠네요.', 5); } },
 ];
-for (const m of more) Object.assign(m.p, { n: m.n, k: 'sub', q: m, sp: m.w === 'space' }); S.QUESTS.push(...more);
+for (const m of more) Object.assign(m.p, { n: m.n, k: 'sub', q: m, sp: m.w === 'space' }); S.QUESTS.push(...more.filter(m => m.id !== 's13' || G.campus));
 S.show();
 })();
