@@ -2,6 +2,9 @@
 (() => {
 const T = window.THREE;
 const G = window.G = { time: 0, enemies: [], shots: [], quality: 'high', touch: false };
+/* three.js copies userData by writing it out as text, and a picture kept in there is packed as a whole PNG each time: 60 ms for one hit on the armour. Plain facts are copied, things are not */
+{ const plain = (v, d) => v === null || typeof v !== 'object' ? (typeof v === 'function' ? undefined : v) : v.isTexture || v.isMaterial || v.isObject3D || v.isBufferGeometry || v.isBufferAttribute || v instanceof Map || v instanceof Set || v instanceof Element || d > 5 ? undefined : ArrayBuffer.isView(v) ? undefined : Array.isArray(v) ? v.map(x => plain(x, d + 1) ?? null) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, plain(x, d + 1)]).filter(e => e[1] !== undefined));
+  for (const C of [T.Material, T.Object3D]) { const copy = C.prototype.copy; C.prototype.copy = function (o, ...a) { const u = o.userData; o.userData = {}; try { copy.call(this, o, ...a); } finally { o.userData = u; } this.userData = u ? plain(u, 0) || {} : {}; return this; }; } }
 
 G.clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 G.lerp = (a, b, t) => a + (b - a) * t;

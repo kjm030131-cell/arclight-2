@@ -9,12 +9,12 @@ K.geo = (x, z) => [(x / S + TX) / 1024 * 360 - 180, Math.atan(Math.sinh(Math.PI 
 const D = K.data = window.KOREA, have = new Set(D.tiles), sharp = new Set(D.sharp), key = (x, y) => x + y * 32;
 
 /* ---------- light and air shared by every surface ---------- */
-const U = K.u = { uSunD: null, uDayK: { value: 1 }, uLitK: { value: 0 }, uHaze: { value: 1 / 21000 }, uT: { value: 0 }, uFar: { value: 0 }, uRain: { value: 0 }, uTown: { value: null }, uLu: { value: null }, uTB: { value: 1 }, uTC: { value: new T.Vector2(1e9, 1e9) }, uTM: { value: new T.Vector2() }, uPort: { value: new T.Vector3(1e9, 1e9, 1) }, uCr: { value: Array.from({ length: 16 }, () => new T.Vector4(1e9, 1e9, 0, 0)) }, uCrN: { value: 0 } };
-const AIR = `uniform vec3 uSunD,uSunC,uZen,uHor,uHorB; uniform float uDay,uDayK,uLitK,uHaze,uT,uRain; uniform sampler2D uNoise;
+const U = K.u = { uSeaR: { value: new T.Vector3() }, uSunD: null, uDayK: { value: 1 }, uLitK: { value: 0 }, uHaze: { value: 1 / 21000 }, uT: { value: 0 }, uFar: { value: 0 }, uRain: { value: 0 }, uTown: { value: null }, uLu: { value: null }, uTB: { value: 1 }, uTC: { value: new T.Vector2(1e9, 1e9) }, uTM: { value: new T.Vector2() }, uPort: { value: new T.Vector3(1e9, 1e9, 1) }, uCr: { value: Array.from({ length: 16 }, () => new T.Vector4(1e9, 1e9, 0, 0)) }, uCrN: { value: 0 } };
+const AIR = `uniform vec3 uSeaR,uSunD,uSunC,uZen,uHor,uHorB; uniform float uDay,uDayK,uLitK,uHaze,uT,uRain; uniform sampler2D uNoise;
   vec3 airCol(vec3 d){ if(uDay<=0.) return vec3(.0075,.0085,.0125); vec2 a=normalize(d.xz+1e-4); vec3 h=mix(uHorB,uHor,pow(dot(a,normalize(uSunD.xz))*.5+.5,1.6)); return h*.93+uSunC*pow(max(dot(d,uSunD),0.),9.)*.03; }
   vec3 air(vec3 c,vec3 w){ vec3 r=w-cameraPosition; float l=length(r), H=2600., y0=max(cameraPosition.y,0.), y1=max(w.y,0.), dy=y1-y0; float od=abs(dy)<8.?exp(-y0/H):H*(exp(-y0/H)-exp(-y1/H))/dy; float f=1.-exp(-l*uHaze*od); return mix(c,airCol(r/l),clamp(f,0.,1.)); }`;
 const BEND = `vec2 bd=(modelMatrix*vec4(transformed,1.)).xz-cameraPosition.xz; transformed.y-=dot(bd,bd)/12742000.;`;
-const shared = s => { Object.assign(s.uniforms, { uSunD: G.world.u.uSunD, uSunC: G.world.u.uSunC, uZen: G.world.u.uZen, uHor: G.world.u.uHor, uHorB: G.world.u.uHorB, uDay: G.world.u.uDay, uNoise: G.world.u.uNoise, uDayK: U.uDayK, uLitK: U.uLitK, uHaze: U.uHaze, uT: U.uT, uRain: U.uRain, uTown: U.uTown, uLu: U.uLu, uTB: U.uTB, uTC: U.uTC, uTM: U.uTM, uPort: U.uPort, uCr: U.uCr, uCrN: U.uCrN }); }, PITS = f => f.replace('void main() {', 'uniform vec4 uCr[16]; uniform float uCrN;\nvoid main() { for(int i=0;i<16;i++){ if(float(i)>=uCrN) break; vec2 q=vW.xz-uCr[i].xy; if(dot(q,q)<uCr[i].z) discard; }');
+const shared = s => { Object.assign(s.uniforms, { uSeaR: U.uSeaR, uSunD: G.world.u.uSunD, uSunC: G.world.u.uSunC, uZen: G.world.u.uZen, uHor: G.world.u.uHor, uHorB: G.world.u.uHorB, uDay: G.world.u.uDay, uNoise: G.world.u.uNoise, uDayK: U.uDayK, uLitK: U.uLitK, uHaze: U.uHaze, uT: U.uT, uRain: U.uRain, uTown: U.uTown, uLu: U.uLu, uTB: U.uTB, uTC: U.uTC, uTM: U.uTM, uPort: U.uPort, uCr: U.uCr, uCrN: U.uCrN }); }, PITS = f => f.replace('void main() {', 'uniform vec4 uCr[16]; uniform float uCrN;\nvoid main() { for(int i=0;i<16;i++){ if(float(i)>=uCrN) break; vec2 q=vW.xz-uCr[i].xy; if(dot(q,q)<uCr[i].z) discard; }');
 
 /* ---------- ground: the picture, a water mask, and grain that appears as you come down to it ---------- */
 const groundMat = (tex, far) => {
@@ -66,6 +66,7 @@ const groundMat = (tex, far) => {
           vec3 lawnA=mix(vec3(.058,.074,.026),vec3(.088,.090,.038),n2)*(.8+.35*n1)*(.8+.4*n5)*(1.+.10*step(.5,fract(vP.x/18.))); float on=smoothstep(.5-cw,.5+cw,gf); g=mix(g,mix(pav,lawnA,on),pt); am=mix(am,.94,pt); }
         land=mix(land,g,am*nr); green*=1.-am*nr*.8; } } }`}
       gTilt=(vec2(texture2D(uNoise,vP*.093+vec2(.31,.3)).r,texture2D(uNoise,vP*.093+vec2(.3,.33)).r)-n3)*k3*mix(1.2,5.,green);
+      if(gWat>.9&&max(abs(vW.x-uSeaR.x),abs(vW.z-uSeaR.y))<uSeaR.z) discard; // the live surface lies here
       diffuseColor.rgb=mix(land,vec3(0.),gWat);
       gBody=mix(pic*.8,vec3(.006,.03,.045),.45); gGlow=vec3(0.);
       if(uLitK>.02){ // towns after dark: street lamps up close, a warm carpet from far off
