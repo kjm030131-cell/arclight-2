@@ -1,0 +1,7 @@
+def mv(m,q):lab[m]=g(q)
+P_,H_=g('pad'),g('pelvis')
+mv((lab==P_)&(fz<-.052)&(ax<.165),'chest');mv((lab==P_)&(ax<.155)&(y>.335)&(fz<-.03),'chest')
+mv((lab==H_)&(y<.05)&(ax>.034)&(ax<.098+(.068-y)*.571)&(fz>-.052)&(fz<np.where(ax>.093,.075,.049)),'thigh')
+mv((lab==g('thigh'))&(y<-.143),'shin');mv(((y+.143)**2+(fz+.001)**2<.037**2)&((lab==g('thigh'))|(lab==g('shin')))&(fz<.036),'shin')
+mv((lab==g('thigh'))&nav&(fz>.028)&(y<-.082)&(y>-.2),'shin')
+mv((lab==g('chest'))&(y<.158)&(ax<.09)&(fz<.05),'pelvis')

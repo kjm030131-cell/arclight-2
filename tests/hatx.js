@@ -1,0 +1,4 @@
+// the chest hatch from outside, closed, half and open. node hatx.js -> /tmp/hx_0..2.jpg
+(async()=>{const s=await require('./shot.js')({vp:{width:1000,height:760},keep:1});
+await s.p.evaluate(async()=>{await G.models.skin.set('arclight').ready;document.body.classList.add('study');document.querySelectorAll('body>*:not(canvas):not(script)').forEach(e=>{if(!e.querySelector('canvas'))e.style.display='none'});document.querySelector('[data-frame=arclight]').click();for(let i=0;i<30;i++)G.step(.045)});await s.p.waitForTimeout(2500);
+for(const [i,m] of [[0,0],[1,.72],[2,1]]){await s.p.evaluate(m=>{G.view='drone';G.wreck.m=m;for(let i=0;i<2;i++){G.step(.045);G.wreck.m=m}G.wreck.door(m);G.hangar.update(0,G.camera);const c=G.camera;c.position.set(3,2.6,-5.2);c.lookAt(0,1.4,0);c.fov=50;c.updateProjectionMatrix();c.updateMatrixWorld()},m);await s.snap('hx_'+i)}await s.done()})()

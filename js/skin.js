@@ -15,13 +15,22 @@ K.make = (id, A, B, o = {}) => {
   const s = sets[id], m = new T.MeshStandardMaterial({ map: s.tex, metalness: 1, roughness: 1, side: T.DoubleSide, envMapIntensity: 1.2 }), u = { uA: { value: new T.Color(1, 1, 1) }, uB: { value: new T.Color(1, 1, 1) }, uFine: { value: G.mat.gold.map }, uFineN: { value: G.fineN }, uGr: { value: G.noiseTex }, uWear: { value: 0 }, ...look(o) };
   if (A) u.uA.value.set(A).multiplyScalar(1.7); if (B) u.uB.value.set(B).multiplyScalar(9); m.userData = { skin: id, u };
   if (s.src.nrm) { m.normalMap = s.nrm ||= cut(id, s, s.src.pics.main[2], false, '#8080ff'); m.normalScale.set(.9, .9); }
+  if (s.src.pics.main[1]) { s.orm ||= cut(id, s, s.src.pics.main[1], false, '#ff9900'); m.roughnessMap = s.orm; }
   m.onBeforeCompile = c => { Object.assign(c.uniforms, u);
     c.vertexShader = 'varying vec3 vL; varying vec3 vM;\n' + c.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvL = position; vM = normal;');
     c.fragmentShader = HEAD + c.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
       vec3 sk = diffuseColor.rgb; float lu = dot(sk, vec3(.333)), arm = smoothstep(.09, .26, lu), brass = smoothstep(1.7, 2.6, sk.r / max(sk.b, .01)) * step(.02, lu); vec2 fu = bx(vL, normalize(vM)) * .23; vec3 fn = texture2D(uFine, fu).rgb;
       float dye = smoothstep(1.25, 1.7, sk.b / max(sk.r, .004)) * step(.012, lu); sk = mix(sk * mix(vec3(1.), uB, dye) * .8, sk * mix(uA, uP, patn(vL, normalize(vM))) * ${s.src.nrm ? ".68" : ".5"}, arm); sk *= mix(1., .3 + 1.05 * fn.g, .85); float wr = max(uWear, uAge); if (wr > .01) { float gr = texture2D(uGr, bx(vL, normalize(vM)) * .12 + .31).r + .25 * texture2D(uGr, bx(vL, normalize(vM)) * .53).r, eg = .86 - wr * .27, sc = smoothstep(eg, eg + .09, gr), rim = smoothstep(eg - .035, eg, gr) * (1. - sc); sk = mix(sk, sk * .1 + vec3(.012, .011, .01), sc * .9); sk = mix(sk, vec3(.4, .39, .37), rim * .55 * arm); arm *= 1. - sc; } if (!gl_FrontFacing) { sk *= .1; arm = 0.; } diffuseColor.rgb = sk;`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(mix(.52, .46, arm) + (.6 - lu) * .12 * arm - brass * .08, .2, 1.);')
-      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = mix(.62, .1, arm) + brass * .4;')
+      .replace('#include <roughnessmap_fragment>', `float roughnessFactor = clamp(mix(.52, .46, arm) + (.6 - lu) * .12 * arm - brass * .08, .2, 1.);
+#ifdef USE_ROUGHNESSMAP
+vec3 od = texture2D(roughnessMap, vRoughnessMapUv).rgb; roughnessFactor = clamp(mix(roughnessFactor, od.g * .92, .75), .16, 1.);
+#endif`)
+      .replace('#include <metalnessmap_fragment>', `float metalnessFactor = mix(.62, .1, arm) + brass * .4;
+#ifdef USE_ROUGHNESSMAP
+metalnessFactor = clamp(mix(metalnessFactor, od.b + .12, .6), 0., 1.);
+#endif`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>${s.src.glow ? `
+{ vec3 t0 = texture2D(map, vMapUv).rgb; float gl = smoothstep(1.8, 3.2, t0.g / max(t0.r, .015)) * smoothstep(1.5, 2.6, t0.b / max(t0.r, .015)) * smoothstep(.03, .14, t0.g); totalEmissiveRadiance += vec3(.18, 1., .92) * gl * 2.6; }` : ''}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       { vec2 e = texture2D(uFineN, fu).xy * 2. - 1.; vec3 q0 = dFdx(-vViewPosition), q1 = dFdy(-vViewPosition); vec2 s0 = dFdx(fu), s1 = dFdy(fu); vec3 q1p = cross(q1, normal), q0p = cross(normal, q0), t = q1p * s0.x + q0p * s1.x, b = q1p * s0.y + q0p * s1.y; float dt = max(dot(t, t), dot(b, b)), sc = dt == 0. ? 0. : inversesqrt(dt); normal = normalize(normal + (t * e.x + b * e.y) * sc * .55 * faceDirection); }`); };
   m.customProgramCacheKey = () => 'skin'; return m;
@@ -36,7 +45,7 @@ const read = async (id, S) => {
   for (const p of S.src.parts) for (let k = 0; k < p.l.length; k++) { const [nv, ni, lv, li] = p.l[k], W = new Uint8Array(nv * 16), I4 = new Uint8Array(ni * 4); D.decodeVertexBuffer(W, nv, 16, b.subarray(o, o + lv)); o += lv; D.decodeIndexBuffer(I4, ni, 4, b.subarray(o, o + li)); o += li;
     const q = new Uint16Array(W.buffer), h = new Int16Array(W.buffer), P = new Float32Array(nv * 3), N = new Int16Array(nv * 4), U = new Uint16Array(nv * 2), sx = (p.hi[0] - p.lo[0]) / 65535, sy = (p.hi[1] - p.lo[1]) / 65535, sz = (p.hi[2] - p.lo[2]) / 65535;
     for (let i = 0, a = 0, c = 0, d = 0; i < nv; i++, a += 8, c += 3, d += 4) { P[c] = p.lo[0] + q[a] * sx; P[c + 1] = p.lo[1] + q[a + 1] * sy; P[c + 2] = p.lo[2] + q[a + 2] * sz; U[i * 2] = q[a + 3]; U[i * 2 + 1] = q[a + 4]; N[d] = h[a + 5] * 32; N[d + 1] = h[a + 6] * 32; N[d + 2] = h[a + 7] * 32; }
-    const g = S.geo[p.n][k], I = new Uint32Array(I4.buffer); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(N, 4, true)); g.setAttribute('uv', new T.BufferAttribute(U, 2, true)); g.setIndex(new T.BufferAttribute(nv > 65535 ? I : new Uint16Array(I), 1)); if (p.n.startsWith('sh_')) lay(g, P); if (id === 'arclight' && p.n.startsWith('shin')) { const J = g.index.array; for (let i = 0; i < J.length; i += 3) if (P[J[i] * 3 + 1] > .36 && P[J[i + 1] * 3 + 1] > .36 && P[J[i + 2] * 3 + 1] > .36) J[i + 1] = J[i + 2] = J[i]; } g.setDrawRange(0, Infinity); g.computeBoundingSphere(); g.computeBoundingBox();
+    const g = S.geo[p.n][k], I = new Uint32Array(I4.buffer); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(N, 4, true)); g.setAttribute('uv', new T.BufferAttribute(U, 2, true)); g.setIndex(new T.BufferAttribute(nv > 65535 ? I : new Uint16Array(I), 1)); if (p.n.startsWith('sh_')) lay(g, P); g.setDrawRange(0, Infinity); g.computeBoundingSphere(); g.computeBoundingBox();
     if (performance.now() - t0 > 12) { await new Promise(r => setTimeout(r)); t0 = performance.now(); } }
   S.done = true;
 };

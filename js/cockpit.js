@@ -33,11 +33,11 @@ const wallMat = () => new T.ShaderMaterial({ side: T.BackSide, transparent: true
    vec2 bl=floor(vec2(az*ce*7.,el*9.)); float r2=h(bl*1.7+3.); float dead=step(1.-uDead,r2)*step(.24,front+h(bl)*.08), fk=step(.55,h(bl+floor(uT*(9.+h(bl+7.)*14.)))); float bad=max(dead*(.55+.45*fk),step(1.-uGl*.55,h(vec2(floor(el*70.),floor(uT*22.))))*step(.17,front));
    vec3 st=vec3(.03,.042,.05)*(.4+h(floor(vec2(az*260.,el*200.))+floor(uT*30.))); col3=mix(col3,st,bad*on); a=max(a,bad*on*.93);
    float rim=smoothstep(.55,1.25,abs(el))+smoothstep(.45,.9,front); col3+=vec3(.5,.03,.01)*uRed*rim*.30; a=max(a,uRed*rim*.28*on); gl_FragColor=vec4(col3,clamp(a,0.,1.));
-   if(uAp>-.5){ // the hatch: a rounded opening in the front of the shell, closed by an upper and a lower leaf
-    float fw=max(-d.z,.02), ap=max(uAp,0.), sh=clamp(1.+uAp*2.,0.,1.); vec2 c=d.xy/fw-vec2(0.,.075), b=vec2(1.281,.672), w2=abs(c)-b; float fr=length(max(w2,0.))+min(max(w2.x,w2.y),0.)-.14, leaf=abs(c.y)-ap*.88, px2=fwidth(c.y)+1e-4;
+   if(uAp>-.5){ // the hatch: a rounded opening in the front of the shell, tall, with cut corners, closed by a left and a right leaf
+    float fw=max(-d.z,.02), ap=max(uAp,0.), sh=clamp(1.+uAp*2.,0.,1.); vec2 c=d.xy/fw-vec2(0.,-.355), b=vec2(.55,1.095), w2=abs(c)-b; float fr=max(max(w2.x,w2.y),(w2.x+w2.y+.17)*.7071), leaf=abs(c.x)-ap*.62, px2=fwidth(c.x)+1e-4;
     float in2=(1.-smoothstep(-px2,px2,fr))*step(.03,-d.z), open=in2*(1.-smoothstep(-px2,px2,leaf));
     vec3 k=gl_FragColor.rgb; float lip=exp(-max(fr,0.)*20.)*(1.-in2)*step(.03,-d.z); k+=vec3(.10,.115,.12)*lip*(.25+ap)*sh; k=mix(k,vec3(.004),(1.-smoothstep(.0,.014,abs(fr-.014)))*sh);
-    float ed=exp(-max(leaf,0.)*50.)*in2, st=step(.5,fract((c.x+abs(c.y))*7.)); k=mix(k,mix(vec3(.012),vec3(.42,.20,.03),st)*(.25+.65*ap),in2*(1.-smoothstep(.055,.06,leaf))*step(.0,leaf)*smoothstep(.0,.12,ap)); k+=vec3(.5,.62,.7)*ed*.3*ap;
+    float ed=exp(-max(leaf,0.)*50.)*in2, st=step(.5,fract((c.y+abs(c.x))*7.)); k=mix(k,mix(vec3(.012),vec3(.42,.20,.03),st)*(.25+.65*ap),in2*(1.-smoothstep(.055,.06,leaf))*step(.0,leaf)*smoothstep(.0,.12,ap)); k+=vec3(.5,.62,.7)*ed*.3*ap;
     gl_FragColor=vec4(k,max(gl_FragColor.a,1.)*(1.-open)); } }` });
 
 K.init = () => {
