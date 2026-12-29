@@ -56,7 +56,8 @@ F.init = scene => {
 };
 F.light = (p, c, power, decay = 6) => { let l = F.lights.reduce((a, b) => b.intensity < a.intensity ? b : a); l.position.set(p.x, p.y, p.z); l.color.set(c); l.intensity = power; l.userData.k = decay; };
 F.sparks = (p, n = 10, c = [5, 2.6, .9], sp = 26) => { for (let i = 0; i < n; i++) F.fire.add({ x: p.x, y: p.y, z: p.z, vx: R(-sp, sp), vy: R(-sp * .4, sp), vz: R(-sp, sp), g: -26, drag: .8, life: R(.3, 1.1), s0: .35, s1: .08, a: 1, c, cool: .6 }); };
-F.flash = (p, s, c = [6, 4, 2.4], life = .1) => F.fire.add({ x: p.x, y: p.y, z: p.z, vx: 0, vy: 0, vz: 0, life, s0: s * .7, s1: s, a: 1, c });
+/* v: speed of whatever the flash sits on, so that it stays at the muzzle of a machine on the move */
+F.flash = (p, s, c = [6, 4, 2.4], life = .1, v = null) => F.fire.add({ x: p.x, y: p.y, z: p.z, vx: v ? v.x : 0, vy: v ? v.y : 0, vz: v ? v.z : 0, drag: 0, life, s0: s * .7, s1: s, a: 1, c });
 /* smoke is lit by the hour of the day */
 F.light0 = k => { F.smoke.m.material.uniforms.uK.value = k; };
 F.dust = (x, y, z, s = 8, c = [.10, .095, .09]) => F.smoke.add({ x, y, z, vx: R(-7, 7), vy: R(1, 7), vz: R(-7, 7), drag: .7, life: R(2, 4.5), s0: s * .4, s1: s * 1.6, a: .34, c, k: 1, w: R(-.3, .3) });

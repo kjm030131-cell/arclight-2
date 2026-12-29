@@ -20,13 +20,13 @@ D.Ace = class {
   shoot(err, d) {
     const F = this.F, p = this.muz(), l = P.pos.clone().addScaledVector(P.vel, d / F.bv * R(.6, 1.05)); l.y += 1.5; const a = l.sub(p).normalize(); this.recoil = F.rec;
     for (let i = 0; i < F.n; i++) { const v = a.clone().add(V(R(-1, 1), R(-1, 1), R(-1, 1)).multiplyScalar(err + F.sp)).normalize(); C.bolt({ p: p.clone(), v: v.multiplyScalar(Math.min(F.bv, 900) * .85), dmg: F.bd * .27 * this.K.dmg, w: F.bw, len: F.blen, c: BLUE, life: F.blife * 1.3 }); }
-    G.fx.flash(p, 1.8 + F.rec, BLUE, .07); G.audio.play('raiderShot', { pos: this.pos, gain: .85, rate: 1.1 * F.rate });
+    G.fx.flash(p, 1.8 + F.rec, BLUE, .07, this.vel); G.audio.play('raiderShot', { pos: this.pos, gain: .85, rate: 1.1 * F.rate });
   }
   weapons(dt, d, to, see) {
     const F = this.F, K = this.K, cd = dt / K.rate; this.gunT -= cd; this.hvT -= cd; this.msT -= cd; this.melT -= cd; this.threat = see ? 2 : 1;
     if (this.beam > 0) { this.beam -= dt; const p = this.muz(); G.fx.beam(0, p, p.clone().addScaledVector(this.bd, this.bl), 1 * Math.max(.1, this.beam / .4), BLUE, Math.max(.1, this.beam / .4)); }
     if (this.warn > 0) { // charge shot: it tracks you until the last quarter second, then the line is set
-      this.threat = 3; const p = this.muz(); this.warn -= dt; if (this.warn > .24) this.bd.lerp(P.pos.clone().setY(P.pos.y + 1.5).sub(p).normalize(), 1 - Math.exp(-9 * dt)).normalize(); if (Math.random() < dt * 40) G.fx.flash(p, R(1.5, 4), BLUE, .08);
+      this.threat = 3; const p = this.muz(); this.warn -= dt; if (this.warn > .24) this.bd.lerp(P.pos.clone().setY(P.pos.y + 1.5).sub(p).normalize(), 1 - Math.exp(-9 * dt)).normalize(); if (Math.random() < dt * 40) G.fx.flash(p, R(1.5, 4), BLUE, .08, this.vel);
       if (this.warn <= 0) { const w = G.world.ray(p, this.bd, 700, 3), L = this.bl = w ? w.t : 700, q = P.pos.clone().sub(p), s = G.clamp(q.dot(this.bd), 0, L), miss = q.addScaledVector(this.bd, -s).length(); this.beam = .4; this.recoil = 3; this.sv -= 1.5; this.hvT = R(6, 10); G.audio.play('lance', { pos: this.pos, gain: 1.2 }); G.fx.light(p, 0x9a7cff, 900, 7); if (w && w.b) G.world.damageBuilding(w.b, 400); if (miss < 6 && P.dashT <= .5) P.hurt(F.hv * .13 * K.dmg, this.bd.clone(), 'beam'); }
       return;
     }
@@ -35,7 +35,7 @@ D.Ace = class {
     if (this.melT < 0 && d < F.lun * 1.1) { this.lunge = 2.2; this.melT = R(6, 11) * (this.id === 'breakwater' ? .55 : 1); this.dir = G.pick(['h', 'r', 'v']); G.audio.play('talon', { pos: this.pos, gain: 1.2, rate: .8 }); G.hud.alert(G.sword.warn()); return; }
     if (this.hvT < 0 && d < F.hr * .9 && d > 40) { this.warn = Math.max(.95, F.ht * .95); this.bd.copy(to).normalize(); G.audio.play('chargeUp', { pos: this.pos, gain: .9 }); G.hud.alert('차지샷 조준 감지. 회피'); return; }
     if (this.msT < 0 && d > 60) { this.msT = R(8, 13); const n = Math.round(F.darts / 3); for (let i = 0; i < n; i++) C.missile(this.mid(), V(R(-50, 50), R(30, 70), R(-50, 50)), 135); G.audio.play('missile', { pos: this.pos, gain: 1.1 }); return; }
-    if (this.gunT < 0 && d < F.bv * F.blife * .8) { this.burst = F.dt > .6 ? (F.n > 1 ? 2 : 1) : G.pick([3, 4, 5]); this.bT = .28; this.gunT = R(1.1, 2.2); G.fx.flash(this.muz(), 2, BLUE, .25); }
+    if (this.gunT < 0 && d < F.bv * F.blife * .8) { this.burst = F.dt > .6 ? (F.n > 1 ? 2 : 1) : G.pick([3, 4, 5]); this.bT = .28; this.gunT = R(1.1, 2.2); G.fx.flash(this.muz(), 2, BLUE, .25, this.vel); }
   }
   update(dt) {
     const K = this.K, F = this.F, W = G.world, to3 = P.pos.clone().sub(this.pos), d3 = to3.length() || 1, to = to3.clone().setY(0), d = to.length() || 1; to.divideScalar(d); const sd = V(-to.z, 0, to.x), fl = Math.max(-7, W.floor(this.pos.x, this.pos.z, this.pos.y - FEET)), live = D.live && !this.over && P.alive, old = this.vel.clone();

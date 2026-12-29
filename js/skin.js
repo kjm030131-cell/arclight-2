@@ -1,13 +1,13 @@
-// skin.js : sculpted armour for the articulated rig. The mesh comes from skin/<id>.js, already cut at the joints, with three levels of detail
+// skin.js : sculpted armour for the articulated rig. The mesh comes from skin/<id>.js, already cut at the joints, with several levels of detail
 (() => {
-const T = window.THREE, G = window.G, X = G.models, K = X.skin = {}, FAR = [0, 70, 260], sets = {};
+const T = window.THREE, G = window.G, X = G.models, K = X.skin = {}, sets = {};
 const HEAD = `varying vec3 vL; varying vec3 vM; uniform vec3 uA, uB; uniform sampler2D uFine, uFineN, uGr; uniform float uWear;
 vec2 bx(vec3 p, vec3 n) { n = abs(n); return n.x > n.y && n.x > n.z ? p.zy : n.y > n.z ? p.xz : p.xy; }\n`;
 /* one painted surface: the picture gives colour and wear, its brightness tells armour from machinery, and shut lines are laid over it at true scale */
 K.make = (id, A, B) => {
   const s = sets[id], m = new T.MeshStandardMaterial({ map: s.tex, metalness: 1, roughness: 1, side: T.DoubleSide, envMapIntensity: 1.2 }), u = { uA: { value: new T.Color(1, 1, 1) }, uB: { value: new T.Color(1, 1, 1) }, uFine: { value: G.mat.gold.map }, uFineN: { value: G.fineN }, uGr: { value: G.noiseTex }, uWear: { value: 0 } };
   if (A) u.uA.value.set(A).multiplyScalar(1.7); if (B) u.uB.value.set(B).multiplyScalar(9); m.userData = { skin: id, u };
-  if (s.src.nrm) { m.normalMap = s.nrm ||= pic(`skin/${id}-n.jpg`); m.normalScale.set(.9, .9); }
+  if (s.src.nrm) { m.normalMap = s.nrm ||= cut(id, s, s.src.pics.main[2], false, '#8080ff'); m.normalScale.set(.9, .9); }
   m.onBeforeCompile = c => { Object.assign(c.uniforms, u);
     c.vertexShader = 'varying vec3 vL; varying vec3 vM;\n' + c.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvL = position; vM = normal;');
     c.fragmentShader = HEAD + c.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
@@ -19,19 +19,30 @@ K.make = (id, A, B) => {
       { vec2 e = texture2D(uFineN, fu).xy * 2. - 1.; vec3 q0 = dFdx(-vViewPosition), q1 = dFdy(-vViewPosition); vec2 s0 = dFdx(fu), s1 = dFdy(fu); vec3 q1p = cross(q1, normal), q0p = cross(normal, q0), t = q1p * s0.x + q0p * s1.x, b = q1p * s0.y + q0p * s1.y; float dt = max(dot(t, t), dot(b, b)), sc = dt == 0. ? 0. : inversesqrt(dt); normal = normalize(normal + (t * e.x + b * e.y) * sc * .55 * faceDirection); }`); };
   m.customProgramCacheKey = () => 'skin'; return m;
 };
-const open = async (id, S) => {
-  const raw = Uint8Array.from(atob(S.src.data), c => c.charCodeAt(0)), buf = await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); S.src.data = null; let o = 0; const take = (C, n) => { const a = new C(buf.slice(o, o + n * C.BYTES_PER_ELEMENT)); o += n * C.BYTES_PER_ELEMENT; return a; };
-  for (const p of S.src.parts) p.l.forEach(([nv, ni], k) => { const q = take(Uint16Array, nv * 3), uv = take(Uint16Array, nv * 2), ix = take(Uint16Array, ni), nr = take(Int8Array, nv * 3), P = new Float32Array(nv * 3); for (let i = 0; i < nv * 3; i++) { const c = i % 3; P[i] = p.lo[c] + q[i] / 65535 * (p.hi[c] - p.lo[c]); }
-    const g = S.geo[p.n][k]; g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(nr, 3, true)); g.setAttribute('uv', new T.BufferAttribute(uv, 2, true)); g.setIndex(new T.BufferAttribute(ix, 1)); g.setDrawRange(0, Infinity); g.computeBoundingSphere(); g.computeBoundingBox(); }); S.done = true;
+const read = async (id, S) => {
+  const raw = await roll(id, S)(...S.src.geo);
+  const b = new Uint8Array(await new Response(raw.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()), D = G.unpack; let o = 0, t0 = performance.now();
+  for (const p of S.src.parts) for (let k = 0; k < p.l.length; k++) { const [nv, ni, lv, li] = p.l[k], W = new Uint8Array(nv * 16), I4 = new Uint8Array(ni * 4); D.decodeVertexBuffer(W, nv, 16, b.subarray(o, o + lv)); o += lv; D.decodeIndexBuffer(I4, ni, 4, b.subarray(o, o + li)); o += li;
+    const q = new Uint16Array(W.buffer), h = new Int16Array(W.buffer), P = new Float32Array(nv * 3), N = new Int16Array(nv * 4), U = new Uint16Array(nv * 2), sx = (p.hi[0] - p.lo[0]) / 65535, sy = (p.hi[1] - p.lo[1]) / 65535, sz = (p.hi[2] - p.lo[2]) / 65535;
+    for (let i = 0, a = 0, c = 0, d = 0; i < nv; i++, a += 8, c += 3, d += 4) { P[c] = p.lo[0] + q[a] * sx; P[c + 1] = p.lo[1] + q[a + 1] * sy; P[c + 2] = p.lo[2] + q[a + 2] * sz; U[i * 2] = q[a + 3]; U[i * 2 + 1] = q[a + 4]; N[d] = h[a + 5] * 32; N[d + 1] = h[a + 6] * 32; N[d + 2] = h[a + 7] * 32; }
+    const g = S.geo[p.n][k], I = new Uint32Array(I4.buffer); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(N, 4, true)); g.setAttribute('uv', new T.BufferAttribute(U, 2, true)); g.setIndex(new T.BufferAttribute(nv > 65535 ? I : new Uint16Array(I), 1)); g.setDrawRange(0, Infinity); g.computeBoundingSphere(); g.computeBoundingBox();
+    if (performance.now() - t0 > 12) { await new Promise(r => setTimeout(r)); t0 = performance.now(); } }
+  S.done = true;
 };
 /* rigs are built at once with empty shapes, and the shapes fill in when the file has been read */
-K.set = id => { if (sets[id]) return sets[id]; const src = window.SKINS[id], S = sets[id] = { src, geo: {}, tex: src.pbr ? new T.Texture() : new T.TextureLoader().load(`skin/${id}.jpg`) }; S.tex.colorSpace = T.SRGBColorSpace; S.tex.flipY = false; S.tex.anisotropy = 8; for (const p of src.parts) S.geo[p.n] = p.l.map(() => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(9), 3)); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(9), 3)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array(6), 2)); g.setDrawRange(0, 0); return g; }); S.mat = src.pbr ? K.pbr(id, S) : K.make(id); S.ready = open(id, S); return S; };
+K.set = id => { if (sets[id]) return sets[id]; const src = window.SKINS[id], S = sets[id] = { src, geo: {}, of: {}, mats: {} }; if (!src.pbr) { S.tex = cut(id, S, src.pics.main[0], true, '#8a8c90'); S.mat = K.make(id); }
+  for (const p of src.parts) { S.of[p.n] = p; S.geo[p.n] = p.l.map(() => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(9), 3)); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(9), 3)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array(6), 2)); g.setDrawRange(0, 0); return g; }); } S.ready = read(id, S); return S; };
+const small = !!(navigator.maxTouchPoints && innerWidth < 1100), blank = srgb => { const t = new T.Texture(); t.flipY = false; t.anisotropy = 12; if (srgb) t.colorSpace = T.SRGBColorSpace; return t; };
+/* skin/<id>.jpg holds the shapes and all the pictures of a pack end to end; each piece is handed over as soon as its bytes are in */
+const roll = (id, S) => S.roll ||= (() => { const wait = [], chunks = []; let got = 0, all = null, fin = false; const slice = (o, n, type) => { if (!all || all.size < o + n) all = new Blob(chunks); return all.slice(o, o + n, type); }, serve = () => { for (let i = wait.length - 1; i >= 0; i--) { const w = wait[i]; if (got >= w.o + w.n) { wait.splice(i, 1); w.f(slice(w.o, w.n, w.type)); } } };
+  (async () => { for (let k = 0; k < 4 && !fin; k++) try { const r = (await fetch(`skin/${id}.jpg`)).body.getReader(); got = 0; chunks.length = 0; all = null; for (;;) { const { done, value } = await r.read(); if (done) break; chunks.push(value); got += value.length; serve(); } fin = true; } catch (e) { await new Promise(r => setTimeout(r, 1500 * (k + 1))); } })();
+  return (o, n, type = '') => new Promise(f => { wait.push({ o, n, f, type }); serve(); }); })();
+const flat = c => { const k = document.createElement('canvas'); k.width = k.height = 4; const g = k.getContext('2d'); g.fillStyle = c; g.fillRect(0, 0, 4, 4); return k; };
+const cut = (id, S, [o, n, w], srgb, till) => { const t = blank(srgb); t.image = flat(till); t.needsUpdate = true; roll(id, S)(o + S.src.base, n, 'image/webp').then(b => createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none', ...(small && w > 1024 ? { resizeWidth: w / 2, resizeHeight: w / 2, resizeQuality: 'high' } : {}) })).then(i => { t.dispose(); t.image = i; t.needsUpdate = true; }); return t; };
 /* a sculpt with its own full set of pictures: colour, roughness and metal, relief */
-const small = !!(navigator.maxTouchPoints && innerWidth < 1100), pic = (u, srgb) => { const t = new T.Texture(); t.flipY = false; t.anisotropy = 8; if (srgb) t.colorSpace = T.SRGBColorSpace; const i = new Image(); i.onload = () => { if (small && i.width > 2048) { const c = document.createElement('canvas'); c.width = c.height = 2048; c.getContext('2d').drawImage(i, 0, 0, 2048, 2048); t.image = c; } else t.image = i; t.needsUpdate = true; }; i.src = u; return t; };
-K.pbr = (id, S) => { S.tex.dispose(); const I = S.src.img || { c: `skin/${id}.jpg`, o: `skin/${id}-orm.jpg`, n: `skin/${id}-n.jpg` }, o = pic(I.o); return new T.MeshStandardMaterial({ map: pic(I.c, true), roughnessMap: o, metalnessMap: o, normalMap: pic(I.n), metalness: .75, roughness: 1, side: T.DoubleSide }); };
-K.piece = (id, n) => { const S = K.set(id), m = new T.Mesh(S.geo[n][0], S.mat); m.castShadow = m.receiveShadow = true; m.name = n; return m; };
-K.part = (id, n) => { const S = K.set(id); if (!S.geo[n]) return null; const l = new T.LOD(); S.geo[n].forEach((g, k) => { const m = new T.Mesh(g, S.mat); m.castShadow = m.receiveShadow = true; l.addLevel(m, FAR[k], .08); }); l.name = 'skin'; return l; };
-/* paint one machine without touching its sisters */
+K.pbr = (id, S, n) => { const k = S.of[n].t; return S.mats[k] ||= (() => { const [c, o, m] = S.src.pics[k], r = cut(id, S, o, false, '#009966'); return new T.MeshStandardMaterial({ map: cut(id, S, c, true, '#6d7076'), roughnessMap: r, metalnessMap: r, normalMap: cut(id, S, m, false, '#8080ff'), metalness: .75, roughness: 1, side: T.DoubleSide }); })(); };
+const steps = (id, n) => { const S = K.set(id), m = S.src.pbr ? K.pbr(id, S, n) : S.mat, one = g => { const o = new T.Mesh(g, m); o.castShadow = o.receiveShadow = true; o.name = n; return o; }; if (S.geo[n].length < 2) return one(S.geo[n][0]); const l = new T.LOD(); S.geo[n].forEach((g, k) => l.addLevel(one(g), S.of[n].d[k], .08)); l.name = n; return l; };
+K.piece = steps; K.part = (id, n) => { if (!K.set(id).geo[n]) return null; const l = steps(id, n); l.name = 'skin'; return l; };
 /* burns and bared metal: each part shows how much of it is left */
 K.wear = (r, f) => { if (!r.worn) { r.worn = {}; for (const n in r.p) for (const l of r.p[n].children) if (l.name === 'skin') l.traverse(o => { if (o.isMesh) o.onBeforeRender = (a, b, c, d, m) => { const u = m.userData.u; if (u) { u.uWear.value = r.worn[n] || 0; m.uniformsNeedUpdate = true; } }; }); } for (const n in r.p) r.worn[n] = f(n); };
 K.paint = (r, A, B) => { const id = r.frame; if (!sets[id]) return; const key = (A || '') + '|' + (B || ''); if (r.skinKey === key) return; r.skinKey = key; const S = sets[id], m = A || B ? ((S.dyed ||= {})[key] ||= K.make(id, A, B)) : S.mat; r.root.traverse(o => { if (o.isMesh && o.material.userData?.skin) o.material = m; }); };

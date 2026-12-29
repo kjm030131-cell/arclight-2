@@ -3,8 +3,6 @@
 import numpy as np, json, os, subprocess, sys
 from PIL import Image
 D, OUT = sys.argv[1], sys.argv[2]; HERE = os.path.dirname(os.path.abspath(__file__)); v = lambda *a: np.array(a, float); ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
-# where each model's picture lies in the shared one: x, y, size in 1024 squares
-TILE = {'pilot': (0, 0, 2), 'grip': (2, 0, 2), 'seat': (0, 2, 2), 'stick': (2, 2, 1), 'point': (3, 2, 1), 'monitor': (2, 3, 1), 'button': (3, 3, .5), 'knob': (3.5, 3, .5), 'boot': (3, 3.5, .5)}
 def load(n):
     f = lambda k, w, t='<f4': np.fromfile(f'{D}/{n}/{k}', t).reshape(-1, w)
     return f('POSITION.f32', 3).astype(float), f('NORMAL.f32', 3).astype(float), f('TEXCOORD_0.f32', 2).astype(float), f('idx.u32', 3, '<u4').astype(int)
@@ -12,9 +10,9 @@ FRONT = v(*[[0, 0, 1], [0, 1, 0], [-1, 0, 0]]).reshape(3, 3) if 0 else np.array(
 rx = lambda a: np.array([[1, 0, 0], [0, np.cos(a), -np.sin(a)], [0, np.sin(a), np.cos(a)]]); ry = lambda a: np.array([[np.cos(a), 0, np.sin(a)], [0, 1, 0], [-np.sin(a), 0, np.cos(a)]])
 parts = []; blob = []
 def put(name, src, P, N, I, keep, tris, mirror=False):
-    tx, ty, ts = TILE[src]; U = np.clip(load(src)[2], .0008, .9992) * ts / 4 + v(tx, ty) / 4; F = I[keep]; us, iv = np.unique(F, return_inverse=True); F = iv.reshape(-1, 3); P = P[us]; N = N[us]; N = N / np.maximum(np.linalg.norm(N, axis=1), 1e-9)[:, None]
+    U = load(src)[2]; F = I[keep]; us, iv = np.unique(F, return_inverse=True); F = iv.reshape(-1, 3); P = P[us]; N = N[us]; N = N / np.maximum(np.linalg.norm(N, axis=1), 1e-9)[:, None]
     if mirror: P = P * v(-1, 1, 1); N = N * v(-1, 1, 1); F = F[:, ::-1]
-    parts.append({'n': name, 'v': len(P), 'f': len(F), 't': tris}); blob.append(P.astype('<f4').tobytes() + N.astype('<f4').tobytes() + U[us].astype('<f4').tobytes() + F.astype('<u4').tobytes()); print(name, len(F), P.min(0).round(3), P.max(0).round(3))
+    parts.append({'n': name, 'v': len(P), 'f': len(F), 'l': [[min(tris * 2, len(F)), .003, 0]], 't': src}); blob.append(P.astype('<f4').tobytes() + N.astype('<f4').tobytes() + U[us].astype('<f4').tobytes() + F.astype('<u4').tobytes()); print(name, len(F), P.min(0).round(3), P.max(0).round(3))
 bone = lambda a, b, f: (lambda Y: (lambda X: np.stack([X, Y, np.cross(X, Y)]))((lambda q: q / np.linalg.norm(q))(np.cross(Y, f))))((b - a) / np.linalg.norm(b - a))
 
 # ---- the pilot: hips and knees bent to the seat and the foot rests
@@ -49,15 +47,8 @@ P, N, _, I = load('grip'); r = v(-1, 1, -1); P = P * r; N = N * r; c = P[I].mean
 # ---- the hand that presses: finger tip at the origin, arm straight back along +z
 P, N, _, I = load('point'); u = P - P.mean(0); w, e = np.linalg.eigh(u.T @ u); d = e[:, 2]; d = d if d[2] > 0 else -d; Z = d; X = np.cross(v(0, 1, 0), Z); X /= np.linalg.norm(X); R = np.stack([X, np.cross(Z, X), Z]); q = u @ R.T; tip = q[q[:, 2] < q[:, 2].min() + .01].mean(0); put('point', 'point', (q - tip) * .42, N @ R.T, I, np.ones(len(I), bool), 30000, True)
 exec(open(HERE + '/gear.py').read()) if os.path.exists(D + '/knob/idx.u32') else None
-open('/tmp/pit.bin', 'wb').write(b''.join(blob)); json.dump(parts, open('/tmp/pit.json', 'w')); subprocess.check_call(['node', HERE + '/simp.mjs', '/tmp/pit', OUT + '/pit.js'])
-if len(sys.argv) > 3:
-    for i, (nm, q) in enumerate((('pit', 88), ('pit-orm', 84), ('pit-n', 88))):
-        z = 4096 if i != 1 else 2048; im = Image.new('RGB', (z, z), (128, 128, 255) if i == 2 else (0, 0, 0))
-        for n, (tx, ty, ts) in TILE.items():
-            f = f'{D}/{n}/img{i}'
-            if not os.path.exists(f): continue
-            t = Image.open(f).convert('RGB').resize((int(ts * z / 4),) * 2, Image.LANCZOS)
-            if n == 'point' and i == 0: g = t.convert('L').convert('RGB'); t = Image.blend(t, g, .7).point([min(255, int(x * k)) for k in (.86, .90, .97) for x in range(256)])
-            if n == 'boot' and i == 0: t = Image.blend(t, t.convert('L').convert('RGB'), .9).point([min(255, int(x * k)) for k in (.62, .66, .72) for x in range(256)])
-            im.paste(t, (int(tx * z / 4), int(ty * z / 4)))
-        im.save(f'{OUT}/{nm}.jpg', quality=q); print(nm, os.path.getsize(f'{OUT}/{nm}.jpg'))
+sys.path.insert(0, HERE); import pics
+grey = lambda a, k: (lambda t: Image.blend(t, t.convert('L').convert('RGB'), a).point([min(255, int(x * q)) for q in k for x in range(256)]))
+big = (4096, 2048, 4096); mid = (2048, 1024, 2048); lit = (1024, 512, 1024)
+got = pics.roll(OUT, 'pit', D, ['grip', 'pilot', 'monitor', 'seat', 'stick', 'point', 'button', 'knob', 'boot'], dict(grip=big, pilot=big, monitor=mid, seat=mid, stick=mid, point=mid, button=lit, knob=lit, boot=mid), len(sys.argv) > 3, {'point': grey(.7, (.86, .90, .97)), 'boot': grey(.9, (.62, .66, .72))})
+open('/tmp/pit.bin', 'wb').write(b''.join(blob)); json.dump(parts, open('/tmp/pit.json', 'w')); subprocess.check_call(['node', HERE + '/simp.mjs', '/tmp/pit', OUT + '/pit.js', 'pit', json.dumps({'pics': got})])

@@ -2,7 +2,7 @@
 (() => {
 const T = window.THREE, G = window.G, X = G.models, P = G.player, C = G.combat, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), R = (a, b) => a + Math.random() * (b - a), Q = G.roles = { force: null }, a = V(), b = V(), c = V();
 const told = {}; let calm = 0; const tell = (k, s) => { if (told[k] && G.time - told[k] < 90) return; told[k] = G.time; G.hud.radio?.('최지우 중위', s, 4); };
-let dark = null; const tint = o => { if (!dark && o.material.map) { dark = o.material.clone(); dark.color.set(0x5c2c30); } if (dark) o.material = dark; };
+const dark = new Map(), tint = g => g.traverse(o => { if (!o.isMesh || !o.material.map) return; let d = dark.get(o.material); if (!d) { d = o.material.clone(); d.color.set(0x5c2c30); dark.set(o.material, d); } o.material = d; });
 /* long gun in place of the short one */
 const long = e => { const h = e.m.p.handR, old = h.children.find(o => o.name === 'gun'), g = X.skin.piece('arms', 'rail'); if (old) old.visible = false; tint(g); g.scale.setScalar(.92); h.add(g); if (e.m.muzzle) e.m.muzzle.position.set(0, .5, -10); };
 const board = e => { const h = e.m.p.farmL, old = h.children.find(o => o.name === 'shield'), g = X.skin.piece('arms', 'sh_tower'); if (old) h.remove(old); tint(g); g.scale.set(1.3, 1.12, 1.25); h.add(g); e.guard = g; };
@@ -17,7 +17,7 @@ const gunner = e => {
   e.fire = (dt, D) => {
     const see = D < 760 && (e.lookT = (e.lookT || 0) - dt) > 0 ? e.seen : (e.lookT = .25, e.seen = D < 760 && G.world.los(e.muz(), P.pos));
     if (e.aimT > 0) { e.threat = 3; e.aimT -= dt; if (e.aimT > .28) e.bd.lerp(a.copy(P.pos).addScaledVector(P.vel, D / 1500).setY(P.pos.y + P.vel.y * D / 1500 + 1.5).sub(e.muz()).normalize(), 1 - Math.exp(-9 * dt)).normalize(); const m = e.muz(); G.fx.beam(5, m, b.copy(m).addScaledVector(e.bd, D + 60), .10, [3, .25, .15], e.aimT > .28 ? .16 : .5); if (!e.seen) { e.aimT = 0; e.fireT = 1; return; }
-      if (e.aimT <= 0) { C.bolt({ p: m, v: e.bd.clone().multiplyScalar(1500), dmg: 21 * G.diff.dmg, w: .6, len: 34, c: [5, .9, .5], life: 1.2 }); e.recoil = 1.6; e.stag = .3; G.fx.flash(m, 6, [5, 1.6, .7], .12); G.audio.play('railG', { pos: e.pos, gain: 1.1, rate: .9 }); e.fireT = R(3, 5) * G.diff.rate; e.goalT = Math.min(e.goalT, .4); } return; }
+      if (e.aimT <= 0) { C.bolt({ p: m, v: e.bd.clone().multiplyScalar(1500), dmg: 21 * G.diff.dmg, w: .6, len: 34, c: [5, .9, .5], life: 1.2 }); e.recoil = 1.6; e.stag = .3; G.fx.flash(m, 6, [5, 1.6, .7], .12, e.vel); G.audio.play('railG', { pos: e.pos, gain: 1.1, rate: .9 }); e.fireT = R(3, 5) * G.diff.rate; e.goalT = Math.min(e.goalT, .4); } return; }
     e.threat = see ? (e.fireT < 1 ? 2 : 1) : 1; if ((e.fireT -= dt) < 0 && see) { e.aimT = 1.25; e.bd = a.copy(P.pos).sub(e.muz()).normalize().clone(); G.audio.play('charge', { pos: e.pos, gain: .7, rate: 1.3 }); if (G.time - calm > 6) { calm = G.time; G.hud.alert('저격 조준 감지. 옆으로 급가속'); } tell('gun', '저격형이에요. 붉은 선이 보이면 바로 피하세요. 가까이 붙으면 약해요.'); }
   };
 };

@@ -26,8 +26,20 @@ B.fit = rig => {
   if (rig.p.footL) for (const s of ['L', 'R']) for (const [x, y, z, rad, len] of D.soles || [[0, -.9, -.45, .3, 3.0], [0, -.9, .55, .24, 2.4]]) L.push(add(rig, 'foot' + s, x, y, z, rad, len, c, 'sole', null, Math.PI / 2));
   if (rig.p.padL) for (const [part, x, y, z, d] of D.rcs || RCS(D)) { const f = add(rig, part, x, y, z, .19, 1.5, GAS, 'rcs', d); if (f) L.push(f); }
 };
+/* small jets are moved onto the skin of the machine once its shape is known: a line is shot at the armour from outside, and a jet that meets none stays off */
+const port = new T.CylinderGeometry(1, .82, .5, 20, 1, true).rotateX(Math.PI / 2).translate(0, 0, .1), hole = new T.CircleGeometry(.86, 20), black = new T.MeshBasicMaterial({ color: 0x050506 }), rc = new T.Raycaster(), box = new T.Box3(), inv = new T.Matrix4(), m4 = new T.Matrix4(), seats = {};
+B.seat = rig => {
+  const sk = window.SKINS[rig.frame] && G.models.skin.set(rig.frame); if (sk && !sk.done) return; rig.seated = true; const own = rig === G.player.mech, at = seats[rig.frame] ||= [];
+  rig.flames.forEach((f, i) => { if (f.wing || f.kind === 'main' && f.host !== rig.p.shinL && f.host !== rig.p.shinR) return;
+    let s = at[i]; if (!s) { f.host.updateWorldMatrix(true, true); inv.copy(f.host.matrixWorld).invert(); let best = 1e9; const o = f.position.clone(), d = f.d, from = o.clone().addScaledVector(d, 5);
+      for (const c of f.host.children) { if (c.kind || c.isPort || c.name === 'gun' || c.name === 'shield' || Object.values(rig.p).includes(c)) continue; (c.isLOD ? c.levels[Math.min(1, c.levels.length - 1)].object : c).traverse(q => { if (!q.isMesh || !q.geometry.attributes.position) return; m4.multiplyMatrices(inv, q.matrixWorld); const w = q.matrixWorld.clone(); q.matrixWorld.copy(m4); rc.set(from, d.clone().negate()); rc.far = 7; const h = []; T.Mesh.prototype.raycast.call(q, rc, h); q.matrixWorld.copy(w); for (const t of h) if (t.distance < best) best = t.distance; }); }
+      s = at[i] = best < 7 ? from.addScaledVector(d, -best) : false; }
+    if (!s) { f.dead = true; return; } f.position.copy(s);
+    if (own) { const g = new T.Group(), r = f.children[0].scale.x * (f.kind === 'rcs' ? .55 : 1); g.isPort = true; g.position.copy(s); g.quaternion.copy(f.quaternion); const a = new T.Mesh(port, G.mat.dark), b = new T.Mesh(hole, black); b.position.z = .02; g.add(a, b); g.scale.setScalar(r * 1.15); f.host.add(g); } });
+};
 /* o: thrust, push, vel, air, slide, quiet (no engine at all), spin {y, p} turn rates, wing carriers etc. */
 B.run = (rig, o, dt) => {
+  if (!rig.seated) B.seat(rig);
   const L = rig.flames, th = o.thrust || 0, live = !o.quiet && (o.air || o.slide || th > .5), sp = G.orbit && G.orbit.on, mo = o.morph || 0, D = rig.D, up = 1 - Math.exp(-dt * 22), dn = 1 - Math.exp(-dt * 9);
   w.set(0, 0, 0); if (live) { if (o.push) w.copy(o.push).multiplyScalar(o.air || o.slide ? 1.25 : .5); if (o.vel) w.addScaledVector(rig.fv, th * (sp ? .55 : .9)); else if (o.air || o.slide) w.addScaledVector(o.push || w, th * .4); if (o.air && !sp) w.y += .34; }
   // turning: the change of turn rate is what the attitude jets must supply
@@ -36,12 +48,12 @@ B.run = (rig, o, dt) => {
   for (let i = 0; i < L.length; i++) {
     const f = L[i]; let t = 0;
     if (f.kind === 'rcs') {
-      if (small && !f.off) { e.copy(f.d).applyQuaternion(f.host.quaternion); r.copy(f.position).applyQuaternion(f.host.quaternion).add(f.host.position); q.crossVectors(r, e).multiplyScalar(-.22); const lin = -(w.x * e.x * 1.1 + (sp ? w.y * e.y + Math.max(0, w.z) * Math.min(0, e.z) - Math.max(0, -w.z) * Math.max(0, e.z) * .5 : 0)), rot = q.dot(tq) * (sp ? 1 : .5);
+      if (small && !f.off && !f.dead) { e.copy(f.d).applyQuaternion(f.host.quaternion); r.copy(f.position).applyQuaternion(f.host.quaternion).add(f.host.position); q.crossVectors(r, e).multiplyScalar(-.22); const lin = -(w.x * e.x * 1.1 + (sp ? w.y * e.y + Math.max(0, w.z) * Math.min(0, e.z) - Math.max(0, -w.z) * Math.max(0, e.z) * .5 : 0)), rot = q.dot(tq) * (sp ? 1 : .5);
         const want = lin + rot; if (want > (sp ? .16 : .34) && f.at <= 0) f.at = .07 + Math.random() * .07 + Math.min(.12, want * .1); else if (sp && f.at <= 0 && Math.random() < dt * .05) f.at = .07; }
       if (f.at > -.06) f.at -= dt; if (f.at > 0) { t = 1; if (f.k < .3) { f.fresh = true; } } f.k += (t - f.k) * (1 - Math.exp(-dt * 40));
       if (f.fresh && f.k > .3) { f.fresh = false; if (o.gas) { f.updateWorldMatrix(true, false); f.getWorldPosition(aa); e.copy(f.d).applyQuaternion(f.host.getWorldQuaternion(dq)); for (let j = 0; j < 3; j++) G.fx.fire.add({ x: aa.x + e.x * j * .5, y: aa.y + e.y * j * .5, z: aa.z + e.z * j * .5, vx: o.gas.x + e.x * (13 + j * 5), vy: o.gas.y + e.y * (13 + j * 5), vz: o.gas.z + e.z * (13 + j * 5), drag: 0, life: .35 + .12 * j, s0: .3, s1: 1.7, a: .13, c: [.7, .82, 1], k: 1 }); rig.puff = (rig.puff || 0) + 1; } }
     } else {
-      if (live && !f.off && !(mo > .4 && D.noJet && D.noJet.includes(i))) { if (mo > .4) t = f.kind === 'main' ? th : 0; else { e.copy(f.d).applyQuaternion(f.host.quaternion); const c = -w.dot(e); t = cl((c - .07) * (f.kind === 'sole' ? 1.35 : 1.9), 0, 1); } }
+      if (live && !f.off && !f.dead && !(mo > .4 && D.noJet && D.noJet.includes(i))) { if (mo > .4) t = f.kind === 'main' ? th : 0; else { e.copy(f.d).applyQuaternion(f.host.quaternion); const c = -w.dot(e); t = cl((c - .07) * (f.kind === 'sole' ? 1.35 : 1.9), 0, 1); } }
       f.k += (t - f.k) * (t > f.k ? up : dn);
     }
     const v = f.k; f.visible = v > .03; if (!f.visible) continue; f.u.value = Math.min(1, v * 1.25) * (.9 + .1 * g); f.scale.set(.82 + v * .2, .82 + v * .2, Math.max(.05, (.18 + .82 * v) * (.92 + .16 * Math.random())));

@@ -9,7 +9,7 @@ H.gantry = () => {
     for (const z of [1.2, 7]) { k.beam(m.iron, [s * 9.2, 0, z], [s * 9.2, 21, z], .7, .7); for (let y = 1; y < 20; y += 4) k.beam(m.iron, [s * 9.2, y, z], [s * 9.2, y + 4, z === 7 ? 1.2 : 7], .22, .22); }
     for (const y of [7.6, 13.4, 19.6]) { k.box(m.dark, 2.6, .16, 6.6, s * 8, y, 4, 0, 0, 0, .03); for (const q of [.55, 1.05]) k.beam(m.brass, [s * 6.8, y + q, .8], [s * 6.8, y + q, 7.2], .06, .06); for (let z = .8; z <= 7.3; z += 1.6) k.beam(m.brass, [s * 6.8, y, z], [s * 6.8, y + 1.05, z], .06, .06); k.box(m.white, .1, .12, 2, s * 8.9, y - .3, 3); }
     k.beam(m.iron, [s * 9.2, 12.6, 1.5], [s * 6.4, 12.6, 1.5], .5, .5); grip(s, 6.9, 12.6, 1.5, 1); k.beam(m.iron, [s * 9.2, 4.5, .5], [s * 6.2, 4.5, .5], .4, .4); grip(s, 6.7, 4.5, .5, .8);
-    k.pipe(m.dark, [[s * 7, 19, 3.6], [s * 4.6, 14.6, 4.2], [s * 1.2, 12.4, 3.2]], .12);
+    k.pipe(m.dark, [[s * 7, 19, 4.6], [s * 6.2, 16.4, 5.0], [s * 5.9, 13.6, 5.1]], .12); k.cyl(m.gold, .17, .17, .22, s * 5.9, 13.6, 5.1, 0, 0, 0, 18); k.cyl(m.dark, .24, .2, .55, s * 5.9, 13.2, 5.1, 0, 0, 0, 18);
   }
   k.box(m.iron, 20, 1, 1, 0, 21, 7, 0, 0, 0, .1); return k.build();
 };
@@ -22,7 +22,7 @@ H.init = () => {
   k.box(m.iron, 1.2, 1.1, 10, -11, -5.2, -8, 0, .2, 0, .14); for (const z of [-12, -5]) k.box(m.red, 2, 2.2, .8, -11, -6.9, z, 0, .2, 0, .08);
   [[5.6, -8, -8.5, 2.6], [-5.4, -8, -7.4, -2.4], [-6.700, -8, -6.4, -1.2], [9.5, -8, -3, 1.9]].forEach(p => person(S, ...p)); person(S, -9.5, -8, -13, -2.6, 'marshal'); person(S, -15, -8, -2, .5, 'tug'); for (const [x, z, r] of [[12, -11, .3], [12.4, -7, -.1], [15.5, -9, 1.5], [17, 4, .2], [-20, -14, .1], [-19.5, 10, 1.3], [14, 12, 2]]) person(S, x, -8, z, r, 'crate'); person(S, 12.2, -6.35, -8.8, .9, 'crate', .62); S.add(k.build()); { const u = new T.Group(); person(u, 8, 5.48, 3, 1.4); person(u, -8, -.32, 4, -1.4, 'marshal'); u.name = 'crew'; S.add(u); }
   const L = (c, i, x, y, z, a, sh) => { const l = new T.SpotLight(c, i, 90, a, .6, 1.5); l.position.set(x, y, z); l.target.position.set(0, 1, 0); if (sh) { l.castShadow = true; l.shadow.mapSize.set(2048, 2048); l.shadow.bias = -.0004; l.shadow.normalBias = .06; l.shadow.camera.near = 5; } S.add(l, l.target); return l; };
-  L(0xe4edf2, 1250, -15, 21, -19, .55, true); L(0xffb27a, 420, 19, 7, -10, .6); L(0x9db8d8, 300, 21, 9, 17, .6); L(0xffa868, 170, -19, 5, 14, .6); L(0xfff0dc, 230, -8, 3, -24, .6); S.add(new T.HemisphereLight(0x33454e, 0x120c08, .7));
+  L(0xe4edf2, 780, -15, 21, -19, .55, true); L(0xffb27a, 250, 19, 7, -10, .6); L(0x9db8d8, 300, 21, 9, 17, .6); L(0xffa868, 170, -19, 5, 14, .6); L(0xfff0dc, 170, -8, 3, -24, .6); S.add(new T.HemisphereLight(0x33454e, 0x120c08, 1.15));
 };
 H.person = person;
 H.stand = (dt, calm) => {

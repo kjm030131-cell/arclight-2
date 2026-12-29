@@ -1,8 +1,8 @@
 # guns (barrel to -z, grip at the origin), shields (worn on the left forearm, face to -x) and the ascent booster
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
-TILE = {n: (x, y, 1, 4) for n, (x, y) in dict(rifle90=(2, 0), carbine=(3, 0), shotgun=(2, 1), gatling=(3, 1), bazooka=(0, 2), rail=(1, 2), plasma=(2, 2), shield=(3, 2), light=(0, 3), tower=(1, 3), booster=(2, 3)).items()}; TILE['rifle'] = (0, 0, 2, 4); SIZE = 4096
-G = dict(beam=('rifle', FZ, 9.0, (.338, -.105), 15000), rifle=('rifle90', FZ, 8.0, (.397, -.035), 13000), carbine=('carbine', FZ, 7.4, (.183, -.11), 13000), shotgun=('shotgun', FZ, 7.6, (.18, -.11), 12000), gatling=('gatling', FZ, 7.4, (.338, -.05), 14000), bazooka=('bazooka', FX, 8.6, (.0, -.2), 12000), rail=('rail', FZ, 11.6, (.425, -.255), 14000), plasma=('plasma', FX, 7.8, (.385, -.105), 14000))
+SIZE = {'booster': (4096, 2048, 4096)}
+G = dict(beam=('rifle', FZ, 9.0, (.338, -.105), 50000), rifle=('rifle90', FZ, 8.0, (.397, -.035), 42000), carbine=('carbine', FZ, 7.4, (.183, -.11), 42000), shotgun=('shotgun', FZ, 7.6, (.18, -.11), 42000), gatling=('gatling', FZ, 7.4, (.338, -.05), 42000), bazooka=('bazooka', FX, 8.6, (.0, -.2), 42000), rail=('rail', FZ, 11.6, (.425, -.255), 42000), plasma=('plasma', FX, 7.8, (.385, -.105), 42000))
 meta['muz'] = {}
 for g, (n, M, S, (gz, gy), tris) in G.items():
     P, N, U, I = load(n); P = P @ M.T; N = N @ M.T; keep = np.ones(len(I), bool)
@@ -15,10 +15,10 @@ for g, (n, M, S, (gz, gy), tris) in G.items():
         keep = np.zeros(len(I), bool) if not keep.any() else keep
     c = P[I].mean(1); o = v(.05 if n == 'rail' else 0, gy, gz); q = (P - o) * S + v(0, -.28, -.02); cen = c[keep]; front = cen[cen[:, 2] < cen[:, 2].min() + .03]; meta['muz'][g] = [round(float(t), 2) for t in ((v(0, (front[:, 1].min() + front[:, 1].max()) / 2, cen[:, 2].min()) - o) * S + v(0, -.28, -.02))[1:]]
     if n == 'gatling':
-        keep &= ~((c[:, 1] < -.15) & (c[:, 2] > .16)); sp = (c[:, 2] < -.085) & (c[:, 1] > .0) & (c[:, 1] < .22); ax = v(0, (.107 - gy) * S - .28, 0); put('gatspin', TILE[n], q - ax, N, U, I, sp, 5000); meta['spin'] = float(ax[1]); keep &= ~sp
-    put(g, TILE[n], q, N, U, I, keep, tris)
+        keep &= ~((c[:, 1] < -.15) & (c[:, 2] > .16)); sp = (c[:, 2] < -.085) & (c[:, 1] > .0) & (c[:, 1] < .22); ax = v(0, (.107 - gy) * S - .28, 0); put('gatspin', n, q - ax, N, U, I, sp, 18000); meta['spin'] = float(ax[1]); keep &= ~sp
+    put(g, n, q, N, U, I, keep, tris)
 W = np.array([[-1, 0, 0], [0, 1, 0], [0, 0, -1]], float)   # model front +x -> outward from the left arm
 for g, n, S, at, far in (('kite', 'shield', (6.6, 7.4, 6.6), (-1.35, -.9, 0), -.075), ('light', 'light', (2.6, 4.6, 4.6), (-1.0, -.7, 0), -.02), ('tower', 'tower', (3.4, 9.2, 5.6), (.35, -1.5, 0), .16)):
-    P, N, U, I = load(n); c = P[I].mean(1); keep = c[:, 0] > far; q = (P @ W.T) * v(*S) + v(*at); put('sh_' + g, TILE[n], q, N @ W.T, U, I, keep, 11000)
-P, N, U, I = load('booster'); B = np.array([[0, 0, -1], [0, 1, 0], [1, 0, 0]], float); put('booster', TILE['booster'], (P @ B.T) * v(12.2, 12.6, 9.4) + v(0, .5, 4.45), N @ B.T, U, I, np.ones(len(I), bool), 30000)
-print(meta)
+    P, N, U, I = load(n); c = P[I].mean(1); keep = np.ones(len(I), bool); back = P[:, 0] < far; P = np.where(back[:, None], v(far, 0, 0) + P * v(0, 1, 1), P); N = np.where(back[:, None], v(-1, 0, 0), N); q = (P @ W.T) * v(*S) + v(*at); put('sh_' + g, n, q, N @ W.T, U, I, keep, 34000)
+P, N, U, I = load('booster'); B = np.array([[0, 0, -1], [0, 1, 0], [1, 0, 0]], float); put('booster', 'booster', (P @ B.T) * v(12.2, 12.6, 9.4) + v(0, .5, 4.45), N @ B.T, U, I, np.ones(len(I), bool), 90000)
+meta['muz'].update(bazooka=[1.72, -5.0], carbine=[1.72, -5.2]); print(meta)
