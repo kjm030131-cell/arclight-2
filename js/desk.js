@@ -39,7 +39,7 @@ const DEF = [
 // over the pilot's head, out of the way until looked up at
 DEF.push(
   { s: -1, top: 1, n: '비행', it: [
-    { k: 'key', n: '고도 유지', st: () => D.hold !== null ? '켜짐' : '꺼짐', on: () => D.hold !== null, go: () => { if (!live()) return; if (D.hold !== null) { D.hold = null; say('고도 유지 해제'); } else if (P.landed) say('공중에서 켤 수 있습니다'); else { D.hold = P.pos.y; say(`고도 유지 ${Math.round(P.alt)}m`); } } },
+    { k: 'key', n: '고도/관성', st: () => G.orbit.on ? D.assist === false ? '관성 자유' : '관성 보조' : D.hold !== null ? '켜짐' : '꺼짐', on: () => G.orbit.on ? D.assist !== false : D.hold !== null, go: () => { if (!live()) return; if (G.orbit.on) { D.assist = D.assist === false; say(D.assist ? '관성 보조 켜짐. 손을 떼면 천천히 멈춥니다' : '관성 보조 꺼짐. 멈추려면 반대로 분사하세요'); return; } if (D.hold !== null) { D.hold = null; say('고도 유지 해제'); } else if (P.landed) say('공중에서 켤 수 있습니다'); else { D.hold = P.pos.y; say(`고도 유지 ${Math.round(P.alt)}m`); } } },
     { k: 'key', n: '수평 맞춤', st: () => '정면으로', go: () => { if (live()) { D.lvl = .7; G.audio.play('servoUp', { gain: .4, rate: 1.3 }); } } },
     { k: 'key', n: '긴급 제동', st: () => D.brk > 0 ? '역추진' : '준비', on: () => D.brk > 0, col: AMB, go: () => { if (!live() || P.vel.length() < 8) return; D.brk = 1; P.kick(.5); G.audio.play('dash', { gain: 1, rate: .7 }); say('역추진 제동'); } },
     { k: 'key', n: '야간 시야', st: () => D.nv ? '켜짐' : '꺼짐', on: () => D.nv, col: GR, go: () => { D.nv = !D.nv; G.audio.play('scan', { gain: .25, rate: 1.7 }); } },

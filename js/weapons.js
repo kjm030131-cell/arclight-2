@@ -44,7 +44,7 @@ Q.update = (dt, c) => {
   if (w.kind === 'shell') G.fx.fire.add({ x: c.mz.x - d.x * 5, y: c.mz.y - d.y * 5 + .4, z: c.mz.z - d.z * 5, vx: p.vel.x + d.z * -14 + R(-3, 3), vy: p.vel.y + R(8, 13), vz: p.vel.z + d.x * 14 + R(-3, 3), g: -40, life: .7, s0: .16, s1: .12, a: 1, c: [1.5, .9, .3] });
   if (w.kind === 'rail') { G.fx.beam(2, c.mz, c.pt, .32, [1.4, 2.2, 4], .9); for (let j = 0; j < 14; j++) { const q = c.mz.clone().addScaledVector(d, j * 9); G.fx.fire.add({ x: q.x, y: q.y, z: q.z, vx: R(-3, 3), vy: R(-3, 3), vz: R(-3, 3), life: R(.2, .55), s0: .5, s1: 1.7, a: .5, c: [.7, 1.2, 2.4] }); } }
   if (w.kind === 'rocket') { const b = c.mz.clone().addScaledVector(d, -9); for (let j = 0; j < 7; j++) G.fx.dust(b.x + R(-1, 1), b.y + R(-1, 1), b.z + R(-1, 1), 4, [.2, .19, .18]); }
-  p.kick(.1 * big); p.sv -= Math.max(0, big - 1) * .8; p.yr -= .08 * big; if (big > 1.6 && !p.landed) p.vel.addScaledVector(d, -2.6 * big); G.audio.play(w.snd, { gain: .78, rate: (w.rate || 1) * R(.95, 1.05) }); if (big > 2) G.audio.play('dash', { gain: .3, rate: .7 });
+  p.kick(.1 * big); p.sv -= Math.max(0, big - 1) * .8; p.yr -= .08 * big; if ((big > 1.6 || G.orbit.on) && !p.landed) p.vel.addScaledVector(d, -(G.orbit.on ? big > 1.6 ? 4 : 1.1 : 2.6) * big); G.audio.play(w.snd, { gain: .78, rate: (w.rate || 1) * R(.95, 1.05) }); if (big > 2) G.audio.play('dash', { gain: .3, rate: .7 });
   if (n <= 1) { G.av?.say('Reloading.', 9); Q.reload(); }
 };
 Q.busy = () => Q.sw > 0 || Q.rl > 0; Q.label = n => { const w = W[Q.ids[n]]; return { w: Q.gone.has(n) ? { ...w, name: '무장 상실' } : w, n: Q.gone.has(n) ? 0 : Q.am[n], rl: n === Q.i && Q.rl > 0 ? 1 - Q.rl / w.rl : 0, on: n === (Q.sw && Q.next !== null ? Q.next : Q.i) }; };
