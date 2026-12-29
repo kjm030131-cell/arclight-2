@@ -20,6 +20,7 @@ const add = (rig, part, x, y, z, rad, len, col, kind, dir, rx) => {
   const f = new T.Group(); f.add(cone(rad, len, col, kind === 'rcs' ? 0 : 1)); f.position.set(x, y, z); if (dir) f.quaternion.setFromUnitVectors(z1, V(...dir).normalize()); else f.rotation.x = rx || 0; host.add(f); f.visible = false;
   Object.assign(f, { k: 0, kind, host, wing, u: f.children[0].material.uniforms.uK, d: V(0, 0, 1).applyQuaternion(f.quaternion), at: 0 }); return f;
 };
+B.add = (rig, ...a) => { const f = add(rig, ...a); if (f) rig.flames.push(f); return f; };
 B.fit = rig => {
   const D = rig.D, L = rig.flames; const c = D.flame.map(v => v * .8);
   for (const [part, x, y, z, rad, len, rx] of D.jets) L.push(add(rig, part, x, y, z, rad, len, c, 'main', null, rx));
@@ -60,7 +61,7 @@ B.run = (rig, o, dt) => {
       if (f.at > -.06) f.at -= dt; if (f.at > 0) { t = 1; if (f.k < .3) { f.fresh = true; } } f.k += (t - f.k) * (1 - Math.exp(-dt * 40));
       if (f.fresh && f.k > .3) { f.fresh = false; if (o.gas) { f.updateWorldMatrix(true, false); f.getWorldPosition(aa); e.copy(f.d).applyQuaternion(f.host.getWorldQuaternion(dq)); for (let j = 0; j < 3; j++) G.fx.fire.add({ x: aa.x + e.x * j * .5, y: aa.y + e.y * j * .5, z: aa.z + e.z * j * .5, vx: o.gas.x + e.x * (13 + j * 5), vy: o.gas.y + e.y * (13 + j * 5), vz: o.gas.z + e.z * (13 + j * 5), drag: 0, life: .35 + .12 * j, s0: .3, s1: 1.7, a: .13, c: [.7, .82, 1], k: 1 }); rig.puff = (rig.puff || 0) + 1; } }
     } else {
-      if (live && !f.off && !f.dead && !(mo > .4 && D.noJet && D.noJet.includes(i))) { if (mo > .4) t = f.kind === 'main' ? th : 0; else { e.copy(f.d).applyQuaternion(f.host.quaternion); const c = -w.dot(e); t = cl((c - .07) * (f.kind === 'sole' ? 1.35 : 1.9), 0, 1); } }
+      if (live && !f.off && !f.dead && !f.mute && !(mo > .4 && D.noJet && D.noJet.includes(i))) { if (mo > .4) t = f.kind === 'main' ? th : 0; else { e.copy(f.d).applyQuaternion(f.host.quaternion); const c = -w.dot(e); t = cl((c - .07) * (f.kind === 'sole' ? 1.35 : 1.9), 0, 1); } }
       f.k += (t - f.k) * (t > f.k ? up : dn);
     }
     const v = f.k; if (f.glow) f.glow.color.setRGB(.05 + v * .9, .08 + v * 1.5, .1 + v * 2.2); f.visible = v > .03; if (!f.visible) continue; f.u.value = Math.min(1, v * 1.25) * (.9 + .1 * g); f.scale.set(.82 + v * .2, .82 + v * .2, Math.max(.05, (.18 + .82 * v) * (.92 + .16 * Math.random())));
