@@ -31,14 +31,16 @@ const mend = k => {
   if (k === 'armR' || k === 'armL') { G.guns.gone.clear(); if (k === 'armL') { P.shB = 0; P.shHp = G.sword.SHIELDS[G.sword.id].hp; } grip(m); G.guns.show(); } if (k === 'head' && W.eye > .1) G.audio.play('hatch', { gain: .8, rate: 1.1 });
 };
 /* back to a whole machine, whichever one is standing there */
-W.reset = () => { for (const k in W.off) mend(k); for (const id in P.rigs) { const r = P.rigs[id]; r.lost = {}; for (const f of r.flames) f.off = false; } W.off = {}; W.eye = 0; W.nt = 0; G.guns.gone.clear(); grip(P.mech); };
+W.reset = () => { for (const k in W.off) mend(k); for (const id in P.rigs) { const r = P.rigs[id]; r.lost = {}; for (const f of r.flames) f.off = false; } W.off = {}; W.open = false; W.eye = 0; W.nt = 0; G.guns.gone.clear(); grip(P.mech); };
+/* the pilot may open up at any time: the screens go dark, the leaves part, and the world comes in as it is */
+W.toggle = () => { if (P.boot < 4 || !P.alive || G.saga.seq || W.off.head) return; if (!W.open) { if (P.vel.length() * 3.6 > 400) return G.hud.alert('시속 400km 아래에서 해치를 열 수 있습니다'); W.open = true; W.nt = 0; G.av.say(G.orbit.on ? 'Helmet sealed. Hatch open.' : 'Hatch open.', 3); G.audio.play('hatch', { gain: 1 }); if (G.orbit.on) G.audio.play('vent', { gain: .5 }); } else { W.open = false; G.av.say('Hatch closed.', 3); G.audio.play('hatch', { gain: .9, rate: 1.1 }); G.audio.loop('wind', 0); } };
 let puff = 0; const q = V(), g = V();
 W.update = dt => {
   if (!P.hp) return; if (P.mech !== W.m) { W.m = P.mech; const o = W.off; W.off = {}; P.mech.lost = {}; for (const k in o) W.off[k] = o[k]; if (Object.keys(o).length) W.reset(); }
   for (const k of ['armR', 'armL', 'leg', 'head', 'wing']) { if (P.hp[k] <= 0 && !W.off[k]) lose(k); else if (P.hp[k] > 0 && W.off[k]) mend(k); }
   // main camera out: a moment of noise, dark glass, then daylight as the leaves part
-  if (W.off.head) { const o = W.nt; W.nt += dt; if (o < .75 && W.nt >= .75) { G.audio.play('hatch', { gain: 1 }); G.av.say('Main camera lost. Opening hatch.', 4, true); } W.eye = G.smooth(.8, 1.7, W.nt); } else W.eye = Math.max(0, W.eye - dt / .7);
-  W.naked = W.eye > 0 || !!W.off.head; if (W.naked) G.audio.loop('wind', Math.max(.32 * W.eye, G.clamp(P.vel.length() / 120, 0, 1) * W.eye));
+  if (W.off.head) { const o = W.nt; W.nt += dt; if (o < .75 && W.nt >= .75) { G.audio.play('hatch', { gain: 1 }); G.av.say('Main camera lost. Opening hatch.', 4, true); } W.eye = G.smooth(.8, 1.7, W.nt); } else if (W.open) { W.nt += dt; W.eye = G.smooth(.55, 1.7, W.nt); const kh = P.vel.length() * 3.6; if (kh > 420 || !P.alive) { W.toggle(); G.hud.alert('속도가 빨라 해치를 닫습니다'); } } else W.eye = Math.max(0, W.eye - dt / .7);
+  W.naked = W.eye > 0 || !!W.off.head || !!W.open; if (W.naked) G.audio.loop('wind', Math.max(.32 * W.eye, G.clamp(P.vel.length() / 120, 0, 1) * W.eye));
   puff -= dt; if (puff < 0) { puff = .07; for (const k in W.off) { const key = k === 'leg' ? 'leg' + W.off[k] : k, s = STUMP[key], o = P.mech.p[s[0]]; if (!o || G.view === 'cockpit' && k === 'head') continue; o.localToWorld(q.set(s[1], s[2], s[3])); if (Math.random() < .5) G.fx.dust(q.x, q.y, q.z, 1.8, DARK); if (Math.random() < .12) { G.fx.sparks(q, 7, [5, 3, 1.4], 18); if (Math.random() < .3) G.audio.play('hullhit', { gain: .12, rate: 1.7 }); } } }
   flap(dt);
 };
