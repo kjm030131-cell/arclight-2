@@ -83,10 +83,11 @@ const groundMat = (tex, far) => {
         vec3 w=gBody*(uDay>0.?uSunC*.36+uZen*.8:vec3(.02))*(.8+n.x*.9)*(1.-fr)+sky*fr+uSunC*sp*step(.01,uDay);
         w+=vec3(1.,.6,.3)*uLitK*smoothstep(.05,.5,den)*.05*(1.+n.x*4.);
         outgoingLight=mix(outgoingLight,w,gWat); }
-      if(uRain>.01&&gWat<.9){ vec3 I=(vW-cameraPosition)/dist; float cv=max(-I.y,0.), fr=.03+.97*pow(1.-cv,5.); fr=min(fr,.5); float pud=smoothstep(.50,.62,n2*.7+n1*.3)*(1.-green)*(1.-smoothstep(4.,20.,fw)); vec2 rpl=vec2(0.); if(dist<110.) for(int k=0;k<2;k++){ vec2 g=vW.xz*(k==0?1.1:1.9)+float(k)*7.7, ic=floor(g), q=fract(g)-.5; float hq=hh(ic+floor(uT*1.6+hh(ic))*3.1), ph=fract(uT*1.6+hh(ic)); q-=(vec2(hq,fract(hq*17.))-.5)*.5; float l=length(q); rpl+=q/(l+1e-3)*sin((l-ph*.42)*46.)*exp(-pow((l-ph*.42)*13.,2.))*(1.-ph)*step(hq,.8); } rpl*=1.-smoothstep(50.,110.,dist); vec3 R=vec3(I.x,abs(I.y),I.z)+vec3((n4-.5)*.05+rpl.x*.5,0.,(n5-.5)*.05+rpl.y*.5); vec3 sk=uDay>0.?mix(airCol(normalize(vec3(R.x,0.,R.z))),uZen*1.25,pow(clamp(R.y,0.,1.),.5)):vec3(.006,.008,.012);
-        outgoingLight*=1.-uRain*(.24+.12*pud); outgoingLight+=sk*uRain*max(0.,rpl.x+rpl.y)*(.05+.14*pud)*(1.-gWat); outgoingLight+=sk*fr*uRain*(.22+.42*pud)*(1.-green*.8)*(1.-gWat); }
+      float gWet=0.; if(uRain>.01&&gWat<.9){ vec3 I=(vW-cameraPosition)/dist; float cv=max(-I.y,0.), fr=.03+.97*pow(1.-cv,5.); fr=min(fr,.5); float pud=smoothstep(.50,.62,n2*.7+n1*.3)*(1.-green)*(1.-smoothstep(4.,20.,fw)); vec2 rpl=vec2(0.); if(dist<110.) for(int k=0;k<2;k++){ vec2 g=vW.xz*(k==0?1.1:1.9)+float(k)*7.7, ic=floor(g), q=fract(g)-.5; float hq=hh(ic+floor(uT*1.6+hh(ic))*3.1), ph=fract(uT*1.6+hh(ic)); q-=(vec2(hq,fract(hq*17.))-.5)*.5; float l=length(q); rpl+=q/(l+1e-3)*sin((l-ph*.42)*46.)*exp(-pow((l-ph*.42)*13.,2.))*(1.-ph)*step(hq,.8); } rpl*=1.-smoothstep(50.,110.,dist); vec3 R=vec3(I.x,abs(I.y),I.z)+vec3((n4-.5)*.05+rpl.x*.5,0.,(n5-.5)*.05+rpl.y*.5); vec3 sk=uDay>0.?mix(airCol(normalize(vec3(R.x,0.,R.z))),uZen*1.25,pow(clamp(R.y,0.,1.),.5)):vec3(.006,.008,.012);
+        gWet=uRain*(.55+.45*pud)*(1.-green*.85); outgoingLight*=1.-uRain*(.24+.12*pud); outgoingLight+=sk*uRain*max(0.,rpl.x+rpl.y)*(.05+.14*pud)*(1.-gWat); outgoingLight+=sk*fr*uRain*(.22+.42*pud)*(1.-green*.8)*(1.-gWat); }
       outgoingLight+=gGlow; outgoingLight=air(outgoingLight,vW);
-      #include <opaque_fragment>`); };
+      #include <opaque_fragment>
+      gl_FragColor.a=mix(1.-.7*gWet,0.,gWat);`); };
   m.customProgramCacheKey = () => 'krg' + (far ? 1 : 0); return m; };
 
 /* ---------- buildings: real footprints as boxes, fronts computed in the shader ---------- */
@@ -234,7 +235,7 @@ function plant() {
 /* ---------- streaming: what to fetch, what to draw, what to forget ---------- */
 let nextT = 0, built = 0;
 const gapTo = (gx, gz, x, y) => Math.hypot(Math.max(x * S - gx, gx - (x + 1) * S, 0), Math.max(y * S - gz, gz - (y + 1) * S, 0));
-K.reach = () => (G.quality === 'low' ? 26000 : G.quality === 'high' ? 44000 : 58000);
+K.reach = () => (G.gfx.v.view === 'low' ? 26000 : G.gfx.v.view === 'high' ? 44000 : 58000);
 K.stream = force => {
   const c = G.player.pos, gx = c.x + K.ox, gz = c.z + K.oz, y = c.y, v = G.player.vel, lx = gx + v.x * 6, lz = gz + v.z * 6, reach = K.reach();
   if (force || G.time > nextT) { nextT = G.time + .25; const L = []; for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) { if (!have.has(key(i, j))) continue; const d = Math.min(gapTo(gx, gz, i, j), gapTo(lx, lz, i, j)), t = K.tiles.get(key(i, j)); if (t && t.state < 0 && G.time > t.retry) K.tiles.delete(key(i, j)); if (d < reach && !K.tiles.has(key(i, j))) L.push([d, i, j]); } L.sort((a, b) => a[0] - b[0]); for (const [, i, j] of L) { if (busy >= 4) break; load(i, j); }

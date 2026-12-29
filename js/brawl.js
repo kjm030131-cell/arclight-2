@@ -50,9 +50,9 @@ const spawn = C.spawn; C.spawn = (kind, p) => {
     e.po += done / (e.max * (P.cutting ? .3 : .44)); e.poT = 1.4; if (at && mine) { const n = where(e, at); if (n && !e.off[n]) { e.lh[n] = (e.lh[n] || 0) + done * (dart ? .5 : 1); if (e.lh[n] > e.max * LIMB[n][2]) tear(e, n); } } if (e.po >= 1 && e.bk <= 0) broke(e);
   }; return e;
 };
-const finish = e => { B.n.end++; G.stats.score += 300; B.slow = .55; G.hitstop = .16; P.kick(1); P.prop = 100; P.dry = false; P.darts = Math.min(P.F.darts, P.darts + 4); for (const k in P.hp) if (P.hp[k] > 0 && typeof P.hp[k] === 'number') P.hp[k] = Math.max(P.hp[k], Math.min(G.PARTS[k][1], P.hp[k] + 4)); note('마무리. 부스트와 미사일 회복'); };
+const finish = e => { B.n.end++; G.stats.score += 300; G.hitstop = .05; P.kick(1); P.prop = 100; P.dry = false; P.darts = Math.min(P.F.darts, P.darts + 4); for (const k in P.hp) if (P.hp[k] > 0 && typeof P.hp[k] === 'number') P.hp[k] = Math.max(P.hp[k], Math.min(G.PARTS[k][1], P.hp[k] + 4)); note('마무리. 부스트와 미사일 회복'); };
 /* a boost at the last moment: the shot goes by, time stretches, and the reply hits harder */
-B.evade = s => { if (B.cool > 0) return; B.cool = 1.6; B.slow = .5; B.crit = 3; B.n.evade++; P.prop = Math.min(100, P.prop + 22); G.stats.score += 60; note('직전 회피. 3초간 위력 상승'); G.audio.play('parry', { gain: .7, rate: 1.25 }); };
+B.evade = s => { if (B.cool > 0) return; B.cool = 1.6; B.crit = 3; B.n.evade++; P.prop = Math.min(100, P.prop + 22); G.stats.score += 60; note('직전 회피. 3초간 위력 상승'); G.audio.play('parry', { gain: .7, rate: 1.25 }); };
 const ph = P.hurt; P.hurt = (d, dir, type) => { if (P.dashT > .44 && P.alive && (type === 'beam' || type === 'blade' || type === 'missile' && C.nearest < 30) && G.state === 'play') { B.evade(); return; } ph(d, dir, type); };
 B.update = dt => { // real seconds
   B.crit = Math.max(0, B.crit - dt); B.cool = Math.max(0, (B.cool || 0) - dt); let n = 0, m = 0; for (const e of G.enemies) if (e.brawl) { m++; if (e.threat === 3) n++; } B.busy = n; B.cap = G.diff.rate < .9 ? 3 : 2; if (m > 5) B.cap++;
