@@ -1,0 +1,4 @@
+// map with content, cockpit at 1920, menu close look
+(async()=>{const s=await require('./shot.js')({vp:{width:1920,height:1080},keep:1}),p=s.p;await s.snap('u2_menu');
+await p.evaluate(async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms));localStorage.setItem('im-saga',JSON.stringify({done:['m1','m2','s5'],base:'인천국제공항',track:null,seen:['x'],bases:['인천국제공항','eclipse'],forts:['f1'],con:[]}));document.querySelector('[name=op][value=world]').click();document.getElementById('go').click();while(G.simu.hold)await w(50);const P=G.player;P.boot=4;P.flex=9;P.lower=0;G.cockpit.hatch=1;G.cockpit.wt=99;G.cockpit.cal=2;for(let i=0;i<90;i++){G.step(.02);if(i%10==0)await w(10)}});await s.snap('u2_cock');
+await p.evaluate(async()=>{G.simu.map(true);for(let i=0;i<30;i++){G.step(.05);await new Promise(r=>setTimeout(r,40))}});await s.snap('u2_map');await s.done()})()

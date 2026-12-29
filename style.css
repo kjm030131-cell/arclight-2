@@ -126,3 +126,4 @@ body:has(#dock:not([hidden])) #alert,body:has(#dock:not([hidden])) #radio{opacit
 #cine em{position:absolute;z-index:1;left:7vw;bottom:19vh;font-style:normal;font-size:clamp(16px,2.3vh,22px);font-weight:600;color:#d6e3e7;text-shadow:0 1px 4px #000,0 2px 14px #000;opacity:0}#cine.big em{opacity:1;transition:opacity .9s .5s}#cine em b{display:block;font-size:clamp(32px,6.4vh,64px);font-weight:800;line-height:1.15;color:#fff;margin-bottom:8px;word-break:keep-all}#cine>span{position:absolute;z-index:1;right:28px;bottom:3.8vh;font-size:15px;color:#9fb0b5}
 body.cine #hud,body.cine #goal,body.cine #alert,body.cine #radio,body.cine #touch{visibility:hidden}
 #cine.board>span{display:none}
+#pGoal{margin:0 0 14px;color:#d6e3e7;font-size:17px;line-height:1.5;max-width:26em;word-break:keep-all}body.cine #dock,body.cine #simmap{visibility:hidden}

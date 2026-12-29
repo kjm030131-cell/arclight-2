@@ -50,6 +50,9 @@ C.SCENES = {
     { d: 4.6, o: () => e.pos, yaw: e.yaw0, live: 1, a: [10, -5, 24], b: [6, 3, 20], ta: [0, -4, 0], tb: [0, 4, 0], fov: 38, say: [BA, '나는 헬리오스에서 태어났다. 너희가 태양이라고 부르는 그 철골 위에서.'], on: () => A().play('servoUp', { gain: .5, rate: .45 }) },
     { d: 4.4, o: () => e.pos, yaw: e.yaw0, a: [-8, 7, -20], b: [-5, 6, -16], ta: [4, 2, 90], tb: [2, 1, 90], fov: 36, say: [BA, '검을 뽑아라, 우리엘 1. 이름은 끝난 뒤에 묻겠다.'] },
     { d: 2.4, a: [3.4, 3.6, 12], b: [1.6, 4.4, 9], ta: [0, 3.8, 0], fov: 30, on: () => A().play('chargeUp', { gain: .5 }) }],
+  fall: e => { let n = 0; const bit = (dt, t, r) => { if ((n -= dt) < 0) { n = r; const q = e.pos.clone().add(V(R(-3, 3), R(-3, 5), R(-3, 3))); G.fx.sparks(q, 14); if (Math.random() < .5) { G.fx.boom(q, .3); A().play('clang', { pos: q, gain: .6 }); } } }; return [
+    { d: 3, o: () => e.pos, yaw: e.yaw0, a: [15, 5, 27], b: [9, 4, 21], ta: [0, 1, 0], tb: [0, 2, 0], fov: 38, say: [e.name, '...여기까지군. 네 이름을, 말해 봐라.'], tick: (dt, t) => bit(dt, t, .32) },
+    { d: 2.6, a: [-5, 2, -17], b: [-4, 3, -14], ta: [3, 3, 90], fov: 40, tick: (dt, t) => bit(dt, t, .16) }]; },
   kerg: e => [
     { d: 4.8, o: () => e.pos, yaw: e.yaw0, a: [18, -24, 62], b: [10, -14, 48], ta: [-6, 0, 0], tb: [-5, 6, 0], fov: 46, big: ['케르고그모스', '헬리오스의 전력을 마시는 지휘기'], on: () => A().play('bigboom', { gain: .7, rate: .5 }) },
     { d: 4.4, o: () => e.pos, yaw: e.yaw0, a: [-70, 30, 80], b: [-46, 22, 66], ta: [0, 14, 0], fov: 42, say: [OP, '안에 생체 신호가 하나 있어요. 그런데... 3년 전부터 잠든 적이 없어요.'] },
@@ -59,5 +62,6 @@ C.SCENES = {
     { d: 6, a: [5, 4, -14], b: [4, 5, -18], ta: [0, -20, 90], tb: [0, -34, 90], fov: 50, say: ['동생의 문자', '지금 온 동네 사람들이 옥상에 나와 있어. 유성우가 이렇게 밝은 건 처음이래. 거기서도 보여?'], tick: dt => C.meteors(dt, 9, 1100, 120) },
     { d: 6.5, a: [2.4, 4.4, 11], b: [6, 6, 26], ta: [0, 3.8, 0], tb: [0, 2, 0], fov: 32, fov2: 40, big: ['유성우 예보', '그들은 이제 안다. 그 불빛 속에 사람이 있었다는 것을.'], tick: dt => C.meteors(dt, 5, 1300, 200) }]
 };
-C.face = e => { e.yaw0 = Math.atan2(-(P.pos.x - e.pos.x), -(P.pos.z - e.pos.z)); e.root.rotation.set(0, e.yaw0, 0); e.root.updateMatrixWorld(); }; C.scene = (id, e) => { if (e) C.face(e); return C.wait(id, C.SCENES[id](e)); };
+C.face = e => { e.yaw0 = Math.atan2(-(P.pos.x - e.pos.x), -(P.pos.z - e.pos.z)); e.root.rotation.set(0, e.yaw0, 0); e.root.updateMatrixWorld(); }; C.list = () => { const D = S.data(), c = D.cut || []; return (O.on ? [['ship', '모함 이클립스', 'm2'], ['helios', '태양광망 헬리오스', 'm3'], ['end', '유성우 예보', 'm6']] : [['open', '지상 기지의 아침', '']]).filter(([k, , q]) => c.includes(k) || !q || D.done.includes(q)); };
+C.scene = (id, e) => { if (e) C.face(e); return C.wait(id, C.SCENES[id](e)); };
 })();
