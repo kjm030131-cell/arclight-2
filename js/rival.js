@@ -62,6 +62,7 @@ class Rival extends D.Ace {
 const lvOf = () => Object.keys(G.DIFF).find(k => G.DIFF[k] === G.diff);
 X.begin = (w, k = 1) => { const p = P.pos.clone().add(G.fwd(P.aimYaw, 0).multiplyScalar(w.key === 'rowen' ? 330 : 210)); p.y = O.on ? P.pos.y : K.floor(p.x, p.z, 1e5) + 8 + (w.key === 'neb' ? 70 : 0); Object.assign(D, { live: true, centre: P.pos, size: 1e5 }); const e = new Rival(w, p, lvOf(), k); e.root.scale.setScalar(w.key === 'tark' ? 1.14 : 1.03); G.enemies.push(e); S.foe = e; X.e = e; G.wing.clear?.(); D.hook = q => { if (!q) e.fell = true; }; G.audio.heat = 2; P.target = e; return e; };
 const gone = e => { D.live = false; D.hook = null; e.alive = false; G.fx.boom(e.mid(), 2.2); G.audio.play('bigboom', { pos: e.pos }); e.ribs.forEach(G.fx.drop); G.scene.remove(e.root); S.foe = X.e = null; G.stats.kills++; G.audio.heat = 0; };
+X.gone = e => gone(e);
 const intro = w => e => [
   { d: 3.6, o: () => e.pos, yaw: e.yaw0, live: 1, a: [13, -4, -25], b: [8, 1, -21], ta: [0, 0, 0], tb: [0, 2, 0], fov: 40, say: [w.n, w.say[0]], big: [w.n, w.ttl], on: () => G.audio.play('servoUp', { gain: .5, rate: .5 }) },
   { d: 2.6, o: () => e.pos, yaw: e.yaw0, a: [-6, 8, 21], b: [-4, 7, 17], ta: [2, 2, -90], fov: 38, on: () => G.audio.play('chargeUp', { gain: .5 }) }];

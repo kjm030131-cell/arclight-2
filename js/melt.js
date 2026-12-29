@@ -18,11 +18,11 @@ const BODY = `if(uSn>0||uPl.w>.5){ float nz=mn3(vMl*5.)*.65+mn3(vMl*17.)*.35, g=
  #include <opaque_fragment>`;
 const fresh = () => ({ uSn: { value: 0 }, uS0: { value: NONE() }, uS1: { value: NONE() }, uS2: { value: NONE() }, uPl: { value: new T.Vector4(0, 0, 0, 0) }, uGi: { value: new T.Matrix4() }, uMi: { value: new T.Matrix4() }, uMt: time });
 const done = new WeakMap();
-const prime = m => { if (!m || !m.isMeshStandardMaterial || m.transparent || done.has(m)) return m; const ob = m.onBeforeCompile, key = m.customProgramCacheKey, u = fresh(); done.set(m, { ob, key, u });
-  m.onBeforeCompile = function (s, r) { ob.call(this, s, r); inject(s, u); }; const k = key.call(m) + '|melt'; m.customProgramCacheKey = () => k; m.needsUpdate = true; return m; };
+const prime = m => { if (!m || !m.isMeshStandardMaterial || m.transparent || done.has(m)) return m; const ob = m.onBeforeCompile.ob0 || m.onBeforeCompile, key = m.customProgramCacheKey.ob0 || m.customProgramCacheKey, u = fresh(); /* a copy of a dressed material is dressed afresh, not twice */ done.set(m, { ob, key, u });
+  m.onBeforeCompile = function (s, r) { ob.call(this, s, r); inject(s, u); }; m.onBeforeCompile.ob0 = ob; const k = key.call(m) + '|melt'; m.customProgramCacheKey = () => k; m.customProgramCacheKey.ob0 = key; m.needsUpdate = true; return m; };
 const inject = (s, u) => { Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMl,vMg; uniform mat4 uGi,uMi;').replace('#include <project_vertex>', '#include <project_vertex>\nvMl=(uMi*vec4(transformed,1.)).xyz; vMg=(uGi*modelMatrix*vec4(transformed,1.)).xyz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + DECL).replace('#include <opaque_fragment>', BODY); };
 /* one mesh gets a copy of its material with numbers of its own; the program stays the shared one */
-const own = m0 => { prime(m0); const D = done.get(m0); if (!D) return null; const m = T.MeshStandardMaterial.prototype.clone.call(m0), u = fresh(), k = m0.customProgramCacheKey(); m.userData = m0.userData; m.visible = m0.visible; m.onBeforeCompile = function (s, r) { D.ob.call(this, s, r); inject(s, u); }; m.customProgramCacheKey = () => k; m.side = m0.side; done.set(m, { ob: D.ob, key: D.key, u }); return [m, u]; };
+const own = m0 => { prime(m0); const D = done.get(m0); if (!D) return null; const m = T.MeshStandardMaterial.prototype.clone.call(m0), u = fresh(), k = m0.customProgramCacheKey(); m.userData = m0.userData; m.visible = m0.visible; m.onBeforeCompile = function (s, r) { D.ob.call(this, s, r); inject(s, u); }; m.onBeforeCompile.ob0 = D.ob; m.customProgramCacheKey = () => k; m.customProgramCacheKey.ob0 = D.key; m.side = m0.side; done.set(m, { ob: D.ob, key: D.key, u }); return [m, u]; };
 Z.prime = rig => rig?.root?.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) prime(m); });
 
 /* ---------- marks ---------- */

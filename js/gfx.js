@@ -15,7 +15,7 @@ X.LIST = [['화면', [
   ['soft', '그림자 가장자리', [['0', '또렷하게'], ['1', '부드럽게'], ['2', '거리에 따라']], ['0', '1', '2', '2'], 1, '거리에 따라: 물체에서 멀수록 흐려집니다'],
   ['ao', '앰비언트 오클루전', [['0', '끔'], ['1', '보통'], ['2', '높음']], ['0', '1', '1', '2'], 1, '틈과 모서리의 그늘'],
   ['ssr', '화면 공간 반사', [['0', '끔'], ['1', '보통'], ['2', '높음']], ['0', '0', '1', '2'], 2, '젖은 바닥, 강과 바다, 유리창에 주변이 비칩니다'],
-  ['mir', '유리창 거울 반사', [['0', '끔'], ['1', '켬']], ['0', '1', '1', '1'], 2, '유리 건물에 맞은편 건물과 거리, 내 기체가 거울처럼 비칩니다'],
+  ['mir', '유리창 거울 반사', [['0', '끔'], ['1', '보통'], ['2', '높음'], ['3', '최고']], ['0', '1', '2', '3'], 2, '유리 건물에 맞은편 건물과 거리, 내 기체가 거울처럼 비칩니다'],
   ['fog', '볼류메트릭 안개', [['0', '끔'], ['1', '보통'], ['2', '높음']], ['0', '1', '1', '2'], 2, '안개에 빛줄기와 건물 그림자가 집니다'],
   ['ray', '햇살', OF, ['0', '1', '1', '1'], 1, ''],
   ['bloom', '블룸', [0, 150, 10, '%'], ['70', '100', '100', '100'], 1, '밝은 빛이 번지는 정도'],
@@ -40,7 +40,7 @@ X.save = () => { put('al-gfx', JSON.stringify(v)); X.on(); };
 /* the older one-word setting still tells the rest of the game how rich the scene may be */
 X.on = () => { G.quality = v.detail; G.baseFov = +v.fov; }; X.n = k => +v[k] || 0;
 let old = null; try { old = JSON.parse(get('al-gfx', 'null')); } catch (e) {}
-const t0 = { low: 'low', ultra: 'high' }[get('hdc-q', G.touch ? 'low' : 'high')] || 'mid', i0 = Math.max(0, TIER.indexOf(t0)); for (const [k, , o, p] of ALL) { const s = old && old[k], ok = s != null && (typeof o[0] === 'number' ? +s >= o[0] && +s <= o[1] : o.some(q => q[0] === String(s))); v[k] = ok ? String(s) : p ? p[i0] : def[k]; } X.on();
+const t0 = { low: 'low', ultra: 'high' }[get('hdc-q', G.touch ? 'low' : 'high')] || 'mid', i0 = Math.max(0, TIER.indexOf(t0)); for (const [k, , o, p] of ALL) { const s = old && old[k], ok = s != null && (typeof o[0] === 'number' ? +s >= o[0] && +s <= o[1] : o.some(q => q[0] === String(s))); v[k] = ok ? String(s) : p ? p[i0] : def[k]; } if (old && old.mir === '1' && !old.mv) v.mir = String(1 + (+v.ssr || 0)); v.mv = 1; X.on();
 
 /* ---------- the page ---------- */
 X.build = (el, apply) => {

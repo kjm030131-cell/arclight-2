@@ -381,7 +381,7 @@ W.crushCar = (x, z, rad) => { let hit = 0; W.cars.forEach((c, i) => { if (c.sy =
 /* ---------- time of day: one table drives sky, sun, haze, windows and lamps ---------- */
 const C3 = (r, g, b) => new T.Color().setRGB(r, g, b);
 W.TIMES = {
-  day: { name: '낮', day: 1, lit: .10, env: 1.08, ex: .84, sun: [.46, .70, .54], sunC: C3(4.3, 3.9, 3.3), sunI: 1, hemi: [0xb0cdea, 0x7a6a54, .95], up: .12, zen: C3(.070, .180, .41), hor: C3(.54, .66, .77), horB: C3(.43, .57, .72), haze: C3(.42, .54, .66), dens: .00062, dust: 3.4 },
+  day: { name: '낮', day: 1, lit: .02, env: 1.2, ex: .90, sun: [.46, .70, .54], sunC: C3(4.75, 4.2, 3.4), sunI: 1, hemi: [0xa9cdf2, 0x8a7a62, 1.32], up: .12, zen: C3(.070, .180, .41), hor: C3(.54, .66, .77), horB: C3(.43, .57, .72), haze: C3(.42, .54, .66), dens: .00062, dust: 3.4 },
   dusk: { name: '노을', day: .62, lit: .80, env: 1.15, ex: 1.04, sun: [-.86, .24, -.45], sunC: C3(2.9, 1.22, .42), sunI: .95, hemi: [0x9a90c0, 0x6a4a34, .95], up: .25, zen: C3(.040, .060, .165), hor: C3(.95, .36, .12), horB: C3(.24, .16, .24), haze: C3(.36, .19, .16), dens: .0011, dust: 1.7 },
   night: { name: '밤', day: 0, lit: 1, env: .34, ex: 1, sun: [90, 190, 60], sunC: null, sunI: .95, hemi: [0x3a5262, 0x2e1c10, .5], up: .22, haze: new T.Color(0x06090c), dens: .0016, dust: 1 }
 };
