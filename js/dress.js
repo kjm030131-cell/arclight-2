@@ -19,12 +19,12 @@ const man = () => merge([bx(.15, .82, .18, -.1, .41, .08, [.08, .09, .12]), bx(.
 /* ---------- far woods: beyond the full trees, to where the haze takes over. Worked out a strip at a time so nothing stutters ---------- */
 let job = null, fx = 1e9, fz = 1e9; function* woods(gx, gz) {
   const m = L.far, st = 25, R = 62, M = [], i0 = Math.round(gx / st), j0 = Math.round(gz / st);
-  for (let i = i0 - R; i <= i0 + R; i++) { if ((i - i0) % 5 === 0) yield; for (let j = j0 - R; j <= j0 + R && M.length < 90000; j++) { const r = H(i, j), r2 = H(i, j, 1), x = (i + r - .5) * st, z = (j + r2 - .5) * st, d = Math.hypot(x - gx, z - gz); if (d < 330 || d > st * R || d > 1000 && r2 > 1.7 - d / 1550) continue; const c = K.pix(x, z); if (!c || c.w > 60) continue; const s0 = c.r + c.g + c.b, gr = c.g > c.r * 1.05 && c.g > c.b * 1.08 && c.g < 88; if (!(gr && c.sl > 4 || c.sl > 9 && s0 < 235)) continue; const u = G.town.use(x, z); if (u > 0 && u !== 2) continue; M.push(x, c.h, z, 3.4 + r * 2.4 + d * .0016, r2, .75 + .25 * r); } }
+  for (let i = i0 - R; i <= i0 + R; i++) { if ((i - i0) % 5 === 0) yield; for (let j = j0 - R; j <= j0 + R && M.length < 90000; j++) { const r = H(i, j), r2 = H(i, j, 1), x = (i + r - .5) * st, z = (j + r2 - .5) * st, d = Math.hypot(x - gx, z - gz); if (d < 330 || d > st * R || d > 1000 && r2 > 1.7 - d / 1550) continue; const c = K.pix(x, z); if (!c || c.w > 60) continue; const s0 = c.r + c.g + c.b, gr = c.g > c.r * 1.05 && c.g > c.b * 1.08 && c.g < 88; if (!(gr && c.sl > 4 || c.sl > 9 && s0 < 235)) continue; const u = G.town.use(x, z); if (u > 0 && u !== 2 || K.airside(x, z)) continue; M.push(x, c.h, z, 3.4 + r * 2.4 + d * .0016, r2, .75 + .25 * r); } }
   yield; m.position.set(gx, 0, gz); const n = M.length / 6; for (let i = 0; i < n; i++) { const o = i * 6, s = M[o + 3]; put(m, i, M[o] - gx, M[o + 1] - .3, M[o + 2] - gz, M[o + 4] * 6.28, s * 1.15, s * 1.1); m.setColorAt(i, col.setRGB(.085 + .04 * M[o + 4], .128 + .03 * M[o + 5], .045).multiplyScalar(.8 + M[o + 5] * .4)); if (i % 3000 === 2999) yield; } m.count = n; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true;
 }
 
 /* ---------- fields. Each patch of 60 m may hold a row of plastic houses, wrapped straw, or a tool shed; they line up with the plots painted on the ground ---------- */
-let rx = 1e9, rz = 1e9; const farm = (x, z) => { const u = G.town.use(x, z); return u <= 0 || u === 9; };
+let rx = 1e9, rz = 1e9; const farm = (x, z) => { const u = G.town.use(x, z); return (u <= 0 || u === 9) && !K.airside(x, z); };
 const isField = c => c && c.w < 20 && c.sl < 3.4 && c.r + c.g + c.b > 130 && Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b) > 26 && c.r > c.b * 1.16;
 const fields = (gx, gz) => {
   const st = 62, R = low() ? 6 : 11, i0 = Math.round(gx / st), j0 = Math.round(gz / st), A = L.house, Bl = L.bale, Sh = L.shed; px = 1e9; let a = 0, b = 0, s = 0; for (const m of [A, Bl, Sh]) m.position.set(gx, 0, gz);
@@ -46,9 +46,9 @@ let px = 1e9, pz = 1e9; const lots = (gx, gz) => {
 
 /* ---------- grass and stubble round the feet, in the colour of the ground it stands on ---------- */
 let gx0 = 1e9, gz0 = 1e9; const grass = (gx, gz) => {
-  const m = L.grass, st = 2.1, R = 36, i0 = Math.round(gx / st), j0 = Math.round(gz / st); let n = 0; m.position.set(gx, 0, gz);
+  const m = L.grass, st = 1.25, R = 40, i0 = Math.round(gx / st), j0 = Math.round(gz / st); let n = 0; m.position.set(gx, 0, gz);
   for (let i = i0 - R; i <= i0 + R; i++) for (let j = j0 - R; j <= j0 + R && n < 5200; j++) { const r = H(i, j, 8), r2 = H(i, j, 9), x = (i + r - .5) * st, z = (j + r2 - .5) * st, d = Math.hypot(x - gx, z - gz); if (d > st * R) continue; const u = G.town.use(x, z), park = u === 1 || u === 6; if (u > 0 && !park && u !== 9) continue; const c = K.pix(x, z); if (!c || c.w > 20 || !park && !(c.g > c.b * 1.12 && Math.max(c.r, c.g) - c.b > 18) || park && r2 > .5) continue; if (K.port(x, z)) continue; if (!K.free(x, z, .6)) continue;
-    const h = (.28 + r2 * .5) * (1 - .6 * d / (st * R)), k = 2.7 / (1 + lin(c.g) * 3); if (park) col.setRGB(.13, .175, .055); else col.setRGB(lin(c.r) * k, lin(c.g) * k, lin(c.b) * k * .8); m.setColorAt(n, col.multiplyScalar(.8 + r * .5)); put(m, n++, x - gx, K.land(x - K.ox, z - K.oz) - .03, z - gz, r * 6.28, .5 + r2 * .6, h); }
+    const h = (.28 + r2 * .5) * (1 - .6 * d / (st * R)), k = 2.7 / (1 + lin(c.g) * 3); if (park) col.setRGB(.125, .150, .066); else { const R0 = lin(c.r) * k, G0 = lin(c.g) * k, B0 = lin(c.b) * k, l = (R0 * .3 + G0 * .6 + B0 * .1); col.setRGB(l * .55 + R0 * .33, l * .60 + G0 * .36, l * .34 + B0 * .36); col.multiplyScalar(1.05); } m.setColorAt(n, col.multiplyScalar(.8 + r * .5)); put(m, n++, x - gx, K.land(x - K.ox, z - K.oz) - .03, z - gz, r * 6.28, .5 + r2 * .6, h); }
   m.count = n; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true;
 };
 

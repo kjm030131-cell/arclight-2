@@ -10,8 +10,8 @@ const DECL = `varying vec3 vMl,vMg; uniform int uSn; uniform vec4 uS0[${N}],uS1[
 const BODY = `if(uSn>0||uPl.w>.5){ float nz=mn3(vMl*5.)*.65+mn3(vMl*17.)*.35, g=0., ch=0.;
  for(int i=0;i<${N};i++){ if(i>=uSn) break; vec4 a=uS0[i],b=uS1[i],c=uS2[i]; vec3 q=vMl-a.xyz; float age=uMt-a.w,d,r=abs(b.w);
   if(c.w>0.){ float l=dot(q,cross(b.xyz,c.xyz)); if(dot(q,c.xyz)<-.35) continue; float w=1.-smoothstep(.55,1.,abs(l)/c.w); if(w<=0.) continue; float y=dot(q,b.xyz); d=abs(y+(mn3(vMl*2.3)-.5)*.10)-r*w*(.35+.9*nz); if(d<0.) discard; /* it runs downward before it sets */ d-=.22*smoothstep(.55,.9,mn3(vec3(l*4.5,1.,a.w)))*step(y*b.y,0.)*smoothstep(.0,.9,age)*w; d=max(d,0.); }
-  else { d=length(q)-r*(.25+.8*nz); if(d<0.&&b.w>0.) discard; d=max(d,0.); }
-  float cool=exp(-age*(c.w>0.?.24:.55)), e=exp(-d/(r*(.25+(c.w>0.?.55:.8)*cool))); g=max(g,e*cool*(.75+.5*nz)); ch=max(ch,(1.-smoothstep(0.,r*3.2,d))*(.75+.25*nz)); }
+  else { bool bo=c.x<-9.; if(bo) q.z*=.7; d=length(q)-r*(bo?.86+.24*nz:.25+.8*nz); if(d<0.&&b.w>0.) discard; d=max(d,0.); }
+  float cool=exp(-max(age,0.)*(c.w>0.?.24:.55)), e=exp(-d/(c.x<-9.?.05+.17*cool*min(1.,r*2.):r*(.25+(c.w>0.?.55:.8)*cool))); if(c.w<=0.&&c.x<-9.) e*=exp(-max(abs(vMl.z-a.z)-.12,0.)*3.2); g=max(g,e*cool*(.75+.5*nz)); ch=max(ch,(1.-smoothstep(0.,r*3.2,d))*(.75+.25*nz)); }
  if(uPl.w>.5){ float d=dot(vMg,uPl.xyz)+(mn3(vMg*3.)-.5)*.16; if(d<0.) discard; float cool=exp(-(uMt-uPl.w)*.75), e=exp(-d*3.6); if(!gl_FrontFacing){ outgoingLight=vec3(.018,.016,.015)*(.4+nz); vec3 cg=abs(fract(vMg*1.7+nz*.2)-.5); g=max(g,cool*(.22+.40*nz+.26*smoothstep(.40,.5,max(cg.x,max(cg.y,cg.z)))));} else { g=max(g,e*cool); ch=max(ch,e*.9);} }
  else if(!gl_FrontFacing) outgoingLight*=.25;
  outgoingLight*=1.-.88*ch; outgoingLight+=molten(clamp(g,0.,1.)); }
@@ -37,6 +37,8 @@ Z.slash = (rig, at, dir, cut, w = .16) => { if (!rig?.p) return; rig.root.update
 Z.pit = (rig, at, r = .34) => { if (!rig?.p) return; let b = null, bd = 9; for (const n in rig.p) { const p = rig.p[n]; if (skip.has(n) || !p.visible || n === 'wings') continue; p.getWorldPosition(v2); const d = v2.distanceTo(at); if (d < bd) { bd = d; b = n; } } if (!b) return; const p = rig.p[b]; let o = null; meshes(p, q => { if (!o && q.visible) o = q; }); if (!o) return;
   // onto the plate itself: the vertex nearest to where the shot met the hull
   I.copy(o.matrixWorld).invert(); const l = at.clone().applyMatrix4(I), A = o.geometry.attributes.position, st = Math.max(1, A.count / 700 | 0); let m = 0, md = 1e9; for (let i = (Math.random() * st) | 0; i < A.count; i += st) { v3.fromBufferAttribute(A, i); const d = v3.distanceToSquared(l); if (d < md) { md = d; m = i; } } v3.fromBufferAttribute(A, m).applyMatrix4(o.matrixWorld).applyMatrix4(I.copy(p.matrixWorld).invert()); scar(rig, b, new T.Vector4(v3.x, v3.y, v3.z, G.time), new T.Vector4(0, 0, 0, r > .5 ? r : -r), new T.Vector4(0, 0, 0, 0)); Z.n++; };
+/* a hole that is still being made: the caller widens it. at: a point in the part's own space */
+Z.bore = (rig, n, l) => { rig.root.updateMatrixWorld(true); const a = new T.Vector4(l.x, l.y, l.z, G.time), r = new T.Vector4(0, 0, 0, -.12); scar(rig, n, a, r, new T.Vector4(-10, 0, 0, 0)); const q = rig.scars[n], i = (q.i - 1) % N; Z.n++; return (w, born) => { q.u.uS1.value[i].w = w; q.u.uS0.value[i].w = born; }; };
 /* where a limb was: the stump glows */
 Z.stump = (rig, n, at, r = .7) => { const p = rig.p[n]; if (!p) return; I.copy(p.matrixWorld).invert(); const a = at.clone().applyMatrix4(I); scar(rig, n, new T.Vector4(a.x, a.y, a.z, G.time), new T.Vector4(0, 0, 0, r), new T.Vector4(0, 0, 0, 0)); for (let i = 0; i < 5; i++) Z.drip(at, R(.6, 2), rig.root); };
 Z.heal = rig => { for (const n in rig?.scars || {}) for (const o of rig.scars[n].M) { if (o.material === o.userData.m1) o.material = o.userData.m9; o.userData.m1?.dispose(); o.userData.m1 = null; } if (rig) rig.scars = null; };
