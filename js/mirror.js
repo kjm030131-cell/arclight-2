@@ -14,5 +14,4 @@ Z.step = R => { const P = G.player, on = Z.on && G.sim && K.root && !G.orbit.on 
     const Sc = G.scene, m = P.mech.root, vis = m.visible, sh = R.shadowMap.autoUpdate, sky = G.world.sky.visible, bg = Sc.background, rf = G.world.u.uReflOn, ac = R.autoClear; if (rf) rf.value = 0; U.uRm.value = U.uRd.value = blank; const k0 = U.uRk.value; U.uRk.value = 0; m.visible = true; G.world.sky.visible = false; Sc.background = null; R.shadowMap.autoUpdate = false; R.autoClear = false;
     rt.viewport.set(f % 3 * S, (f / 3 | 0) * S, S, S); rt.scissor.copy(rt.viewport); rt.scissorTest = true; R.setRenderTarget(rt); R.clear(); R.render(Sc, cam); R.setRenderTarget(null); U.uRm.value = rt.texture; U.uRd.value = rt.depthTexture; U.uRk.value = k0; m.visible = vis; G.world.sky.visible = sky; Sc.background = bg; R.shadowMap.autoUpdate = sh; R.autoClear = ac; if (rf) rf.value = 1; Z.n++; }
   for (let k = 0; k < 6; k++) U.uRc.value[k].set(at[k].x - K.ox, at[k].y, at[k].z - K.oz); };
-const draw = G.render; G.render = dt => { if (G.state === 'play' || G.state === 'pause') Z.step(G.renderer); draw(dt); };
 })();

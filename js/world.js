@@ -332,18 +332,24 @@ function country() {
 
 /* ---------- sky, search beams, rain ---------- */
 function sky() {
+  Object.assign(W.u, { uCA: { value: null }, uCB: { value: null }, uCm: { value: 0 }, uCk: { value: 0 } });
   const m = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: W.u, vertexShader: 'varying vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',
-    fragmentShader: `varying vec3 vD; uniform sampler2D uNoise; uniform float uTime,uFlash,uAlert,uDay,uSq; uniform vec3 uSunD,uSunC,uZen,uHor,uHorB; void main(){ vec3 d=normalize(vD); float h=max(d.y,0.); vec2 p=d.xz/(h+.16);
+    fragmentShader: `varying vec3 vD; uniform sampler2D uNoise,uCA,uCB; uniform float uCm,uCk; uniform float uTime,uFlash,uAlert,uDay,uSq; uniform vec3 uSunD,uSunC,uZen,uHor,uHorB; void main(){ vec3 d=normalize(vD); float h=max(d.y,0.); vec2 p=d.xz/(h+.16);
       if(uDay>0.){ // sun, haze and broken monsoon cloud lit from the sun side
         float s=max(dot(d,uSunD),0.); vec3 hz=mix(uHorB,uHor,pow(dot(normalize(d.xz+1e-4),normalize(uSunD.xz))*.5+.5,1.6)); vec3 a=mix(hz,uZen,pow(smoothstep(0.,.8,h),.55));
         a+=uSunC*(pow(s,7.)*.05+pow(s,160.)*.22+smoothstep(.99955,.9998,s)*9.)*(1.-uSq*.9);
+        if(uCk>.5){ // ice cloud very high up, then the heaps below it
+          vec2 hi=d.xz/(h+.09); float ci=texture2D(uNoise,hi*vec2(.021,.075)+uTime*.0003).r*.6+texture2D(uNoise,hi*vec2(.06,.19)+.4).r*.4; ci=smoothstep(.50,.86,ci)*smoothstep(.04,.30,h)*(1.-uSq)*.34; a=mix(a,uSunC*.21+uZen*.35,ci);
+          vec2 u=d.xz/(1.+h)*.5+.5; vec4 k=vec4(0.); for(int i=0;i<4;i++){ vec2 o=u+vec2(i<2?-.65:.65,i==0||i==2?-.65:.65)/1280.; k+=mix(texture2D(uCA,o),texture2D(uCB,o),uCm)*.25; } k.a=mix(1.,k.a,step(0.,d.y+.01)); a=a*k.a+k.rgb*step(0.,d.y+.01); a+=uFlash*vec3(.45,.6,1.)*.25; a*=mix(1.,.30,smoothstep(-.05,-.3,d.y)); gl_FragColor=vec4(a,1.); return; }
         vec2 w=uTime*vec2(.0014,.0006), q=uSunD.xz*.10; 
         #define CL(v) (texture2D(uNoise,(v)*.045+w).r*.60+texture2D(uNoise,(v)*.13-w*.7).r*.28+texture2D(uNoise,(v)*.41+w).r*.12)
         float n=CL(p), n2=CL(p+q*3.5), lo=mix(.475,.18,uSq), c=smoothstep(lo,lo+.13,n), th=clamp(.6+(n-n2)*7.,0.,1.)*mix(1.,.62,smoothstep(lo+.12,lo+.34,n));
         vec3 lit=uSunC*.26+uZen*.5, sh=mix(hz,uZen,.45)*.62+.02; vec3 cl=mix(sh,lit,th*(1.-.8*uSq)); cl=mix(cl,hz,smoothstep(.22,.02,h)*.75); cl+=uSunC*pow(s,24.)*.25*(1.-c);
         a=mix(a,cl,c*mix(.94,1.,uSq)*smoothstep(.0,.07,h)); a+=uFlash*vec3(.45,.6,1.)*.25; a*=mix(1.,.30,smoothstep(-.05,-.3,d.y)); gl_FragColor=vec4(a,1.); return; }
       float c=texture2D(uNoise,p*.05+uTime*.0012).r*.65+texture2D(uNoise,p*.13-uTime*.002).r*.45; c=smoothstep(.38,.85,c);
-      vec3 glow=mix(vec3(.026,.016,.013),vec3(.07,.010,.007),uAlert); vec3 a=mix(glow,vec3(.0022,.0042,.0075),smoothstep(0.,.42,h)); a+=c*mix(vec3(.026,.018,.015),vec3(.008,.011,.016),smoothstep(0.,.7,h));
+      vec3 glow=mix(vec3(.026,.016,.013),vec3(.07,.010,.007),uAlert); vec3 a=mix(glow,vec3(.0022,.0042,.0075),smoothstep(0.,.42,h)); vec3 sg=floor(d*210.), sf=fract(d*210.)-.5; float sh=fract(sin(dot(sg,vec3(12.9898,78.233,37.719)))*43758.5453), sb=pow(fract(sh*91.7),7.); a+=mix(vec3(.75,.85,1.),vec3(1.,.86,.7),fract(sh*13.))*step(.985,sh)*(1.-smoothstep(.05,.32,length(sf)))*(.02+.42*sb)*smoothstep(.04,.35,h)*(1.-c);
+      { vec3 md=normalize(vec3(90.,190.,60.)); float ma=dot(d,md); float dk=smoothstep(.99988,.99991,ma); float mr=texture2D(uNoise,(d.xz-md.xz)*9.).r; a+=vec3(.95,.93,.86)*dk*(.55+.6*mr)*(1.-c*.8)+vec3(.05,.06,.075)*pow(max(ma,0.),420.); }
+      a+=c*mix(vec3(.026,.018,.015),vec3(.008,.011,.016),smoothstep(0.,.7,h));
       a+=uFlash*vec3(.45,.6,1.)*(.12+c*c*1.1); gl_FragColor=vec4(a,1.); }` });
   const s = new T.Mesh(new T.SphereGeometry(10, 32, 20), m); s.frustumCulled = false; s.renderOrder = -10; W.sky = s; W.scene.add(s);
 
