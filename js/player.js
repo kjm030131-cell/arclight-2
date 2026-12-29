@@ -67,7 +67,7 @@ function move(dt) {
     if (P.upT > (P.airT > .55 && P.jpress ? .05 : .32) || P.boosting || D.hold !== null || hull || G.skiff?.on) P.fly = true; if (i.up && !P.upHeld) P.jpress = P.airT > .3; P.hop = !P.fly;
     if (P.hop && !dn) P.vel.y = Math.max(-95, P.vel.y - (P.vel.y > 0 ? i.up ? 17 : 29 : 26) * dt); else { const dv = (vy - P.vel.y) * (1 - Math.exp(-(dn ? 9 : P.upT ? 4.2 : P.vel.y < -90 ? 4.5 : 4.6) * dt)), m = (dn ? 190 : P.upT ? 80 : 165) * dt; P.vel.y += G.clamp(dv, -m, m); }
     // the legs come down softly by themselves; only a dive (down and boost together) is let hit at full weight
-    P.dive = !!(dn && i.boost); { const soft = Math.sqrt(90 + 250 * P.alt), over = -P.vel.y - soft; P.flr = 0; if (!P.dive && over > 0 && !hull) { P.vel.y += Math.min(over, 320 * dt); P.flr = 1; } }
+    P.dive = !!(dn && i.boost); { const soft = Math.sqrt(90 + 250 * P.alt), over = -P.vel.y - soft; P.flr = 0; if (!P.dive && over > 0 && !hull && G.time > (G.brk?.deepT || 0)) { P.vel.y += Math.min(over, 320 * dt); P.flr = 1; } }
   }
   P.upHeld = !!i.up;
   if (i.dash && i.down && !any && !P.landed) i.dash = false; P.ramT = Math.max(0, (P.ramT || 0) - dt); if (G.brk && G.time - (G.brk.inT || -9) < .3) P.ramT = Math.max(P.ramT, .45);
