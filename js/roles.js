@@ -2,7 +2,7 @@
 (() => {
 const T = window.THREE, G = window.G, X = G.models, P = G.player, C = G.combat, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), R = (a, b) => a + Math.random() * (b - a), Q = G.roles = { force: null }, a = V(), b = V(), c = V();
 const told = {}; let calm = 0; const tell = (k, s) => { if (told[k] && G.time - told[k] < 90) return; told[k] = G.time; G.hud.radio?.('최지우 중위', s, 4); };
-const dark = new Map(), tint = g => g.traverse(o => { if (!o.isMesh || !o.material.map) return; let d = dark.get(o.material); if (!d) { d = o.material.clone(); d.color.set(0x5c2c30); dark.set(o.material, d); } o.material = d; });
+const dark = new Map(), tint = g => g.traverse(o => { if (!o.isMesh || !o.material.map) return; let d = dark.get(o.material); if (!d) { d = o.material.clone(); d.color.set(0x5c2c30); d.metalness = .3; d.roughness = 1.25; d.envMapIntensity = .5; dark.set(o.material, d); } o.material = d; });
 /* long gun in place of the short one */
 const long = e => { const h = e.m.p.handR, old = h.children.find(o => o.name === 'gun'), g = X.skin.piece('arms', 'rail'); if (old) old.visible = false; tint(g); g.scale.setScalar(.92); h.add(g); if (e.m.muzzle) e.m.muzzle.position.set(0, .5, -10); };
 const board = e => { const h = e.m.p.farmL, old = h.children.find(o => o.name === 'shield'), g = X.skin.piece('arms', 'sh_tower'); if (old) h.remove(old); tint(g); g.scale.set(1.3, 1.12, 1.25); h.add(g); e.guard = g; };

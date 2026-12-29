@@ -375,7 +375,7 @@ W.crushCar = (x, z, rad) => { let hit = 0; W.cars.forEach((c, i) => { if (c.sy =
 /* ---------- time of day: one table drives sky, sun, haze, windows and lamps ---------- */
 const C3 = (r, g, b) => new T.Color().setRGB(r, g, b);
 W.TIMES = {
-  day: { name: '낮', day: 1, lit: .10, env: .95, ex: .80, sun: [.46, .70, .54], sunC: C3(4.3, 3.9, 3.3), sunI: 1, hemi: [0xa8cdf0, 0x6a5a44, .8], up: .12, zen: C3(.045, .145, .40), hor: C3(.46, .62, .76), horB: C3(.36, .52, .70), haze: C3(.36, .50, .64), dens: .00062, dust: 3.4 },
+  day: { name: '낮', day: 1, lit: .10, env: 1.08, ex: .84, sun: [.46, .70, .54], sunC: C3(4.3, 3.9, 3.3), sunI: 1, hemi: [0xb0cdea, 0x7a6a54, .95], up: .12, zen: C3(.070, .180, .41), hor: C3(.54, .66, .77), horB: C3(.43, .57, .72), haze: C3(.42, .54, .66), dens: .00062, dust: 3.4 },
   dusk: { name: '노을', day: .62, lit: .80, env: 1.15, ex: 1.04, sun: [-.86, .24, -.45], sunC: C3(2.9, 1.22, .42), sunI: .95, hemi: [0x9a90c0, 0x6a4a34, .95], up: .25, zen: C3(.040, .060, .165), hor: C3(.95, .36, .12), horB: C3(.24, .16, .24), haze: C3(.36, .19, .16), dens: .0011, dust: 1.7 },
   night: { name: '밤', day: 0, lit: 1, env: .34, ex: 1, sun: [90, 190, 60], sunC: null, sunI: .95, hemi: [0x3a5262, 0x2e1c10, .5], up: .22, haze: new T.Color(0x06090c), dens: .0016, dust: 1 }
 };
@@ -403,8 +403,9 @@ W.update = (dt, cam, vel) => {
     W.bMesh.instanceMatrix.needsUpdate = true; if (Math.random() < dt * 24) G.fx?.dust(b.x + (Math.random() - .5) * b.w * 1.2, 2, b.z + (Math.random() - .5) * b.d * 1.2, 16);
     if (gone) falling.splice(k, 1);
   }
-  const k = W.moon; k.position.set(cam.position.x + W.sunAt.x, W.sunAt.y, cam.position.z + W.sunAt.z); k.target.position.set(cam.position.x, 0, cam.position.z);
+  const k = W.moon; k.position.set(cam.position.x + W.sunAt.x, W.sunAt.y, cam.position.z + W.sunAt.z); k.target.position.set(cam.position.x, 0, cam.position.z); W.far(cam);
 };
+W.FAR = 950; const fa = new T.Vector3(1e9, 0, 0), fd = new T.Vector3(); let ft = 0; W.far = cam => { const L = W.sun2, K = G.korea; if (!L) return; const gx = cam.position.x + (K.on ? K.ox : 0), gz = cam.position.z + (K.on ? K.oz : 0); ft++; const mv = Math.hypot(gx - fa.x, gz - fa.z, cam.position.y - fa.y), re = L.userData.ox !== K.ox || L.userData.oz !== K.oz || L.userData.tod !== W.tod; if (!re && mv < 60 && ft < 45) return; ft = 0; fa.set(gx, cam.position.y, gz); L.userData.ox = K.ox; L.userData.oz = K.oz; L.userData.tod = W.tod; const y = K.on ? K.land(cam.position.x, cam.position.z) : 0; L.target.position.set(cam.position.x, y, cam.position.z); fd.copy(W.sunAt).normalize(); L.position.copy(L.target.position).addScaledVector(fd, 2000); L.target.updateMatrixWorld(); L.updateMatrixWorld(); L.shadow.needsUpdate = G.quality !== 'low'; };
 W.reset = () => {
   falling.length = 0; rubbleN = 0; W.resetPower(); W.u.uAlert.value = 0; const q = new T.Quaternion(), m = new T.Matrix4();
   for (const b of W.buildings) if (!b.alive) { b.alive = true; b.hp = 160 + b.w * b.d * .5 + b.top * 3; }
@@ -435,6 +436,9 @@ W.init = scene => {
   scene.fog = new T.FogExp2(0x06090c, .0017); 
   scene.add(W.hemi = new T.HemisphereLight(0x3a5262, 0x2e1c10, .5)); const up = W.up = new T.DirectionalLight(0xffa060, .22); up.position.set(-.5, -.75, .6); scene.add(up);
   const moon = W.moon = new T.DirectionalLight(0x9cc0e4, .95); moon.castShadow = true; moon.shadow.mapSize.set(2048, 2048); const c = moon.shadow.camera; c.left = c.bottom = -130; c.right = c.top = 130; c.far = 420; moon.shadow.bias = -.0006; moon.shadow.normalBias = .3; scene.add(moon, moon.target);
+  /* a second, wider shadow for the streets beyond: redrawn now and then, joined to the near one in the shader. The light itself adds nothing */
+  if (!T.ShaderChunk.lights_fragment_begin.includes('NUM_DIR_LIGHT_SHADOWS > 1')) { const L = T.ShaderChunk.lights_fragment_begin.split('\n'), i = L.findIndex(l => l.includes('directionalShadowMap[ i ]')), g = n => `getShadow( directionalShadowMap[ ${n} ], directionalLightShadows[ ${n} ].shadowMapSize, directionalLightShadows[ ${n} ].shadowIntensity, directionalLightShadows[ ${n} ].shadowBias, directionalLightShadows[ ${n} ].shadowRadius, vDirectionalShadowCoord[ ${n} ] )`; L[i] = `#if NUM_DIR_LIGHT_SHADOWS > 1\n#if UNROLLED_LOOP_INDEX == 0\nif ( directLight.visible && receiveShadow ) { vec2 fs = abs( vDirectionalShadowCoord[ 0 ].xy / vDirectionalShadowCoord[ 0 ].w - .5 ); float fe = max( fs.x, fs.y ); directLight.color *= fe < .42 ? ${g(0)} : fe > .49 ? ${g(1)} : mix( ${g(0)}, ${g(1)}, ( fe - .42 ) / .07 ); }\n#endif\n#else\n${L[i]}\n#endif`; T.ShaderChunk.lights_fragment_begin = L.join('\n'); }
+  const sun2 = W.sun2 = new T.DirectionalLight(0xffffff, 0); sun2.castShadow = true; sun2.shadow.mapSize.set(2048, 2048); { const c = sun2.shadow.camera; c.left = c.bottom = -W.FAR; c.right = c.top = W.FAR; c.near = 10; c.far = 4200; } sun2.shadow.bias = -.0009; sun2.shadow.normalBias = 1.4; sun2.shadow.autoUpdate = false; scene.add(sun2, sun2.target);
   const n0 = scene.children.length; layout(); buildings(); props(); ground(); quay(); country(); sky();
   W.rubble = new T.InstancedMesh(new T.DodecahedronGeometry(.6), new T.MeshStandardMaterial({ color: 0x4b4743, roughness: .95 }), rubbleMax); W.rubble.frustumCulled = false; W.rubble.receiveShadow = true; for (let i = 0; i < rubbleMax; i++) W.rubble.setMatrixAt(i, zero); scene.add(W.rubble);
   { const g = G.hangar.gantry(); g.position.set(44, 0, 452); scene.add(g); }

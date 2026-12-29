@@ -1,0 +1,5 @@
+// a shield bearer from four sides. node gdsh.js
+(async()=>{const s=await require('./shot.js')({vp:{width:900,height:640}});const run=(f,a)=>s.p.evaluate(f,a);
+await run(()=>{const X=G.models;document.body.className='';for(const e of document.querySelectorAll('body>*'))if(e.id!=='stage')e.style.visibility='hidden';G.roles.force='guard';const T=THREE;const e=G.combat.spawn('mang',new T.Vector3(0,30,0));window.E=e;G.roles.force=null;});
+for(let i=0;i<4;i++){await run(i=>{const S=G.hangar.scene;S.add(E.root);E.root.position.set(0,0,0);E.root.rotation.set(0,i*1.57+.5,0);G.player.mech.root.position.y=900;G.player.mech.root.visible=false;for(let k=0;k<20;k++)E.m.pose(1,.05,{air:false,stride:0,thrust:0,spread:.1,lower:0,melee:-1,aim:new THREE.Vector3(0,0,-1),curl:.3});G.state='menu';const c=G.camera;G.hangar.stand=()=>{G.player.mech.root.visible=false};G.render(.02);c.position.set(0,2,-22);c.fov=40;c.lookAt(0,1,0);c.updateProjectionMatrix();c.updateMatrixWorld();E.root.updateMatrixWorld(true);G.render(.02)},i);await s.snap('gd'+i)}
+await s.done();process.exit(0)})()
