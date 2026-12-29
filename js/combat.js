@@ -78,7 +78,7 @@ function missiles(dt) {
 /* ---------- raiders ---------- */
 const KIND = {
   wisp: { name: '드론', hp: 45, r: 3.2, sp: 82, acc: 80, near: 70, far: 170, turn: 6, score: 100 },
-  mang: { name: '검투기', hp: 480, r: 6, sp: 74, acc: 70, near: 70, far: 230, turn: 3.2, score: 500 },
+  mang: { name: '검투기', hp: 600, r: 6, sp: 74, acc: 70, near: 70, far: 230, turn: 3.2, score: 500 },
   jang: { name: '지휘기', hp: 2900, r: 11, sp: 34, acc: 24, near: 150, far: 280, turn: 1.3, score: 5000 }
 };
 const FEET = 8;
@@ -139,8 +139,8 @@ class Enemy {
     if (kind === 'mang') {
       const old = this.pos.clone(), fl = W().floor(this.pos.x, this.pos.z, this.pos.y - FEET);
       if (this.mode === 'stand') {
-        air = false; const to = t1.copy(P.pos).sub(this.pos).setY(0).normalize(), sd = this.side, ws = this.b ? 0 : 8; this.vel.x = G.damp(this.vel.x, (to.x * .4 - to.z * sd) * ws, 3, dt); this.vel.z = G.damp(this.vel.z, (to.z * .4 + to.x * sd) * ws, 3, dt); this.vel.y = 0; stride = Math.hypot(this.vel.x, this.vel.z) / 12; const o = this.phase; this.phase += G.models.gait(Math.hypot(this.vel.x, this.vel.z)) * dt; if (Math.floor(o / Math.PI) !== Math.floor(this.phase / Math.PI) && stride > .2) { this.sv -= 1; G.audio.play('step', { pos: this.pos, gain: .8, rate: .85 }); fl > 0 ? G.fx.dust(this.pos.x, fl + .5, this.pos.z, 3) : G.fx.spray(this.pos.x, 1.8, this.pos.z, 5); }
-        if (this.pos.y - FEET > fl + 3) { this.perch(); this.goalT = 5; } else this.pos.y = G.damp(this.pos.y, fl + FEET, 14, dt); this.thr = G.damp(this.thr, 0, 6, dt);
+        air = false; const to = t1.copy(P.pos).sub(this.pos).setY(0).normalize(), sd = this.side, ws = this.b ? 0 : this.off?.leg ? 6 : this.shy ? 9 : 30; this.vel.x = G.damp(this.vel.x, (to.x * .4 - to.z * sd) * ws, 3, dt); this.vel.z = G.damp(this.vel.z, (to.z * .4 + to.x * sd) * ws, 3, dt); this.vel.y = 0; { const q = Math.hypot(this.vel.x, this.vel.z); stride = q > 15 ? 0 : q / 12; if (q > 15 && Math.random() < dt * 30) G.fx.dust(this.pos.x, fl + .6, this.pos.z, 3); this.skate = q > 15; } const o = this.phase; this.phase += G.models.gait(Math.hypot(this.vel.x, this.vel.z)) * dt; if (Math.floor(o / Math.PI) !== Math.floor(this.phase / Math.PI) && stride > .2) { this.sv -= 1; G.audio.play('step', { pos: this.pos, gain: .8, rate: .85 }); fl > 0 ? G.fx.dust(this.pos.x, fl + .5, this.pos.z, 3) : G.fx.spray(this.pos.x, 1.8, this.pos.z, 5); }
+        if (this.pos.y - FEET > fl + 3) { this.perch(); this.goalT = 5; } else this.pos.y = G.damp(this.pos.y, fl + FEET, 14, dt); this.thr = G.damp(this.thr, this.skate ? .7 : 0, 6, dt);
         if (this.goalT < 0) { if (!this.lost && !this.shy && !C.duel && D < 240 && Math.random() < .5 && G.phase === 'fight') { C.duel = this; this.mode = 'duel'; this.goalT = 5; this.mel = -1; } else { this.perch(); this.goalT = 6; } this.sv -= 2.5; this.vel.y = 26; for (let i = 0; i < 6; i++) G.fx.dust(this.pos.x, fl + 1, this.pos.z, 5); G.audio.play('dash', { pos: this.pos, gain: .8, rate: .85 }); }
       } else if (this.mode === 'duel') {
         const g = P.pos.clone().addScaledVector(P.vel, .12); if (D > 60) g.y += 10; this.threat = 3; this.steer(g, this.mel >= 0 ? 60 : 92, 110, dt); this.thr = G.damp(this.thr, 1, 6, dt);

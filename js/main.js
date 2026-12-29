@@ -98,7 +98,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { pau
 /* ---------- step ---------- */
 const tmp = new T.Vector3(); 
 G.step = dt => { G.audio.tick(dt);
-  if (G.hitstop > 0 && G.state === 'play') { G.hitstop -= dt; dt *= .12; } G.time += dt; const P = G.player;
+  if (G.state === 'play') { G.brawl.update(dt); dt *= G.brawl.scale(dt); } if (G.hitstop > 0 && G.state === 'play') { G.hitstop -= dt; dt *= .12; } G.time += dt; const P = G.player;
   if (G.state === 'play' && G.sim && G.simu.busy()) { if (!G.simu.hold) { G.korea.stream(); G.simu.drawMap(); } G.saga.still(dt); return; }
   if (G.state === 'play') {
     input(dt); if (G.sim) G.simu.pre(dt); const f = I.fire, p = I.paint; I.fire = I.fireNow; I.paint = I.paintNow; P.camera(cam, dt); cam.updateMatrixWorld(); P.update(dt); I.fire = f; I.paint = p; G.combat.update(dt); G.mission.update(dt);

@@ -43,7 +43,7 @@ A.update = dt => {
     const pull = G.sim ? G.simu.pull : !P.landed && P.alt < 34 && P.vel.y < -26; if (pull) L.unshift(['고도 낮음', '', RED]);
     if (inb) A.say('Missile. Missile.', 3.2, true); if (pull) A.say('Pull up.', 2, true); edge('hull', h < .3, () => A.say('Warning. Hull critical.', 15, true)); edge('ao', P.edge, () => A.say('Leaving operation area.', 15));
   }
-  A.faults = L; const m = A.lamp; m.warn = L.some(l => l[2] === RED) && bl(3) ? 1 : 0; m.caut = L.some(l => l[2] === AMB) ? 1 : 0; m.msl = inb && bl(6) ? 1 : 0; m.lift = on && !P.landed ? 1 : 0; if (P.boot === 2 && A.bt < 1) m.warn = m.caut = m.msl = m.lift = 1;
+  { const q = on && G.proc && G.proc.fault(); if (q) L.unshift(q); } A.faults = L; const m = A.lamp; m.warn = L.some(l => l[2] === RED) && bl(3) ? 1 : 0; m.caut = L.some(l => l[2] === AMB) ? 1 : 0; m.msl = inb && bl(6) ? 1 : 0; m.lift = on && !P.landed ? 1 : 0; if (P.boot === 2 && A.bt < 1) m.warn = m.caut = m.msl = m.lift = 1;
 };
 A.bootVoice = n => A.say(['', 'Reactor online.', 'Hydraulics online.', 'Displays online. Welcome back, pilot.', 'Weapons online. All systems nominal.'][n], 0, true);
 
