@@ -59,6 +59,8 @@ const F = {
 };
 /* smooth through every row without running past any of them */
 const prep = k => { const n = k.length, m = k[0].length - 1, t = k.map(r => r[0]), tan = k.map(() => new Float32Array(m)); for (let c = 0; c < m; c++) { const d = []; for (let i = 0; i < n - 1; i++) d.push((k[i + 1][c + 1] - k[i][c + 1]) / (t[i + 1] - t[i])); for (let i = 1; i < n - 1; i++) { if (d[i - 1] * d[i] <= 0) continue; const a = t[i] - t[i - 1], b = t[i + 1] - t[i], u = 2 * b + a, w = b + 2 * a; tan[i][c] = (u + w) / (u / d[i - 1] + w / d[i]); } } return { k, t, tan, m }; };
+/* how the body carries each stroke comes from a swordsman's recorded strokes; the hand and the blade stay laid out for our reach. The left hand follows the recording too, unless it holds the hilt */
+if (window.STROKES) for (const n in window.STROKES) window.STROKES[n].forEach((q, i) => { const r = K[n][i + 1], b = .68, m = (j, v) => { r[j] += (v - r[j]) * b; }; m(7, cl(q[0], -.95, .95)); m(8, cl(q[1] * .6 - .04, -.46, .06)); m(9, cl(q[2] * .7, -.22, .22)); m(10, cl(q[3], -.72, .72)); r[11] += q[4] * .6; if (r[18] < .05) { m(15, q[7]); m(16, q[8]); m(17, q[9]); } });
 for (const S of [K, F]) for (const n in S) S[n] = prep(S[n]);
 const at = (s, x, out) => { const { k, t, tan, m } = s; x = cl(x, 0, 1); let i = 0; while (i < t.length - 2 && x > t[i + 1]) i++; const h = t[i + 1] - t[i], u = (x - t[i]) / h, u2 = u * u, u3 = u2 * u, a = 2 * u3 - 3 * u2 + 1, b = (u3 - 2 * u2 + u) * h, c = 3 * u2 - 2 * u3, d = (u3 - u2) * h; for (let j = 0; j < m; j++) out[j] = a * k[i][j + 1] + b * tan[i][j] + c * k[i + 1][j + 1] + d * tan[i + 1][j]; return out; };
 Z.move = (id, x, out) => at(K[id] || K.h, x, out); Z.fmove = (id, x, out) => at(F[id] || F.h, x, out);
@@ -70,7 +72,7 @@ Z.eval = (rig, o, dt) => {
   const m = o.melee ?? -1, on = m >= 0, S = rig.sab ||= { u: 0, w: 0, b: new Float32Array(18), f: new Float32Array(6), fb: new Float32Array(18), ff: new Float32Array(6), x: 1, m: -1, d: '', len: 0 }; S.u = o.saber ?? cl(S.u + (on || o.guard > .02 && !rig.shield ? dt / .22 : -dt / .5), 0, 1); if (S.u <= 0 && !on) { S.m = -1; S.w = 0; return null; }
   const auto = o.saber === undefined, u = S.u, d = o.cutDir || 'h', g = on ? 0 : o.guard || 0, hold = !!(rig.shield && g > .02);
   if (on && (S.m < 0 || m < S.m - .02 || d !== S.d) || !on && S.m >= 0 && S.m < .97) { S.fb.set(S.b); S.ff.set(S.f); S.x = 0; } S.m = m; S.d = d; S.x = Math.min(1, S.x + dt / (on ? .13 : .22));
-  if (on) { Z.move(d, m, S.b); Z.fmove(d, m, S.f); } else { S.b.set(REST); S.f.set(FREST); const br = Math.sin(G.time * 1.15); S.b[1] += br * .012; S.b[4] += br * .02; S.b[7] += br * .008; S.f[1] += br * .03; if (g > 0) { mix(S.b, hold ? COVER : GUARD, g); if (!hold) mix(S.f, FGUARD, g); } }
+  if (on) { Z.move(d, m, S.b); Z.fmove(d, m, S.f); } else { S.b.set(REST); S.f.set(FREST); const br = o.air ? Math.sin(G.time * 1.15) : 0; S.b[1] += br * .012; S.b[4] += br * .02; S.b[7] += br * .008; S.f[1] += br * .03; if (g > 0) { mix(S.b, hold ? COVER : GUARD, g); if (!hold) mix(S.f, FGUARD, g); } }
   if (S.x < 1) { const q = 1 - sm(0, 1, S.x); mix(S.b, S.fb, q); mix(S.f, S.ff, q); }
   if (auto) { S.w = sm(.1, 1, u); S.len = sm(.2, 1, u); S.stow = sm(0, .6, u); S.reach = 0; } else { S.w = sm(.42, 1, u); S.len = sm(.60, .92, u); S.stow = sm(.26, .50, u); S.reach = Math.sin(Math.PI * cl(u / .84, 0, 1)); } S.g = g; return S;
 };
