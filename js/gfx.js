@@ -38,7 +38,7 @@ X.preset = t => { const i = TIER.indexOf(t); if (i < 0) return; for (const [k, ,
 X.tier = () => TIER.find((t, i) => ALL.every(([k, , , p]) => !p || k === 'cap' || k === 'dyn' || v[k] === p[i])) || 'own';
 X.save = () => { put('al-gfx', JSON.stringify(v)); X.on(); };
 /* the older one-word setting still tells the rest of the game how rich the scene may be */
-X.on = () => { G.quality = v.detail; G.baseFov = +v.fov; }; X.n = k => +v[k] || 0;
+X.on = () => { G.quality = v.detail; G.baseFov = +v.fov; }; X.cut = {}; X.n = k => { const a = +v[k] || 0, c = X.cut[k]; return c === undefined || a <= c ? a : c; };
 let old = null; try { old = JSON.parse(get('al-gfx', 'null')); } catch (e) {}
 const t0 = { low: 'low', ultra: 'high' }[get('hdc-q', G.touch ? 'low' : 'high')] || 'mid', i0 = Math.max(0, TIER.indexOf(t0)); for (const [k, , o, p] of ALL) { const s = old && old[k], ok = s != null && (typeof o[0] === 'number' ? +s >= o[0] && +s <= o[1] : o.some(q => q[0] === String(s))); v[k] = ok ? String(s) : p ? p[i0] : def[k]; } if (old && old.mir === '1' && !old.mv) v.mir = String(1 + (+v.ssr || 0)); v.mv = 1; X.on();
 
