@@ -26,7 +26,7 @@ const BASE = id => id === 'eclipse' ? ECL : AIR.find(p => p.n === id) || FORTS.f
 const say = (w, s, t = 4) => G.hud.radio(w, s, t), goal = s => { S.goal = s; G.hud.goal(s); }, clear = () => !G.enemies.some(e => e.alive);
 function* talk(w, s, t = 3.8) { say(w, s, t); yield t * .7; }
 const put = (kind, n, r = 240, h = 60) => { for (let i = 0; i < n; i++) { const a = P.aimYaw + (i - (n - 1) / 2) * .34 + R(-.12, .12), d = r + R(0, 110), x = P.pos.x - Math.sin(a) * d, z = P.pos.z - Math.cos(a) * d, y = O.on ? P.pos.y + R(-50, 90) : Math.max(K.floor(x, z, 1e5) + h + R(0, 50), P.pos.y + R(-60, 30)); G.combat.spawn(kind, V(x, y, z)); } G.audio.warn('rwr2', .5, 0); };
-const supply = () => { P.flares = 4; P.kits = 2; P.darts = P.F.darts; G.arms.refill(); G.guns.fill(); for (const k in P.hp) P.hp[k] = Math.min(G.PARTS[k][1], P.hp[k] + G.PARTS[k][1] * .5); G.audio.play('ready', { gain: .6 }); G.hud.alert('재보급 완료. 장갑 일부 복구'); };
+const supply = () => { P.flares = 4; P.kits = 2; P.darts = P.F.darts; G.arms.refill(); G.guns.fill(); for (const k in P.hp) P.hp[k] = Math.min(G.PARTS[k][1], P.hp[k] + G.PARTS[k][1] * .5); G.audio.play('ready', { gain: .6 }); G.melt.close(P.mech); G.hud.alert('재보급 완료. 장갑 일부 복구'); };
 const heal = () => { for (const k in P.hp) P.hp[k] = G.PARTS[k][1]; P.flares = 4; P.kits = 2; P.darts = P.F.darts; P.prop = 100; G.arms.refill(); G.guns.fill(); };
 const mark = (q, n) => { Z.go({ n, k: q.k || 'mark', sp: O.on, ...q }); };
 /* stay inside a sphere until the work is done */
