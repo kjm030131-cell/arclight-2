@@ -1,7 +1,8 @@
 // skin.js : sculpted armour for the articulated rig. The mesh comes from skin/<id>.js, already cut at the joints, with several levels of detail
 (() => {
 const T = window.THREE, G = window.G, X = G.models, K = X.skin = {}, sets = {};
-const HEAD = `varying vec3 vL; varying vec3 vM; uniform vec3 uA, uB; uniform sampler2D uFine, uFineN, uGr; uniform float uWear, uPat, uAge; uniform vec3 uP;
+G.eyeU ||= { value: 1 };
+const HEAD = `varying vec3 vL; varying vec3 vM; uniform vec3 uA, uB; uniform sampler2D uFine, uFineN, uGr; uniform float uWear, uPat, uAge, uEye; uniform vec3 uP;
 vec2 bx(vec3 p, vec3 n) { n = abs(n); return n.x > n.y && n.x > n.z ? p.zy : n.y > n.z ? p.xz : p.xy; }
 /* painted patterns, laid in the part's own metres */
 float patn(vec3 p, vec3 n) { if (uPat < .5) return 0.; vec2 q = bx(p, n);
@@ -12,7 +13,7 @@ float patn(vec3 p, vec3 n) { if (uPat < .5) return 0.; vec2 q = bx(p, n);
 const look = o => ({ uPat: { value: o.pat || 0 }, uAge: { value: o.age || 0 }, uP: { value: new T.Color(o.P || '#5d6a72').multiplyScalar(1.7) } });
 /* one painted surface: the picture gives colour and wear, its brightness tells armour from machinery, and shut lines are laid over it at true scale */
 K.make = (id, A, B, o = {}) => {
-  const s = sets[id], m = new T.MeshStandardMaterial({ map: s.tex, metalness: 1, roughness: 1, side: T.DoubleSide, envMapIntensity: 1.2 }), u = { uA: { value: new T.Color(1, 1, 1) }, uB: { value: new T.Color(1, 1, 1) }, uFine: { value: G.mat.gold.map }, uFineN: { value: G.fineN }, uGr: { value: G.noiseTex }, uWear: { value: 0 }, ...look(o) };
+  const s = sets[id], m = new T.MeshStandardMaterial({ map: s.tex, metalness: 1, roughness: 1, side: T.DoubleSide, envMapIntensity: 1.2 }), u = { uA: { value: new T.Color(1, 1, 1) }, uB: { value: new T.Color(1, 1, 1) }, uEye: G.eyeU, uFine: { value: G.mat.gold.map }, uFineN: { value: G.fineN }, uGr: { value: G.noiseTex }, uWear: { value: 0 }, ...look(o) };
   if (A) u.uA.value.set(A).multiplyScalar(1.7); if (B) u.uB.value.set(B).multiplyScalar(9); m.userData = { skin: id, u };
   if (s.src.nrm) { m.normalMap = s.nrm ||= cut(id, s, s.src.pics.main[2], false, '#8080ff'); m.normalScale.set(.9, .9); }
   if (s.src.pics.main[1]) { s.orm ||= cut(id, s, s.src.pics.main[1], false, '#ff9900'); m.roughnessMap = s.orm; }
@@ -30,7 +31,7 @@ vec3 od = texture2D(roughnessMap, vRoughnessMapUv).rgb; roughnessFactor = clamp(
 metalnessFactor = clamp(mix(metalnessFactor, od.b + .12, .6), 0., 1.);
 #endif`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>${s.src.glow ? `
-{ vec3 t0 = texture2D(map, vMapUv).rgb; float gl = smoothstep(1.8, 3.2, t0.g / max(t0.r, .015)) * smoothstep(1.5, 2.6, t0.b / max(t0.r, .015)) * smoothstep(.03, .14, t0.g); totalEmissiveRadiance += vec3(.18, 1., .92) * gl * 2.6; }` : ''}`)
+{ vec3 t0 = texture2D(map, vMapUv).rgb; float gl = smoothstep(1.8, 3.2, t0.g / max(t0.r, .015)) * smoothstep(1.5, 2.6, t0.b / max(t0.r, .015)) * smoothstep(.03, .14, t0.g); totalEmissiveRadiance += vec3(.18, 1., .92) * gl * 2.6 * uEye; }` : ''}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       { vec2 e = texture2D(uFineN, fu).xy * 2. - 1.; vec3 q0 = dFdx(-vViewPosition), q1 = dFdy(-vViewPosition); vec2 s0 = dFdx(fu), s1 = dFdy(fu); vec3 q1p = cross(q1, normal), q0p = cross(normal, q0), t = q1p * s0.x + q0p * s1.x, b = q1p * s0.y + q0p * s1.y; float dt = max(dot(t, t), dot(b, b)), sc = dt == 0. ? 0. : inversesqrt(dt); normal = normalize(normal + (t * e.x + b * e.y) * sc * .55 * faceDirection); }`); };
   m.customProgramCacheKey = () => 'skin'; return m;
@@ -68,7 +69,7 @@ K.wear = (r, f) => { if (!r.worn) { r.worn = {}; for (const n in r.p) for (const
 K.paint = (r, A, B, o = {}) => { const id = r.frame, plain = !A && !B && !o.pat && !o.age, key = plain ? '' : [A, B, o.pat, o.P, o.age].join('|'); if (sets[id] && (r.skinKey || '') !== key) { r.skinKey = key; const S = sets[id], m = plain ? S.mat : (S.dyed ||= {})[key] ||= K.make(id, A, B, o); r.root.traverse(q => { if (q.isMesh && q.material.userData?.skin === id) q.material = m; }); }
   for (const g of r.kits || []) g.traverse(q => { if (!q.isMesh) return; q.userData.m0 ||= q.material; if (q.userData.dye === key) return; q.userData.dye = key; const m0 = q.userData.m0, D = m0.userData.dyed ||= {}; q.material = plain ? m0 : D[key] ||= dyed(m0, A, B, o); }); };
 /* bolt-on parts keep their own pictures: only the white plates and the navy ones take the paint */
-const dyed = (m0, A, B, o) => { const m = m0.clone(); m.userData = {}; const u = { uA: { value: A ? new T.Color(A).multiplyScalar(1.7) : new T.Color(1, 1, 1) }, uB: { value: B ? new T.Color(B).multiplyScalar(9) : new T.Color(1, 1, 1) }, uFine: { value: G.mat.gold.map }, uFineN: { value: G.fineN }, uGr: { value: G.noiseTex }, uWear: { value: 0 }, ...look(o) };
+const dyed = (m0, A, B, o) => { const m = m0.clone(); m.userData = {}; const u = { uA: { value: A ? new T.Color(A).multiplyScalar(1.7) : new T.Color(1, 1, 1) }, uB: { value: B ? new T.Color(B).multiplyScalar(9) : new T.Color(1, 1, 1) }, uEye: G.eyeU, uFine: { value: G.mat.gold.map }, uFineN: { value: G.fineN }, uGr: { value: G.noiseTex }, uWear: { value: 0 }, ...look(o) };
   m.onBeforeCompile = c => { Object.assign(c.uniforms, u); c.vertexShader = 'varying vec3 vL; varying vec3 vM;\n' + c.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvL = position * 4.; vM = normal;'); c.fragmentShader = HEAD + c.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
     { vec3 sk = diffuseColor.rgb; float lu = dot(sk, vec3(.333)), arm = smoothstep(.16, .34, lu), dye = smoothstep(1.3, 1.8, sk.b / max(sk.r, .004)) * step(.012, lu) * (1. - arm); sk = mix(sk * mix(vec3(1.), uB, dye), sk * mix(uA, uP, patn(vL, normalize(vM))), arm); if (uAge > .01) { float gr = texture2D(uGr, bx(vL, normalize(vM)) * .12 + .31).r + .25 * texture2D(uGr, bx(vL, normalize(vM)) * .53).r, eg = .86 - uAge * .27; sk = mix(sk, sk * .15, smoothstep(eg, eg + .09, gr) * .85); } diffuseColor.rgb = sk; }`); }; m.customProgramCacheKey = () => 'kitdye'; return m; };
 })();

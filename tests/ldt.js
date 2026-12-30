@@ -1,0 +1,2 @@
+// how long from pressing start to standing in the world: node ldt.js
+(async()=>{const t0=Date.now();const s=await require('./shot.js')({vp:{width:960,height:540},keep:1});const t1=Date.now();await s.p.evaluate(()=>{document.querySelector('[name=op][value=world]').click();window.F0=G.renderer?.info?.render?.frame;document.getElementById('go').click()});await s.p.waitForFunction(()=>G.state==='play'&&!G.simu.hold,null,{timeout:100000,polling:200}).catch(()=>console.log('late'));console.log('ready',(t1-t0)/1e3,'world',(Date.now()-t1)/1e3);await s.done();process.exit(0)})()

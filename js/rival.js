@@ -64,8 +64,8 @@ X.begin = (w, k = 1) => { const p = P.pos.clone().add(G.fwd(P.aimYaw, 0).multipl
 const gone = e => { D.live = false; D.hook = null; e.alive = false; if (e.sunk) { S.foe = X.e = null; G.stats.kills++; G.audio.heat = 0; return; } G.fx.boom(e.mid(), 2.2); G.audio.play('bigboom', { pos: e.pos }); e.ribs.forEach(G.fx.drop); G.scene.remove(e.root); S.foe = X.e = null; G.stats.kills++; G.audio.heat = 0; };
 X.gone = e => gone(e);
 const intro = w => e => [
-  { d: 3.6, o: () => e.pos, yaw: e.yaw0, live: 1, a: [13, -4, -25], b: [8, 1, -21], ta: [0, 0, 0], tb: [0, 2, 0], fov: 40, say: [w.n, w.say[0]], big: [w.n, w.ttl], on: () => G.audio.play('servoUp', { gain: .5, rate: .5 }) },
-  { d: 2.6, o: () => e.pos, yaw: e.yaw0, a: [-6, 8, 21], b: [-4, 7, 17], ta: [2, 2, -90], fov: 38, on: () => G.audio.play('chargeUp', { gain: .5 }) }];
+  { d: 4.8, o: () => e.pos, yaw: e.yaw0, live: 1, a: [21, -8, 27], m: [13, -7, 34], b: [4, -4, 34], ta: [-3, 2.6, 0], tb: [-3, 3.4, 0], fov: 55, fov2: 52, say: [w.n, w.say[0]], big: [w.n, w.ttl], on: () => G.audio.play('servoUp', { gain: .5, rate: .5 }) },
+  { d: 3, o: () => e.pos, yaw: e.yaw0, a: [-8, 10.4, -24], b: [-6, 11, -20], ta: [3, 13, 90], fov: 40, on: () => G.audio.play('chargeUp', { gain: .5 }) }];
 for (const w of WHO) { G.cine.SCENES['rv_' + w.key] = intro(w); const f = G.cine.SCENES.fall; G.cine.SCENES['rf_' + w.key] = e => { const L = f(e); L[0] = { ...L[0], say: [w.n, w.say[3]] }; return L; }; }
 const perks = () => S.data().perk ||= [];
 const quest = w => ({ id: w.id, rival: w, w: 'earth', n: `에이스 결투: ${w.n}`, where: w.where, text: w.text, cr: w.cr, p: w.p, *run() {
