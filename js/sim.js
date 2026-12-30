@@ -107,7 +107,7 @@ Z.right = (x, W, H, pg) => {
 /* ---------- the big map: drag, zoom, choose where to go ---------- */
 let mv = null, sel = null; const mc = $('chart'), mx = mc.getContext('2d');
 Z.map = on => { if (on === Z.open) return; Z.open = on; if (on && Z.world) { Z.tab = G.orbit.on ? 'space' : 'earth'; } $('nav').hidden = !on; if (on) { document.exitPointerLock?.(); sel = Z.dest; size(); centre(); info(); } else { G.regrab?.(); } };
-const centre = Z.centre = () => { if (Z.world && Z.tab === 'space') { const X0 = G.orbit.X0; mv = { x: X0 - 2000, z: X0 - 8000, k: Math.min(innerHeight / 110000, (innerWidth - 300) / 120000) }; } else mv = G.orbit.on ? { x: 11 * K.S, z: 10.5 * K.S, k: innerHeight / (20 * K.S) } : { x: P.pos.x + K.ox, z: P.pos.z + K.oz, k: innerHeight / (13 * K.S) }; }; Z.select = q => { sel = q; info(); }; Z.sel = () => sel;
+const centre = Z.centre = () => { if (Z.world && Z.tab === 'space') { const X0 = G.orbit.X0; mv = { x: X0 - 2000, z: X0 - 8000, k: Math.max(.0009, Math.min(innerHeight / 110000, (innerWidth - 300) / 120000)) }; } else mv = G.orbit.on ? { x: 11 * K.S, z: 10.5 * K.S, k: innerHeight / (20 * K.S) } : { x: P.pos.x + K.ox, z: P.pos.z + K.oz, k: innerHeight / (13 * K.S) }; }; Z.select = q => { sel = q; info(); }; Z.sel = () => sel;
 const size = () => { const r = mc.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); mc.width = r.width * d; mc.height = r.height * d; mc.k = d; };
 const S2 = (gx, gz) => [mc.width / 2 + (gx - mv.x) * mv.k * mc.k, mc.height / 2 + (gz - mv.z) * mv.k * mc.k], G2 = (X, Y) => [mv.x + (X * mc.k - mc.width / 2) / mv.k / mc.k, mv.z + (Y * mc.k - mc.height / 2) / mv.k / mc.k];
 const rank = p => p.k === 'city' && !/시$/.test(p.n) ? -1 : { air: 0, mark: 2, peak: 1, city: 1 }[p.k];
