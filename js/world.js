@@ -336,7 +336,7 @@ function sky() {
   const m = new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, uniforms: W.u, vertexShader: 'varying vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',
     fragmentShader: `varying vec3 vD; uniform sampler2D uNoise,uCA,uCB; uniform float uCm,uCk; uniform float uTime,uFlash,uAlert,uDay,uSq; uniform vec3 uSunD,uSunC,uZen,uHor,uHorB; void main(){ vec3 d=normalize(vD); float h=max(d.y,0.); vec2 p=d.xz/(h+.16);
       if(uDay>0.){ // sun, haze and broken monsoon cloud lit from the sun side
-        float s=max(dot(d,uSunD),0.); vec3 hz=mix(uHorB,uHor,pow(dot(normalize(d.xz+1e-4),normalize(uSunD.xz))*.5+.5,1.6)); vec3 a=mix(hz,uZen,pow(smoothstep(0.,.8,h),.55));
+        float s=max(dot(d,uSunD),0.); vec3 hz=mix(uHorB,uHor,pow(clamp(dot(normalize(d.xz+1e-4),normalize(uSunD.xz))*.5+.5,0.,1.),1.6)); vec3 a=mix(hz,uZen,pow(smoothstep(0.,.8,h),.55));
         a+=uSunC*(pow(s,7.)*.05+pow(s,160.)*.22+smoothstep(.99955,.9998,s)*9.)*(1.-uSq*.9);
         if(uCk>.5){ // ice cloud very high up, then the heaps below it
           vec2 hi=d.xz/(h+.09); float ci=texture2D(uNoise,hi*vec2(.021,.075)+uTime*.0003).r*.6+texture2D(uNoise,hi*vec2(.06,.19)+.4).r*.4; ci=smoothstep(.50,.86,ci)*smoothstep(.04,.30,h)*(1.-uSq)*.34; a=mix(a,uSunC*.21+uZen*.35,ci);
