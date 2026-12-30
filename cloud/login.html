@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>ARCLIGHT 2 로그인</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}
+body{min-height:100vh;display:grid;align-items:center;padding:24px clamp(20px,8vw,120px);color:#eef1f3;background:#0b0f13 url(/skin/title.jpg) 70% 50%/cover fixed;font:16px/1.5 "Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif}
+body:before{content:"";position:fixed;inset:0;background:linear-gradient(90deg,rgba(8,11,14,.92),rgba(8,11,14,.72) 45%,rgba(8,11,14,.15))}
+main{position:relative;width:min(380px,100%)}h1{margin:0 0 2px;font-size:44px;line-height:1.1;letter-spacing:.01em}h1+p{margin:0 0 28px;color:#b4bec6}
+.t{display:flex;gap:20px;margin-bottom:18px;border-bottom:1px solid #3a444d}.t button{all:unset;cursor:pointer;padding:8px 0;color:#9aa6af;margin-bottom:-1px;border-bottom:2px solid transparent}.t button[aria-selected=true]{color:#fff;border-color:#e8a33d}
+label{display:block;margin:0 0 14px;font-size:14px;color:#c4ced5}input{display:block;width:100%;margin-top:4px;padding:11px 12px;font:inherit;font-size:16px;color:#fff;background:#10161bd9;border:1px solid #46525c;border-radius:4px}
+:focus-visible{outline:2px solid #e8a33d;outline-offset:2px}
+#go{width:100%;padding:12px;margin-top:4px;font:inherit;font-weight:700;color:#14100a;background:#e8a33d;border:0;border-radius:4px;cursor:pointer}#go:hover{background:#f3b458}#go:disabled{opacity:.6;cursor:wait}
+#m{min-height:24px;margin:12px 0 0;color:#ffb4a3}small{display:block;color:#97a3ac;margin:-8px 0 14px}[hidden]{display:none!important}
+</style></head><body><main>
+<h1>ARCLIGHT 2</h1><p>초대받은 테스터만 들어올 수 있습니다</p>
+<div class="t" role="tablist"><button role="tab" id="t0" aria-selected="true">로그인</button><button role="tab" id="t1" aria-selected="false">코드로 가입</button></div>
+<form id="f"><label id="lc" hidden>초대 코드<input id="c" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX"></label>
+<label>아이디<input id="n" autocomplete="username" maxlength="16" spellcheck="false" required></label>
+<label>비밀번호<input id="p" type="password" autocomplete="current-password" required></label>
+<small id="h" hidden>8자 이상. 다른 곳에서 쓰지 않는 비밀번호로 정하세요. 비밀번호를 잊었을 때도 새 코드를 받아 여기서 다시 정합니다.</small>
+<label id="lq" hidden>비밀번호 확인<input id="q" type="password" autocomplete="new-password"></label>
+<button id="go">로그인</button><p id="m" role="alert"></p></form></main>
+<script>
+const $ = i => document.getElementById(i); let join = false;
+const tab = j => { join = j; $('t0').setAttribute('aria-selected', !j); $('t1').setAttribute('aria-selected', j); for (const k of ['lc', 'lq', 'h']) $(k).hidden = !j; $('go').textContent = j ? '가입하고 시작' : '로그인'; $('p').autocomplete = j ? 'new-password' : 'current-password'; $('m').textContent = ''; ($(j ? 'c' : 'n')).focus(); };
+$('t0').onclick = () => tab(false); $('t1').onclick = () => tab(true);
+const stretch = async (name, pw) => { const e = new TextEncoder(), k = await crypto.subtle.importKey('raw', e.encode(pw.normalize('NFC')), 'PBKDF2', false, ['deriveBits']), b = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: e.encode('arclight-2|' + name.normalize('NFC').toLowerCase()), iterations: 600000 }, k, 256); return [...new Uint8Array(b)].map(v => v.toString(16).padStart(2, '0')).join(''); };
+$('f').onsubmit = async ev => { ev.preventDefault(); const say = t => $('m').textContent = t, name = $('n').value.trim(), pw = $('p').value; say('');
+  if (join) { if (!$('c').value.trim()) return say('초대 코드를 입력하세요'); if (pw.length < 8) return say('비밀번호는 8자 이상이어야 합니다'); if (pw !== $('q').value) return say('비밀번호가 서로 다릅니다'); }
+  $('go').disabled = true; try { const r = await fetch('/api/' + (join ? 'join' : 'login'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, key: await stretch(name, pw), code: join ? $('c').value : undefined }) }), o = await r.json().catch(() => ({})); if (r.ok) { location.replace('/'); return; } say(o.error || '연결에 문제가 있습니다. 다시 시도하세요'); } catch (e) { say('연결에 문제가 있습니다. 다시 시도하세요'); } $('go').disabled = false; };
+if (location.hash.length > 5) { tab(true); $('c').value = decodeURIComponent(location.hash.slice(1)); history.replaceState(null, '', '/login'); $('n').focus(); }
+</script></body></html>

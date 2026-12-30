@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>ARCLIGHT 2 테스터 관리</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<style>
+*{box-sizing:border-box}body{margin:0;padding:28px clamp(16px,5vw,64px) 60px;background:#11161a;color:#e9edf0;font:15px/1.5 "Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline}h1{font-size:26px;margin:0}h2{font-size:18px;margin:36px 0 10px}a{color:#f0b45a}
+form{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:18px}label{font-size:13px;color:#aeb9c1}input{display:block;margin-top:3px;padding:9px 10px;font:inherit;color:#fff;background:#1a2127;border:1px solid #46525c;border-radius:4px}#n{width:80px}
+button{font:inherit;padding:8px 14px;border-radius:4px;border:1px solid #55626c;background:#222b32;color:#fff;cursor:pointer}button:hover{background:#2d3841}button.k{background:#e8a33d;border-color:#e8a33d;color:#14100a;font-weight:700}:focus-visible{outline:2px solid #e8a33d;outline-offset:2px}
+#new{white-space:pre-wrap;margin:14px 0 0;padding:12px 14px;background:#1a2127;border-left:3px solid #e8a33d;font-size:16px;user-select:all}.w{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:560px}th,td{text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid #2a343c;white-space:nowrap}th{font-size:13px;color:#aeb9c1;font-weight:400}td.c{font-variant-numeric:tabular-nums}.off{color:#8995a0}#m{color:#ffb4a3;min-height:22px}[hidden]{display:none}
+</style></head><body>
+<header><h1>테스터 관리</h1><a href="/">게임으로</a></header>
+<form id="f"><label>메모 (누구에게 줄 코드인지)<input id="memo" maxlength="40"></label><label>개수<input id="n" type="number" min="1" max="50" value="1"></label><button class="k">코드 만들기</button></form>
+<p id="m" role="status"></p><div id="new" hidden></div>
+<h2>사용자</h2><div class="w"><table><thead><tr><th>아이디</th><th>가입</th><th>마지막 접속</th><th>상태</th><th></th></tr></thead><tbody id="us"></tbody></table></div>
+<h2>코드</h2><div class="w"><table><thead><tr><th>코드</th><th>메모</th><th>만든 날</th><th>상태</th><th></th></tr></thead><tbody id="cs"></tbody></table></div>
+<script>
+const $ = i => document.getElementById(i), say = t => $('m').textContent = t, day = t => t ? new Date(t).toLocaleString('ko-KR', { dateStyle: 'short', timeStyle: 'short' }) : '', fmt = c => c.replace(/(.{4})(?=.)/g, '$1-');
+const call = async (p, o) => { const r = await fetch('/api/admin/' + p, o && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(o) }), j = await r.json().catch(() => ({})); if (!r.ok) throw Error(j.error || '연결에 문제가 있습니다'); return j; };
+const run = f => async e => { e?.preventDefault?.(); say(''); try { await f(); } catch (x) { say(x.message); } };
+const row = (L, off, acts) => { const r = document.createElement('tr'); if (off) r.className = 'off'; L.forEach((t, i) => { const d = r.insertCell(); d.textContent = t; if (!i) d.className = 'c'; }); const d = r.insertCell(); for (const [t, f] of acts) { const b = document.createElement('button'); b.textContent = t; b.onclick = run(f); d.append(b, ' '); } return r; };
+const show = L => { $('new').hidden = false; $('new').textContent = L.map(c => fmt(c) + '   ' + location.origin + '/login#' + fmt(c)).join('\n'); };
+const load = async () => { const d = await call('list'), nm = Object.fromEntries(d.users.map(u => [u.id, u.name]));
+  $('us').replaceChildren(...d.users.map(u => row([u.name + (u.role === 'owner' ? ' (관리자)' : ''), day(u.made), day(u.seen), u.off ? '중지됨' : '사용 중'], u.off, [...(u.role === 'owner' ? [] : [[u.off ? '다시 허용' : '접속 막기', async () => { await call('useroff', { id: u.id, off: !u.off }); await load(); }]]), ['비밀번호 재설정 코드', async () => { show((await call('reset', { id: u.id })).codes); await load(); }]])));
+  $('cs').replaceChildren(...d.codes.map(c => row([fmt(c.code), c.memo, day(c.made), c.used ? '사용함: ' + (nm[c.uid] || '') : c.off ? '꺼짐' : '대기 중'], c.used || c.off, c.used ? [] : [[c.off ? '다시 켜기' : '끄기', async () => { await call('codeoff', { code: c.code, off: !c.off }); await load(); }]]))); };
+$('f').onsubmit = run(async () => { show((await call('code', { memo: $('memo').value, n: +$('n').value })).codes); $('memo').value = ''; await load(); }); run(load)();
+</script></body></html>
