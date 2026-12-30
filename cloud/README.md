@@ -4,3 +4,4 @@
 - 비밀 값 `OWNER_CODE`(10자 이상)를 Worker 설정에 넣고, 사이트에서 그 코드로 가입하면 관리자 계정이 됩니다. 한 번만 됩니다.
 - 코드 관리: `/admin`
 - 시험: `npx wrangler dev --port 8799` 뒤 `node ../tests/gate.js http://localhost:8799 <OWNER_CODE>`, `node ../tests/door.js <OWNER_CODE>` (각각 새 DB에서)
+- 루트 디렉터리가 `/`이면 저장소 전체가 로그인 없이 그대로 열립니다. 꼭 `cloud`여야 합니다. 배포 뒤 로그아웃 상태에서 첫 주소가 `/login`으로 가는지 확인하세요.
