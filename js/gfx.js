@@ -5,7 +5,7 @@ const G = window.G, X = G.gfx = {}, get = (k, d) => { try { return localStorage.
 const L3 = [['low', '낮음'], ['high', '높음'], ['ultra', '최고']], OF = [['0', '끔'], ['1', '켬']];
 X.LIST = [['화면', [
   ['scale', '해상도 배율', [['50', '50%'], ['75', '75%'], ['a', '자동'], ['100', '100%'], ['125', '125%'], ['150', '150%']], ['75', 'a', 'a', '100'], 3, '낮추면 가장 크게 빨라집니다'],
-  ['dyn', '자동 해상도', OF, ['1', '1', '1', '1'], 0, '느려질 때만 해상도를 조금 낮춥니다'],
+  ['dyn', '자동 해상도', OF, ['1', '0', '0', '0'], 0, '켜면 느릴 때 해상도를 80%까지 낮춥니다. 끄면 항상 원본 화질입니다'],
   ['aa', '안티에일리어싱', [['0', '끔'], ['f', 'FXAA'], ['2', 'MSAA 2x'], ['4', 'MSAA 4x'], ['8', 'MSAA 8x']], ['f', '2', '4', '4'], 2, '계단처럼 보이는 가장자리를 다듬습니다'],
   ['cap', '프레임 제한', [['30', '30'], ['60', '60'], ['120', '120'], ['0', '없음']], ['0', '0', '0', '0'], 0, ''],
   ['fps', '프레임 표시', OF, null, 0, ''],
@@ -40,7 +40,7 @@ X.save = () => { put('al-gfx', JSON.stringify(v)); X.on(); };
 /* the older one-word setting still tells the rest of the game how rich the scene may be */
 X.on = () => { G.quality = v.detail; G.baseFov = +v.fov; }; X.cut = {}; X.n = k => { const a = +v[k] || 0, c = X.cut[k]; return c === undefined || a <= c ? a : c; };
 let old = null; try { old = JSON.parse(get('al-gfx', 'null')); } catch (e) {}
-const t0 = { low: 'low', ultra: 'high' }[get('hdc-q', G.touch ? 'low' : 'high')] || 'mid', i0 = Math.max(0, TIER.indexOf(t0)); for (const [k, , o, p] of ALL) { const s = old && old[k], ok = s != null && (typeof o[0] === 'number' ? +s >= o[0] && +s <= o[1] : o.some(q => q[0] === String(s))); v[k] = ok ? String(s) : p ? p[i0] : def[k]; } if (old && old.mir === '1' && !old.mv) v.mir = String(1 + (+v.ssr || 0)); v.mv = 1; X.on();
+const t0 = { low: 'low', ultra: 'high' }[get('hdc-q', G.touch ? 'low' : 'high')] || 'mid', i0 = Math.max(0, TIER.indexOf(t0)); for (const [k, , o, p] of ALL) { const s = old && old[k], ok = s != null && (typeof o[0] === 'number' ? +s >= o[0] && +s <= o[1] : o.some(q => q[0] === String(s))); v[k] = ok ? String(s) : p ? p[i0] : def[k]; } if (old && old.mir === '1' && !old.mv) v.mir = String(1 + (+v.ssr || 0)); if (!(old?.mv >= 2) && v.scale !== '75') v.dyn = '0'; v.mv = 2; X.on();
 
 /* ---------- the page ---------- */
 X.build = (el, apply) => {
