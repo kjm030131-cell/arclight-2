@@ -1,7 +1,8 @@
 # guns (barrel to -z, grip at the origin), shields (worn on the left forearm, face to -x) and the ascent booster
+PERM = ('tower', 'light')
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
-SIZE = {'booster': (4096, 2048, 4096)}
+SIZE = {'booster': (3072, 1024, 2048)}
 G = dict(beam=('rifle', FZ, 9.0, (.338, -.105), 50000), rifle=('rifle90', FZ, 8.0, (.397, -.035), 42000), carbine=('carbine', FZ, 7.4, (.183, -.11), 42000), shotgun=('shotgun', FZ, 7.6, (.18, -.11), 42000), gatling=('gatling', FZ, 7.4, (.338, -.05), 42000), bazooka=('bazooka', FX, 8.6, (.0, -.2), 42000), rail=('rail', FZ, 11.6, (.425, -.255), 42000), plasma=('plasma', FX, 7.8, (.385, -.105), 42000))
 meta['muz'] = {}
 for g, (n, M, S, (gz, gy), tris) in G.items():
@@ -18,7 +19,7 @@ for g, (n, M, S, (gz, gy), tris) in G.items():
         keep &= ~((c[:, 1] < -.15) & (c[:, 2] > .16)); sp = (c[:, 2] < -.085) & (c[:, 1] > .0) & (c[:, 1] < .22); ax = v(0, (.107 - gy) * S - .28, 0); put('gatspin', n, q - ax, N, U, I, sp, 18000); meta['spin'] = float(ax[1]); keep &= ~sp
     put(g, n, q, N, U, I, keep, tris)
 W = np.array([[-1, 0, 0], [0, 1, 0], [0, 0, -1]], float)   # model front +x -> outward from the left arm
-for g, n, S, at, far in (('kite', 'shield', (6.6, 7.4, 6.6), (-1.35, -.9, 0), -.075), ('light', 'light', (2.6, 4.6, 4.6), (-1.0, -.7, 0), -.02), ('tower', 'tower', (3.4, 9.2, 5.6), (.35, -1.5, 0), .16)):
+for g, n, S, at, far in (('kite', 'shield', (6.6, 7.4, 6.6), (-1.35, -.9, 0), -.075), ('light', 'light', (2.6, 4.6, 4.6), (-1.0, -.7, 0), -.02), ('tower', 'tower', (8.4, 9.4, 10.4), (.38, -6.11, 0), -9)):
     P, N, U, I = load(n); c = P[I].mean(1); keep = np.ones(len(I), bool); back = P[:, 0] < far; P = np.where(back[:, None], v(far, 0, 0) + P * v(0, 1, 1), P); N = np.where(back[:, None], v(-1, 0, 0), N); q = (P @ W.T) * v(*S) + v(*at); put('sh_' + g, n, q, N @ W.T, U, I, keep, 34000)
 P, N, U, I = load('booster'); B = np.array([[0, 0, -1], [0, 1, 0], [1, 0, 0]], float); put('booster', 'booster', (P @ B.T) * v(12.2, 12.6, 9.4) + v(0, .5, 4.45), N @ B.T, U, I, np.ones(len(I), bool), 90000)
 meta['muz'].update(bazooka=[1.72, -5.0], carbine=[1.72, -5.2]); print(meta)

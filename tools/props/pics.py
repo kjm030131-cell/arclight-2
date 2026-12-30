@@ -3,7 +3,7 @@ import io, json, os
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 def one(a):
-    f, z, i, tint = a; t = Image.open(f).convert('RGB'); t = t if t.size[0] <= z else t.resize((z, z), Image.LANCZOS); t = tint(t) if tint and i == 0 else t; b = io.BytesIO(); t.save(b, 'WEBP', quality=(87, 80, 87)[i], method=5, use_sharp_yuv=True); return b.getvalue(), t.size[0]
+    f, z, i, tint = a; t = Image.open(f).convert('RGB'); t = t if t.size[0] <= z else t.resize((z, z), Image.LANCZOS); t = tint(t) if tint and i == 0 else t; b = io.BytesIO(); t.save(b, 'WEBP', quality=[int(q) for q in os.environ.get('Q', '87,80,87').split(',')][i], method=5, use_sharp_yuv=True); return b.getvalue(), t.size[0]
 def roll(out, pack, D, items, size, make, tint={}):
     memo = f'/tmp/{pack}.pics.json'
     if not make and os.path.exists(memo): return json.load(open(memo))
