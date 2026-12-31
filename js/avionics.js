@@ -5,7 +5,8 @@ const WH = '#f4f9fa', CY = '#86dff2', GR = '#7be8a2', AMB = '#ffb454', RED = '#f
 const bl = (hz = 5) => Math.floor(G.time * hz * 2) % 2 === 0, cl = G.clamp, sev = f => f > .6 ? GR : f > .28 ? AMB : RED;
 const t = (x, s, X, Y, z, c = WH, al = 'left', w = 700, mw) => { x.font = `${w} ${z}px ${FONT}`; x.textAlign = al; x.textBaseline = 'middle'; x.fillStyle = c; mw ? x.fillText(s, X, Y, mw) : x.fillText(s, X, Y); };
 const rr = (x, X, Y, w, h, r) => { x.beginPath(); x.roundRect(X, Y, w, h, Math.min(r, w / 2, h / 2)); };
-const bar = (x, X, Y, w, h, f, c) => { x.fillStyle = LOW; rr(x, X, Y, w, h, h / 2); x.fill(); f = cl(f, 0, 1); if (f > .004) { x.fillStyle = c; rr(x, X, Y, Math.max(h, w * f), h, h / 2); x.fill(); } };
+/* a gauge is a row of lit cells; the last one is the brightest */
+const bar = (x, X, Y, w, h, f, c) => { if (h >= 5 && w > 60) { const n = Math.round(w / (h > 7 ? 7 : 6)), s = w / n, m = Math.round(cl(f, 0, 1) * n) || (f > .004 ? 1 : 0); x.fillStyle = LOW; for (let i = m; i < n; i++) x.fillRect(X + i * s, Y, s - 1.5, h); x.fillStyle = c; x.globalAlpha *= .92; for (let i = 0; i < m; i++) x.fillRect(X + i * s, Y, s - 1.5, h); x.globalAlpha /= .92; if (m) { x.fillRect(X + (m - 1) * s, Y - 1.5, s - 1.5, h + 3); } return; } x.fillStyle = LOW; rr(x, X, Y, w, h, h / 2); x.fill(); f = cl(f, 0, 1); if (f > .004) { x.fillStyle = c; rr(x, X, Y, Math.max(h, w * f), h, h / 2); x.fill(); } };
 const rule = (x, a, b, c, d) => { x.strokeStyle = LN; x.lineWidth = 1.2; x.beginPath(); x.moveTo(a, b); x.lineTo(c, d); x.stroke(); };
 /* the parts every page is built from. zone(): a place on the glass that can be pressed, and what it says when looked at */
 const Z0 = { main: [], left: [], right: [] }, U = A.ui = { cur: 'main', zones: Z0, ox: 0 };
