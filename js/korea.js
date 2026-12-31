@@ -21,9 +21,9 @@ const shared = s => { Object.assign(s.uniforms, { uSeaR: U.uSeaR, uSunD: G.world
 /* ---------- ground: the picture, a water mask, and grain that appears as you come down to it ---------- */
 const groundMat = (tex, far) => {
   const m = new T.MeshLambertMaterial({ color: 0xffffff, fog: false }); m.userData.u = { uPic: { value: tex.pic }, uPicT: { value: new T.Vector4(1, 1, 0, 0) }, uMask: { value: tex.mask }, uDen: { value: tex.den }, uSize: { value: new T.Vector2(far ? S * NX : S, far ? S * NY : S) }, uHole: { value: far ? K.hole : null }, uOff: { value: new T.Vector2() } };
-  m.onBeforeCompile = s => { shared(s); Object.assign(s.uniforms, m.userData.u);
+  m.onBeforeCompile = s => { shared(s); G.ripple.shared(s); Object.assign(s.uniforms, m.userData.u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW; varying vec2 vP;').replace('#include <begin_vertex>', `#include <begin_vertex>\nvP=position.xz; vW=(modelMatrix*vec4(position,1.)).xyz; ${BEND}`);
-    s.fragmentShader = PITS(s.fragmentShader).replace('#include <common>', `#include <common>\nvarying vec3 vW; varying vec2 vP; uniform sampler2D uPic,uMask,uDen,uHole; uniform vec4 uPicT; uniform vec2 uSize,uOff; ${AIR} float gWat; vec3 gBody; vec3 gGlow; vec2 gTilt;
+    s.fragmentShader = PITS(s.fragmentShader).replace('#include <common>', `#include <common>\nvarying vec3 vW; varying vec2 vP; uniform sampler2D uPic,uMask,uDen,uHole; uniform vec4 uPicT; uniform vec2 uSize,uOff; ${AIR} ${G.ripple.GLSL} float gWat; vec3 gBody; vec3 gGlow; vec2 gTilt;
       uniform highp sampler2DArray uGd; vec3 gdA(float l,vec2 p,float m){ float k=smoothstep(.40,.60,texture2D(uNoise,p*.037).r); vec2 q=mat2(.80,.60,-.60,.80)*p*.73+.37; vec3 a=texture(uGd,vec3(p,l)).rgb, b=l==1.?a:texture(uGd,vec3(q,l)).rgb; a=mix(a,b,k); return vec3((a.rg-.5)*2.,a.b/m); }
       uniform sampler2D uTown,uLu; uniform float uTB; uniform vec2 uTC,uTM; uniform vec3 uPort;
       float bw_(float x,float a,float b,float w){ return clamp((x-a)/w+.5,0.,1.)*clamp((b-x)/w+.5,0.,1.); }
@@ -83,13 +83,8 @@ const groundMat = (tex, far) => {
         gGlow=(tone*pt*near_*1.7*smoothstep(1.4,4.5,fw)+mix(vec3(.92,.95,1.)*.6,vec3(1.,.6,.3),smoothstep(uPort.z,uPort.z+900.,distance(vW.xz,uPort.xy)))*broad*mix(.05,.16,1.-near_))*uLitK; }`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(normal+(viewMatrix*vec4(gTilt.x,0.,gTilt.y,0.)).xyz);')
       .replace('#include <opaque_fragment>', `
-      if(gWat>.001){ vec3 I=(vW-cameraPosition)/dist; float a=1.-smoothstep(.3,5.,fw), b=1.-smoothstep(12.,120.,fw); vec2 q=vP, qr=mat2(.79,.61,-.61,.79)*vP;
-        vec2 n=(vec2(texture2D(uNoise,q*.0137+uT*.005).r+texture2D(uNoise,qr*.049-uT*.012).r,texture2D(uNoise,qr.yx*.0171-uT*.005).r+texture2D(uNoise,q.yx*.061+uT*.013).r)-1.)*a*(.45+1.1*texture2D(uNoise,qr*.0013+uT*.0007).r)+(vec2(texture2D(uNoise,q*.0021+uT*.0011).r,texture2D(uNoise,q.yx*.0023-uT*.001).r)-.5)*b*.55;
-        vec3 N=normalize(vec3(n.x*.34,1.,n.y*.34)); float cv=max(dot(-I,N),0.); float fr=.025+.95*pow(1.-cv,4.6); fr=mix(fr,min(fr,.55),smoothstep(3.,60.,fw)); vec3 R=reflect(I,N); R.y=abs(R.y);
-        vec3 sky=uDay>0.?mix(airCol(normalize(vec3(R.x,.0,R.z))),uZen*1.25,pow(clamp(R.y,0.,1.),.5)):vec3(.004,.006,.010);
-        float sp=pow(max(dot(normalize(R+(vec3(n.x,0.,n.y))*.02),uSunD),0.),mix(900.,120.,smoothstep(1.,40.,fw)))*mix(9.,1.6,smoothstep(1.,40.,fw));
-        vec3 w=gBody*(uDay>0.?uSunC*.36+uZen*.8:vec3(.02))*(.8+n.x*.9)*(1.-fr)+sky*fr+uSunC*sp*step(.01,uDay);
-        w+=vec3(1.,.6,.3)*uLitK*smoothstep(.05,.5,den)*.05*(1.+n.x*4.);
+      if(gWat>.001){ vec3 I=(vW-cameraPosition)/dist; float ro,hi,fr; vec2 sl=seaN(vW.xz,1.,ro,hi); vec3 w=seaLight(I,sl,ro,hi,gBody,0.,fr);
+        w+=vec3(1.,.6,.3)*uLitK*smoothstep(.05,.5,den)*.05*(1.+sl.x*4.);
         outgoingLight=mix(outgoingLight,w,gWat); }
       float gWet=0.; if(uRain>.01&&gWat<.9){ vec3 I=(vW-cameraPosition)/dist; float cv=max(-I.y,0.), fr=.03+.97*pow(1.-cv,5.); fr=min(fr,.5); float pud=smoothstep(.50,.62,n2*.7+n1*.3)*(1.-green)*(1.-smoothstep(4.,20.,fw)); vec2 rpl=vec2(0.); if(dist<110.) for(int k=0;k<2;k++){ vec2 g=vW.xz*(k==0?1.1:1.9)+float(k)*7.7, ic=floor(g), q=fract(g)-.5; float hq=hh(ic+floor(uT*1.6+hh(ic))*3.1), ph=fract(uT*1.6+hh(ic)); q-=(vec2(hq,fract(hq*17.))-.5)*.5; float l=length(q); rpl+=q/(l+1e-3)*sin((l-ph*.42)*46.)*exp(-pow((l-ph*.42)*13.,2.))*(1.-ph)*step(hq,.8); } rpl*=1.-smoothstep(50.,110.,dist); vec3 R=vec3(I.x,abs(I.y),I.z)+vec3((n4-.5)*.05+rpl.x*.5,0.,(n5-.5)*.05+rpl.y*.5); vec3 sk=uDay>0.?mix(airCol(normalize(vec3(R.x,0.,R.z))),uZen*1.25,pow(clamp(R.y,0.,1.),.5)):vec3(.006,.008,.012);
         gWet=uRain*(.55+.45*pud)*(1.-green*.85); outgoingLight*=1.-uRain*(.24+.12*pud); outgoingLight+=sk*uRain*max(0.,rpl.x+rpl.y)*(.05+.14*pud)*(1.-gWat); outgoingLight+=sk*fr*uRain*(.22+.42*pud)*(1.-green*.8)*(1.-gWat); }

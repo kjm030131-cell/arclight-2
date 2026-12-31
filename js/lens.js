@@ -6,10 +6,10 @@ const u = L.u = { tD: { value: null }, tC: { value: null }, uN: { value: .4 }, u
 const DEP = `varying vec2 vU;uniform sampler2D tD,tC;uniform float uN,uF,uT;uniform vec2 uP,uR;uniform mat4 uIV;uniform vec3 uUp;
   float eye(vec2 u){float d=texture2D(tD,u).r;return d>=.99999?1e5:uN*uF/(uF-d*(uF-uN));} vec3 pos(vec2 u){float z=eye(u);return vec3((u*2.-1.)*uP*z,-z);} float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));} vec3 wld(vec3 p){return (uIV*vec4(p,1.)).xyz;}`;
 /* alpha of the world frame: 1 = dull, down to .3 = a sheet of water or a pane, 0 = open water */
-const srM = mk({ ...u, uSt: { value: 24 }, uO: { value: new T.Vector2() } }, `${DEP}uniform float uSt;uniform vec2 uO;
+const srM = mk({ ...u, uSt: { value: 24 }, uO: { value: new T.Vector2() }, uRp: G.ripple.u.uRp, uRo: G.ripple.u.uRo, uRg: G.ripple.u.uRg }, `${DEP}uniform float uSt,uRg;uniform vec2 uO,uRo;uniform sampler2D uRp;
   void main(){ gl_FragColor=vec4(0.); float a=texture2D(tC,vU).a; if(a>.985) return; float z=eye(vU); if(z>700.) return; vec3 p=pos(vU), I=normalize(p);
    vec3 e=pos(vU+vec2(uR.x,0.))-p, b=p-pos(vU-vec2(uR.x,0.)), c=pos(vU+vec2(0.,uR.y))-p, d=p-pos(vU-vec2(0.,uR.y)); vec3 n=normalize(cross(abs(e.z)<abs(b.z)?e:b,abs(c.z)<abs(d.z)?c:d)); float w=clamp((1.-a)/.7,0.,1.), fr; float up=dot(n,uUp);
-   if(a<.15||up>.86){ vec2 g=wld(p).xz+uO; vec2 s; float fade=1.-smoothstep(60.,420.,z); if(a<.15){ s=(vec2(sin(g.x*.9+g.y*.37+uT*1.7)+.6*sin(g.x*2.3-g.y*1.7-uT*2.6),cos(g.y*1.1-g.x*.42+uT*1.5)+.6*sin(g.y*2.7+g.x*1.3+uT*2.2)))*.016; w=1.; } else s=vec2(sin(g.x*3.1+g.y*1.3),sin(g.y*2.7-g.x*1.9))*.006;
+   if(a<.15||up>.86){ vec2 g=wld(p).xz+uO; vec2 s; float fade=1.-smoothstep(60.,420.,z); if(a<.15){ vec2 h=wld(p).xz+uRo; float lo=log2(max(z*uR.y*uP.y*2./max(-dot(I,uUp),.04)*8.,1.)); vec4 a1=textureLod(uRp,h/64.,lo), b1=textureLod(uRp,vec2(h.y,-h.x)*(180./4096.)+.37,lo+1.5); s=-(a1.xy*.62*uRg+vec2(-b1.y,b1.x)*.32)*.42; w=1.; fade=1.-smoothstep(200.,650.,z); } else s=vec2(sin(g.x*3.1+g.y*1.3),sin(g.y*2.7-g.x*1.9))*.006;
      n=normalize(uUp+(vec3(s.x,0.,s.y)*mat3(uIV))*fade); fr=a<.15?.03+.93*pow(1.-max(-dot(I,n),0.),4.4):.09+.86*pow(1.-max(-dot(I,n),0.),3.); }
    else fr=.13+.82*pow(1.-max(-dot(I,n),0.),3.4);
    float k=fr*w; if(k<.012) return; vec3 R=reflect(I,n); float j=ign(gl_FragCoord.xy), Lm=clamp(z*4.,70.,620.), t0=0., t=0.; vec3 o=p+n*(.03+z*.0025); vec2 q=vU; bool hit=false; float zq=0.;
