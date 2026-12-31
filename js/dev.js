@@ -33,7 +33,7 @@ const tods = { day: '낮', dusk: '노을', night: '밤', dawn: '새벽', noon: '
 /* ---------- the scene shelf: every scene made so far, played where it belongs, without touching the save ---------- */
 const at = id => S.QUESTS.find(q => q.id === id).p, HEL = { gx: O.X0 + O.HELIOS[0], gz: O.X0 + O.HELIOS[2], alt: O.HELIOS[1], n: '태양광망 헬리오스', k: 'orb' };
 const REEL = [
-  ['이야기', [['tale', '프롤로그: 제로 데이'], ['open', '지상 기지의 아침'], ['board', '격납고 탑승'], ['gate', '인천 앞바다의 침입자'], ['ship', '모함 이클립스'], ['helios', '태양광망 헬리오스'], ['drop', '불타는 하강'], ['bael', '붉은 검투사 바엘 등장'], ['fall', '바엘 격파'], ['kerg', '케르고그모스 등장'], ['win', '임무를 마치고'], ['end', '엔딩: 유성우 예보']]],
+  ['이야기', [['tale', '프롤로그: 제로 데이'], ['open', '지상 기지의 아침'], ['board', '격납고 탑승'], ['gate', '인천 앞바다의 침입자'], ['ship', '모함 이클립스'], ['helios', '태양광망 헬리오스'], ['drop', '불타는 하강'], ['bael', '붉은 검투사 바엘 등장'], ['fall', '바엘 격파'], ['kerg', '케르고그모스 등장'], ['win', '임무를 마치고'], ['end', '엔딩 1: 유성우 예보'], ['home', '엔딩 2: 불이 돌아온 밤']]],
   ['에이스', RV.WHO.flatMap(w => [['rv_' + w.key, `${w.n} 등장`], ['rf_' + w.key, `${w.n} 격파`]])],
   ['이동 장면', [['cat', '캐터펄트 발진'], ['climb', '대기권 돌파'], ['dive', '대기권 돌입']]]];
 const until = (f, ms = 180000) => new Promise(r => { const t = performance.now(), i = setInterval(() => { if (f() || performance.now() - t > ms) { clearInterval(i); r(); } }, 60); });
@@ -50,6 +50,7 @@ D.reel = async id => {
     if (id === 'board') { D.hold = false; return G.boardNow(true, back); }
     if (id === 'cat') { await S.place('eclipse'); P.boot = 4; D.hold = false; G.regrab(); if (!G.catapult.start(() => setTimeout(back, 1500))) back(); return; }
     if (id === 'climb' || id === 'dive') { const d = S.data(), b = d.boost, s = d.shield; if (id === 'climb') { if (O.on) await jump({ ...at('s1'), n: '서울 상공' }); P.landed = false; P.pos.y = Math.max(P.pos.y, K.floor(P.pos.x, P.pos.z, 1e5) + 600); O.fit('boost', true); } else { if (!O.on) await space(); else if (Math.hypot(P.pos.x + K.ox - O.X0, P.pos.z + K.oz - O.X0) < 1500) { P.pos.z -= 3000; P.pos.y = Math.max(P.pos.y, 900); } P.landed = false; } D.hold = false; G.regrab(); S[id](); await until(() => !S.seq || !P.alive || G.state === 'menu', 4e5); d.boost = b; d.shield = s; S.save(); O.fit('boost', !!b && !O.on); return back(); }
+    if (id === 'home') { const tod = G.world.tod; await G.path.stage(); G.hud.alert(''); G.cine.force = true; G.cine.play(null, G.cine.SCENES.home(), () => { G.path.unstage(tod); back(); }); return; }
     const w = RV.WHO.find(q => q.key === id.slice(3)), p = id === 'ship' ? { gx: O.X0, gz: O.X0, alt: 0, n: '모함 이클립스' } : ['helios', 'kerg', 'end'].includes(id) ? HEL : id === 'gate' ? at('m1') : id === 'drop' ? at('m4') : ['bael', 'fall'].includes(id) ? at('m5') : w ? w.p : null;
     if (id === 'open' || !p && O.on) await S.place('인천국제공항'); else if (id === 'ship') await S.place('eclipse'); else if (p && !near(p)) await jump(p);
     P.boot = 4; P.vel.set(0, 0, 0); if (id === 'win' || w || ['bael', 'fall'].includes(id)) stand(); P.place(); G.hud.alert('');
