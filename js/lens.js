@@ -62,13 +62,14 @@ L.eye = (dt, src, hang) => { const on = F.n('ae') && !hang; L.exOn.value = on ? 
 L.fxaa = () => { fxM.uniforms.t.value = L.g.texture; pass(fxM, null); };
 
 /* shadows that open out with distance from what casts them. A radius of ten or more says so and carries the light's width */
-{ const C = T.ShaderChunk, a = '#if defined( SHADOWMAP_TYPE_PCF )\n\n\t\t\tvec2 texelSize'; if (C.shadowmap_pars_fragment.includes(a) && !C.shadowmap_pars_fragment.includes('shadowRadius >= 10.')) {
+{ const C = T.ShaderChunk, a = (C.shadowmap_pars_fragment.match(/#if defined\( SHADOWMAP_TYPE_PCF \)\s+vec2 texelSize/) || ['?'])[0]; if (C.shadowmap_pars_fragment.includes(a) && !C.shadowmap_pars_fragment.includes('shadowRadius >= 10.')) {
   let s = C.shadowmap_pars_fragment.replace(a, `#if defined( SHADOWMAP_TYPE_PCF )
 
 			if ( shadowRadius >= 10. ) { float K = shadowRadius - 10., tx = 1. / shadowMapSize.x, an = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( .06711056, .00583715 ) ) ) ) * 6.2832, b = 0., nb = 0., sr = clamp( K * .07, 2. * tx, 12. * tx );
 				for ( int i = 0; i < 8; i ++ ) { float r = sqrt( ( float( i ) + .5 ) / 8. ) * sr, h = an + float( i ) * 2.39996; float d = unpackRGBAToDepth( texture2D( shadowMap, shadowCoord.xy + vec2( cos( h ), sin( h ) ) * r ) ); if ( d < shadowCoord.z ) { b += d; nb += 1.; } }
 				if ( nb > .5 ) { float pr = clamp( ( shadowCoord.z - b / nb ) * K, 1.8 * tx, 12. * tx ); shadow = 0.; for ( int i = 0; i < 16; i ++ ) { float r = sqrt( ( float( i ) + .5 ) / 16. ) * pr, h = an + float( i ) * 2.39996; shadow += texture2DCompare( shadowMap, shadowCoord.xy + vec2( cos( h ), sin( h ) ) * r, shadowCoord.z ); } shadow /= 16.; }
 				return mix( 1.0, shadow, shadowIntensity ); }
+			if ( shadowRadius >= 5. ) { float rr = ( shadowRadius - 5. ) / shadowMapSize.x, an = fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( .06711056, .00583715 ) ) ) ) * 6.2832; shadow = 0.; for ( int i = 0; i < 12; i ++ ) { float r = sqrt( ( float( i ) + .5 ) / 12. ) * rr, h = an + float( i ) * 2.39996; shadow += texture2DCompare( shadowMap, shadowCoord.xy + vec2( cos( h ), sin( h ) ) * r, shadowCoord.z ); } return mix( 1.0, shadow / 12., shadowIntensity ); }
 			vec2 texelSize`); C.shadowmap_pars_fragment = s; L.pcss = true; } }
-L.shadows = () => { const W = G.world, s = F.n('soft'), on = F.n('shadow') > 0; for (const [l, m] of [[W.moon, 1], [W.sun2, .8]]) { if (!l) continue; const c = l.shadow.camera; l.shadow.radius = s === 2 && L.pcss ? 10 + (c.far - c.near) * .05 * m / (c.right - c.left) : s === 1 ? 1.4 : .45; l.shadow.intensity = on ? 1 : 0; } };
+L.shadows = () => { const W = G.world, s = F.n('soft'), on = F.n('shadow') > 0; for (const [l, m] of [[W.moon, 1], [W.sun2, .8]]) { if (!l) continue; const c = l.shadow.camera; l.shadow.radius = s === 2 && L.pcss ? 10 + (c.far - c.near) * .05 * m / (c.right - c.left) : s === 1 ? L.pcss ? 6.9 : 1.4 : .45; l.shadow.intensity = on ? 1 : 0; } };
 })();
