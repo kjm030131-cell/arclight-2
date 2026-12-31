@@ -1,7 +1,7 @@
 // path.js : what to do now. The next chapter is always pointed at, the way there is spelled out step by step, and the story has an end
 (() => {
 const T = window.THREE, G = window.G, S = G.saga, P = G.player, K = G.korea, O = G.orbit, Z = G.simu, C = G.cine, q0 = S.kit, { say, did, far, ORB, OP, CO, dockAt } = q0, A = G.path = {}, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
-const MAIN = S.QUESTS.filter(q => q.main), SUB = S.QUESTS.filter(q => !q.main), SIS = '동생의 문자', chap = A.chap = q => MAIN.indexOf(q) + 1, all = () => MAIN.every(q => did(q.id)), kn = k => G.touch ? { use: '행동 버튼', boost: '급가속', up: '상승 버튼', map: '지도 버튼' }[k] : G.keys.name(k);
+const MAIN = S.QUESTS.filter(q => q.main), SIS = '동생의 문자', SUBS = () => S.QUESTS.filter(q => !q.main), chap = A.chap = q => MAIN.indexOf(q) + 1, all = () => MAIN.every(q => did(q.id)), kn = k => G.touch ? { use: '행동 버튼', boost: '급가속', up: '상승 버튼', map: '지도 버튼' }[k] : G.keys.name(k);
 
 /* ---------- the steps: read off the state of the machine, so they are right whatever the pilot does in between ---------- */
 let tr = 0, held = 0; const near = q => Math.hypot(far(q.p), O.on ? q.p.alt - P.pos.y : 0) < 2800;
@@ -30,14 +30,14 @@ const t0 = G.tale.tick; G.tale.tick = dt => { t0(dt); A.tick(dt); };
 const s0 = S.reset; S.reset = () => { s0(); tr = held = pend = fin = 0; told = false; }; const p0 = S.stop; S.stop = () => { p0(); el.innerHTML = last = ''; pend = fin = 0; U.w = 0; roll(false); };
 
 /* the chapters on the pause sheet, and what is left once they are all done */
-const L = S.kit.left = () => [['서브 퀘스트', SUB.filter(q => !did(q.id)).length], ['전초기지', S.fortsN() - D().forts.length], ['명소', S.seeN()[1] - S.seeN()[0]]].filter(r => r[1] > 0).map(r => `${r[0]} ${r[1]}`).join(', ');
+const L = S.kit.left = () => [['서브 퀘스트', SUBS().filter(q => !did(q.id)).length], ['전초기지', S.fortsN() - D().forts.length], ['명소', S.seeN()[1] - S.seeN()[0]]].filter(r => r[1] > 0).map(r => `${r[0]} ${r[1]}`).join(', ');
 A.text = () => { const q = S.lead(); return q ? `${chap(q)}장 ${q.n}: ${S.goal || q.text}` : all() ? `이야기를 모두 마쳤습니다.${L() ? ` 남은 일: ${L()}` : ''}` : ''; };
 A.strip = () => { const q = S.act?.main ? S.act : S.lead(); return MAIN.map((m, i) => `<li class="${did(m.id) ? 'ok' : m === q ? 'now' : ''}"><i>${i + 1}</i>${m.n}</li>`).join(''); };
 
 /* ---------- the end: the night the power comes back, the morning after, and the names ---------- */
 const U = K.u.uPw.value, SEOUL = K.ll(126.9335, 37.5292), HOMEY = -1.12, cd = document.createElement('section'); cd.id = 'fin'; cd.hidden = true; document.getElementById('stage').after(cd);
 const grade = () => { const b = D().best || {}, o = 'SABC'; return MAIN.map(m => `<dt>${chap(m)}장 ${m.n}</dt><dd>${b[m.id] ? `평가 ${b[m.id]}` : '완료'}</dd>`).join(''); };
-const roll = (on, s = 24) => { cd.hidden = !on; if (!on) return cd.innerHTML = ''; cd.style.setProperty('--t', s + 's'); const n = S.seeN(); cd.innerHTML = `<div><h2>ARCLIGHT 2</h2><p>유성우 예보</p><h3>우리엘 1의 기록</h3><dl>${grade()}<dt>서브 퀘스트</dt><dd>${SUB.length - SUB.filter(q => !did(q.id)).length} / ${SUB.length}</dd><dt>해방한 전초기지</dt><dd>${D().forts.length} / ${S.fortsN()}</dd><dt>발견한 명소</dt><dd>${n[0]} / ${n[1]}</dd></dl><h3>나온 사람들</h3><dl><dt>조종사</dt><dd>우리엘 1</dd><dt>관제</dt><dd>최지우 중위</dd><dt>이클립스 지휘관</dt><dd>이진태 대령</dd><dt>아르고스의 붉은 검투사</dt><dd>바엘</dd><dt>옥상에서 손을 흔든 사람</dt><dd>동생</dd></dl><h3>그리고</h3><p>불이 꺼진 3년을 견딘 모두에게</p></div>`; };
+const roll = (on, s = 24) => { cd.hidden = !on; if (!on) return cd.innerHTML = ''; cd.style.setProperty('--t', s + 's'); const n = S.seeN(); cd.innerHTML = `<div><h2>ARCLIGHT 2</h2><p>유성우 예보</p><h3>우리엘 1의 기록</h3><dl>${grade()}<dt>서브 퀘스트</dt><dd>${SUBS().filter(q => did(q.id)).length} / ${SUBS().length}</dd><dt>해방한 전초기지</dt><dd>${D().forts.length} / ${S.fortsN()}</dd><dt>발견한 명소</dt><dd>${n[0]} / ${n[1]}</dd></dl><h3>나온 사람들</h3><dl><dt>조종사</dt><dd>우리엘 1</dd><dt>관제</dt><dd>최지우 중위</dd><dt>이클립스 지휘관</dt><dd>이진태 대령</dd><dt>아르고스의 붉은 검투사</dt><dd>바엘</dd><dt>옥상에서 손을 흔든 사람</dt><dd>동생</dd></dl><h3>그리고</h3><p>불이 꺼진 3년을 견딘 모두에게</p></div>`; };
 const pow = r => { U.set(P.pos.x - 900, P.pos.z + 300, r, 1); };
 const morning = () => { G.black(1); U.w = 0; G.world.setTime('day'); };
 const home = C.SCENES.home = () => [

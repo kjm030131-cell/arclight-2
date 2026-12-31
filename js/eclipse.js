@@ -1,13 +1,13 @@
 // eclipse.js : the carrier Eclipse as shaped in Blender (tools/blender/eclipse.py). Corners carry baked shade and the number of their stuff;
 // plates, seams, wear and lamps are worked out on the surface, so a hull half a kilometre long stays sharp from arm's length
 (() => {
-const T = window.THREE, G = window.G, K = G.korea, E = G.eclipse = { ok: false }, UN = 20; let M = null, opened = false;
+const T = window.THREE, G = window.G, K = G.korea, E = G.eclipse = { ok: false }, UN = 20; let M = null, M2 = null, opened = false;
 E.u = { uEt: { value: 0 }, uEng: { value: 1 } };
 const open = () => { if (!opened) { opened = true; G.vk.open(window.ECLIPSEPACK); window.ECLIPSEPACK = null; } };
 const geo = n => { const d = G.vk.raw[n], N = d.p.length / 3, P = new Float32Array(N * 3), C = new Float32Array(N * 3), A = new Float32Array(N * 2); for (let i = 0; i < N; i++) { for (let k = 0; k < 3; k++) { P[i * 3 + k] = d.p[i * 3 + k] * UN / 1000; C[i * 3 + k] = (d.c[i * 4 + k] / 255) ** 2; } A[i * 2] = d.c[i * 4 + 3]; A[i * 2 + 1] = (d.n[i * 4 + 3] & 255) / 255; }
   const Q = new Float32Array(N * 3); for (let i = 0; i < N; i++) for (let k = 0; k < 3; k++) Q[i * 3 + k] = d.n[i * 4 + k] / 127; const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(Q, 3)); g.setAttribute('color', new T.BufferAttribute(C, 3)); g.setAttribute('aE', new T.BufferAttribute(A, 2)); g.setIndex(new T.BufferAttribute(d.i, 1)); g.computeBoundingSphere(); g.computeBoundingBox(); delete G.vk.raw[n]; return g; };
-const mat = E.mat = () => { if (M) return M; M = new T.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, metalness: 1, roughness: 1, envMapIntensity: 1.15 });
-  M.onBeforeCompile = s => { Object.assign(s.uniforms, E.u, { uNoise: { value: G.noiseTex }, uWx: K.u.uWx });
+const mat = E.mat = far => { if (far ? M2 : M) return far ? M2 : M; const m0 = new T.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, metalness: 1, roughness: 1, envMapIntensity: 1.15 }); if (far) { M2 = m0; m0.defines.FAR = ''; } else M = m0;
+  m0.onBeforeCompile = s => { Object.assign(s.uniforms, E.u, { uNoise: { value: G.noiseTex }, uWx: K.u.uWx });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aE; varying vec2 vE; varying vec3 vO,vNo;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvE=aE; vO=position; vNo=normal;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vE; varying vec3 vO,vNo; uniform float uEt,uEng; uniform sampler2D uNoise; ${K.inner.WEAR} float eM,eR; vec3 eN,eG;
       float h2(vec2 p){ vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
@@ -27,13 +27,19 @@ const mat = E.mat = () => { if (M) return M; M = new T.MeshStandardMaterial({ co
         else if(m>8.5&&m<9.5){ c=mix(c,vec3(.13),smoothstep(.52,.74,n3*.6+n2*.5)*.75); eR=.7; eM=0.; }
         else if(m>3.5&&m<5.5){ eG=c*(m<4.5?2.1:2.6)*(.7+.5*n2); c*=.1; eR=.2; }
         else if(m>7.5&&m<8.5){ eG=vec3(.18,.62,1.6)*uEng*(1.4+.4*sin(uEt*9.+n2*6.)); c*=.3; }
+        else if(m>12.5){ vec3 a=plates(p,vec2(15.,5.)); c*=mix(.86,1.08,a.y)*(.82+.36*n1)*mix(vec3(1.),gr,.6); c*=1.-.45*(1.-smoothstep(.03,.12+fw,a.x))*min(1.,.12/(.04+fw)); c=mix(c,vec3(.20,.19,.18),smoothstep(.58,.78,n3*.7+n2*.4)*.5); eR=.5+.2*n2; eM=.18; eN=vec3(a.y-.5,a.z-.5,0.)*.02; }
+        else if(m>11.5){ vec3 b=n*n*n; b/=b.x+b.y+b.z; float r1=0.,h0=0.; vec2 q1=vO.zy,q2=vO.zx,q3=vO.xy; for(int i=0;i<4;i++){ float s=i==0?.0016:i==1?.0061:i==2?.027:.13, w=i==0?.36:i==1?.30:i==2?.22:.12; h0+=w*(texture2D(uNoise,q1*s).r*b.x+texture2D(uNoise,q2*s+.31).r*b.y+texture2D(uNoise,q3*s+.67).r*b.z); } r1=smoothstep(.30,.70,h0); c=mix(vec3(.105,.092,.082),vec3(.36,.325,.29),r1)*(.8+.4*n2); c=mix(c,vec3(.24,.15,.10),smoothstep(.55,.75,n1)*.4); eR=.96; eM=0.; eN=vec3(dFdx(h0),dFdy(h0),0.)*-min(3.,14./(1.+D*.06)); }
         else if(m>9.5&&m<10.5){ eG=c*(.35+5.*exp(-fract(uEt*.55)*7.)); c*=.1; } else if(m>10.5){ eG=c*2.4; c*=.1; }
         // the lamps of the bay fall on everything inside its mouth, and spill a little way out over the deck
-        float bay=smoothstep(26.,24.,abs(vO.x))*step(12.,vO.y)*smoothstep(35.,33.,vO.y); if(uEng>.5){ float in2=bay*smoothstep(-118.,-100.,vO.z)*smoothstep(-39.,-42.,vO.z); eG+=c*vec3(1.,.94,.84)*in2*(.55+.75*vE.y); float sp=m>5.5&&m<6.5||m>8.5?smoothstep(-175.,-108.,vO.z)*smoothstep(48.,10.,abs(vO.x))*step(vO.z,-100.):0.; eG+=c*vec3(1.,.92,.80)*sp*sp*.9; }
+        float bay=smoothstep(26.,24.,abs(vO.x))*step(12.,vO.y)*smoothstep(35.,33.,vO.y); 
+#ifndef FAR
+        if(uEng>.5){ float in2=bay*smoothstep(-118.,-100.,vO.z)*smoothstep(-39.,-42.,vO.z); eG+=c*vec3(1.,.94,.84)*in2*(.55+.75*vE.y); float sp=m>5.5&&m<6.5||m>8.5?smoothstep(-175.,-108.,vO.z)*smoothstep(48.,10.,abs(vO.x))*step(vO.z,-100.):0.; eG+=c*vec3(1.,.92,.80)*sp*sp*.9; }
+#endif
+
         diffuseColor.rgb=c; }`)
     .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(eR,.08,1.);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor=clamp(eM,0.,1.);').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal=normalize(normal+eN);')
-    .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=eG;').replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=vE.y*vE.y; reflectedLight.indirectSpecular*=vE.y*vE.y; reflectedLight.directDiffuse*=.55+.45*vE.y; reflectedLight.directSpecular*=.4+.6*vE.y;'); }; M.customProgramCacheKey = () => 'eclipse'; return M; };
-E.piece = n => { open(); const m = new T.Mesh(geo(n), mat()); m.name = n; m.castShadow = m.receiveShadow = true; return m; };
+    .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=eG;').replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=vE.y*vE.y; reflectedLight.indirectSpecular*=vE.y*vE.y; reflectedLight.directDiffuse*=.55+.45*vE.y; reflectedLight.directSpecular*=.4+.6*vE.y;'); }; m0.customProgramCacheKey = () => far ? 'eclipse2' : 'eclipse'; return m0; };
+E.piece = (n, far) => { far || open(); const m = new T.Mesh(geo(n), mat(far)); m.name = n; m.castShadow = m.receiveShadow = true; return m; };
 E.has = () => !!window.ECLIPSEPACK || opened;
 E.build = () => { const g = new T.Group(); for (const n of ['bow', 'house', 'hull', 'spine', 'flank', 'keel', 'aft']) g.add(E.piece(n)); E.ok = true; return g; };
 /* what can be walked on or run into: x, y (middle), z, width, height, length in metres */

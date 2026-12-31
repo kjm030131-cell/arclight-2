@@ -3,7 +3,7 @@
 const T = window.THREE, G = window.G, K = G.korea, P = G.player, X = G.models, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), cl = G.clamp, R = (a, b) => a + Math.random() * (b - a);
 /* orbital places live on the same flat grid as the country, far off its edge, so one floating origin serves both */
 const X0 = 4e6, SC = 22, ORBIT = 250000, O = G.orbit = { on: false, X0, alt: ORBIT, boxes: [], balls: [], bodies: [], home: [127.6, 36.2], k: 0 };
-O.at = (x, y, z) => ({ gx: X0 + x, gz: X0 + z, alt: y });
+O.shapes = []; O.at = (x, y, z) => ({ gx: X0 + x, gz: X0 + z, alt: y });
 
 /* ---------- the dome: stars, sun, moon and a ray-traced globe ---------- */
 const blank = new T.DataTexture(new Uint8Array([8, 18, 34, 255]), 1, 1); blank.needsUpdate = true;
@@ -67,14 +67,15 @@ function wreck() { // a torn supply ship among its own pieces
 }
 /* two escorts keep station beside the carrier, clear of the launch lane */
 function escorts() { if (!window.SKINS.foe) return; for (const [x, y, z] of [[-430, -70, -150], [520, 50, 260]]) { const g = new T.Group(); g.add(X.skin.piece('foe', 'frigate')); for (const s of [-1, 1]) { const f = X.flame(g, s * 11, -23, 148, 6, 34, [.5, 1.1, 2.6]); f.name = 'glow'; } body(g, x, y, z); box(x, y - 24, z, 62, 40, 290); box(x, y + 6, z - 8, 30, 26, 60); } }
-const build = () => { eclipse(); escorts(); G.catapult.build(); helios(); relay(); wreck(); };
+const build = () => { eclipse(); escorts(); G.catapult.build(); helios(); relay(); wreck(); O.more?.(body, box); };
 
 /* ---------- answers to the questions the machine asks of the world ---------- */
 const DEEP = -5e5, near = (x, z) => [x + K.ox - X0, z + K.oz - X0];
 const own = { land: () => DEEP, wet: () => false, ground: () => DEEP, at: () => null, floor: (x, z, y) => { const [a, b] = near(x, z); let f = DEEP; for (const o of O.boxes) if (Math.abs(a - o.x) < o.w + 1.4 && Math.abs(b - o.z) < o.d + 1.4 && o.top <= y + 2.6 && o.top > f) f = o.top; return f; },
   collide: (p, v, r, feet) => { let out = null; if (G.catapult.on) return null; const push = (n, pen) => { const vn = -v.dot(n); p.addScaledVector(n, Math.min(pen, 6)); if (vn > 0) v.addScaledVector(n, vn * 1.1); if (!out || vn > out.v) out = { b: { top: 1e4 }, n, v: Math.max(0, vn) }; }, [a, b] = near(p.x, p.z);
     for (const o of O.boxes) { const dx = a - o.x, dz = b - o.z, px = o.w + r - Math.abs(dx), pz = o.d + r - Math.abs(dz), up = o.top - (p.y - feet), dn = p.y + 8 - o.lo; if (px <= 0 || pz <= 0 || up <= 2.6 || dn <= 0) continue; if (dn < px && dn < pz && dn < up) push(V(0, -1, 0), dn); else if (px < pz) push(V(Math.sign(dx) || 1, 0, 0), px); else push(V(0, 0, Math.sign(dz) || 1), pz); }
-    for (const o of O.balls) { const dx = a - o.x, dy = p.y - o.y, dz = b - o.z, L = o.r + 6; if (Math.abs(dx) > L || Math.abs(dy) > L || Math.abs(dz) > L) continue; const l = Math.hypot(dx, dy, dz) || 1; if (l < L) push(V(dx / l, dy / l, dz / l), L - l); } return out; },
+    for (const o of O.balls) { const dx = a - o.x, dy = p.y - o.y, dz = b - o.z, L = o.r + 6; if (Math.abs(dx) > L || Math.abs(dy) > L || Math.abs(dz) > L) continue; const l = Math.hypot(dx, dy, dz) || 1; if (l < L) push(V(dx / l, dy / l, dz / l), L - l); }
+    for (const f of O.shapes) { const q = f(a, p.y, b, r); if (q) push(...q); } return out; },
   ray: (o, d, max) => { const [a, b] = near(o.x, o.z); let t = max; for (const q of O.boxes) { let lo = 0, hi = t; for (const [s, e, m, n] of [[a, d.x, q.x - q.w, q.x + q.w], [o.y, d.y, q.lo, q.top], [b, d.z, q.z - q.d, q.z + q.d]]) { const i = 1 / (e || 1e-9), u = (m - s) * i, w = (n - s) * i; lo = Math.max(lo, Math.min(u, w)); hi = Math.min(hi, Math.max(u, w)); } if (lo <= hi && lo > 0 && lo < t) t = lo; } return t < max ? { t, ground: true } : null; },
   stream: () => { for (const b of O.bodies) b.o.position.set(b.x + X0 - K.ox, b.y, b.z + X0 - K.oz); },
   update: (dt, cam) => { const W = G.world, u = W.u; u.uTime.value += dt; W.sky.position.copy(cam.position); u.uFlash.value = u.uSq.value = u.uWet.value = 0; W.scene.fog.density = 0; const k = W.moon; k.color.setRGB(4.6, 4.3, 3.95); k.intensity = 1; k.position.copy(cam.position).addScaledVector(SUN, 215); k.target.position.copy(cam.position); k.target.updateMatrixWorld(); const ext = G.view !== 'cockpit'; W.hemi.color.set(ext ? 0x4a5564 : 0x0a1018); W.hemi.groundColor.set(0x5a86b8); W.hemi.intensity = ext ? 2.6 : 1.5; W.up.intensity = .05; W.scene.environment = G.env; W.scene.environmentIntensity = ext ? .95 : .42; for (const b of O.bodies) if (b.spin) { b.o.rotation.x += b.spin[0] * dt; b.o.rotation.y += b.spin[1] * dt; b.o.rotation.z += b.spin[2] * dt; } } };
