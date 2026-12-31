@@ -4,7 +4,7 @@ const T = window.THREE, G = window.G, P = G.player, cl = G.clamp, H = G.chase = 
 let side = 5.5, dist = 27, up = 4.6, yaw = 0, pit = 0, fresh = true, cine = 0, C = null, pad = null; H.cut = () => { fresh = true; C = null; cine = 0; };
 /* shots by phase: [az round the machine from dead astern, height angle, distance, field of view] */
 const shot = s => {
-  if (s.k === 'cat') return s.g >= 0 ? [.42 + s.g * .1, .10, 34 + s.g * 14, 70] : s.st === 0 ? [2.3 - s.t * .07, .42, 11.6, 84] : s.st === 1 ? [2.35 - s.t * .03, -.04, 25, 46] : [.62, .02, 25, 52];
+  if (s.k === 'cat') return s.g >= 0 ? [.95 - s.g * .12, .10, 26 + s.g * 15, 70] : s.st === 0 ? [2.3 - s.t * .07, .42, 11.6, 84] : s.st === 1 ? [2.35 - s.t * .03, -.04, 25, 46] : [.98, .02, 25, 56];
   if (s.k === 'up') return s.t < 1.5 ? [2.35, -.12, 25, 48] : s.t < 2.4 ? [.55, -.05, 17, 50] : s.t < 5.4 ? [0, 0, 0, 58, 1] : s.t < 9.5 ? [2.62, .30, 34, 60] : s.t < 16 ? [.62, .46, 46, 62] : P.pos.y < 25000 ? [1.5, .06, 58, 50] : P.pos.y < 31500 ? [1.05, .16, 44, 58] : P.pos.y < 40000 ? [2.7, .62, 40, 64] : [1.25 - (s.t - 17) * .012, .14, 66, 52];
   if (s.k === 'coast') return s.t < 5.5 ? [1.7 - s.t * .06, .16, 58, 50] : [0, .13, 30, 60]; const u = s.heat || 0, o = G.orbit.on;
   return s.t < 3.6 ? [2.35, .06, 27, 52] : o && u < .10 ? [.75, .30, 36, 58] : o && u < .75 ? [1.45, .10, 58, 52] : o || P.pos.y > 33000 ? [2.25 + Math.sin(s.t * .14) * .2, .34, 60, 54] : P.pos.y > 18500 ? [.95, .30, 62, 56] : P.pos.y > 12600 ? [2.3, .16, 40, 58] : [.25, .24, 34, 64]; };
