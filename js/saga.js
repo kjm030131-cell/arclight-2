@@ -220,6 +220,9 @@ const place = async base => { tidy(); G.catapult.stop(); G.skiff.reset(); S.seq 
   else { const r = K.data.runways.find(r => r[0] === base) || K.data.runways.find(r => /인천/.test(r[0])), a = r[1][0], [ax, az] = K.ll(a[0], a[1]), [bx, bz] = K.ll(a[2], a[3]), l = Math.hypot(bx - ax, bz - az); if (!await Z.begin({ gx: ax + (bx - ax) / l * 160, gz: az + (bz - az) / l * 160, yaw: G.yawTo(bx - ax, bz - az) })) return; }
   mount(); lastBase = '';
 };
+/* for the maker's panel: end the quest being played, or the one being followed, as if it had been won */
+S.skip = () => { const q = S.act || S.track && Qof(S.track); if (!q || !S.act && !open(q)) return null; for (const e of [...G.enemies]) G.scene.remove(e.root); G.enemies.length = 0; if (G.rival) G.rival.e = null; S.act = q; S.free = true; S.it = (function* () {})(); S.wait = null; return q.n; };
+S.place = place; S.climb = () => climb(); S.dive = () => dive();
 S.fresh = () => { const d = read(); return !d.done.length && !d.seen.length; };
 S.start = async () => { document.body.dataset.world = '1'; D = read(); if (!D.done.length && !D.seen.length) G.tale.show(); G.gear.reload(); if (D.base === 'incheon') D.base = HOME; if (!D.bases.includes(D.base)) D.bases.push(D.base); CON = D.con.map(hire); S.track = D.track; if (S.track && (did(S.track) || !Qof(S.track))) S.track = null; document.body.classList.add('inworld'); equip(); P.boot = 0; evT = 60; siege = null; S.ev = S.near = null; await place(D.base); if (!D.done.length && !D.seen.length) { const go = () => G.tale.on ? setTimeout(go, 120) : G.state === 'play' && P.boot < 1 && G.cine.play('open', G.cine.SCENES.open(), G.boardNow); go(); } };
 /* back to any place already visited, without flying there */
