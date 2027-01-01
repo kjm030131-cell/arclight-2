@@ -22,7 +22,7 @@ A.after = id => { if (MAIL[id]) queue.push([SIS, MAIL[id], 6.5]); const k = G.st
 let seen = {}; try { seen = JSON.parse(localStorage.getItem('im-coach') || '{}') || {}; } catch (e) {} let gap = 0, held = 0, ft = 0; const kn = k => G.keys.name(k);
 const COACH = [
   ['fire', () => ft > 1.2, () => `좌클릭으로 사격. ${kn('w1')}, ${kn('w2')}로 총을 바꿉니다`],
-  ['guard', () => G.enemies.some(e => e.alive && e.kind === 'mang') && P.hp.core < G.PARTS.core[1] * .8, () => `${kn('guard')} 누르고 있기: 막기. ${kn('boost')} 짧게: 회피`],
+  ['guard', () => G.enemies.some(e => e.alive && e.kind === 'mang') && P.hp.core < G.PARTS.core[1] * .8, () => `우클릭 누르고 있기: 방패로 막기. ${kn('boost')} 짧게: 회피`],
   ['flare', () => G.combat.nearest < 420, () => `미사일이 다가오면 ${kn('flare')}로 교란탄을 뿌리세요`],
   ['saber', () => G.enemies.some(e => e.alive && e.kind === 'mang' && e.pos.distanceTo(P.pos) < 90), () => `${kn('melee')}로 광선검을 꺼내고 좌클릭으로 베기`],
   ['multi', () => ft > 5 && P.darts > 0 && G.enemies.filter(e => e.alive).length > 1, () => `${kn('paint')}를 누른 채 적을 훑고 놓으면 다중 미사일`],

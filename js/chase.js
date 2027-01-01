@@ -10,7 +10,7 @@ const shot = s => {
   return s.t < 3.6 ? [2.35, .06, 27, 52] : o && u < .10 ? [.75, .30, 36, 58] : o && u < .75 ? [1.45, .10, 58, 52] : o || P.pos.y > 33000 ? [2.25 + Math.sin(s.t * .14) * .2, .34, 60, 54] : P.pos.y > 18500 ? [.95, .30, 62, 56] : P.pos.y > 12600 ? [2.3, .16, 40, 58] : [.25, .24, 34, 64]; };
 /* blades out and somebody within reach: the camera steps out to the right, so both machines stand side by side in the picture and no stroke happens behind my own back */
 const blades = (dt, orbit) => {
-  const reach = e => e && e.alive && e.pos.distanceToSquared(P.pos) < (e === foe ? 46 * 46 : 34 * 34); let on = 0;
+  if (foe && !G.enemies.includes(foe)) foe = null; const reach = e => e && e.alive && e.pos.distanceToSquared(P.pos) < (e === foe ? 46 * 46 : 34 * 34); let on = 0;
   if (P.saber && !G.orbit.on && !(P.rush > .3)) { if (!reach(foe)) { foe = null; let b = 1e9; for (const e of G.enemies) if (reach(e)) { const d = e.pos.distanceToSquared(P.pos); if (d < b) { b = d; foe = e; } } } if (foe) { const a = Math.atan2(P.pos.x - foe.pos.x, P.pos.z - foe.pos.z); on = cl(1.9 - Math.abs(G.wrap(a - P.aimYaw)) * 1.5, 0, 1); } } else foe = null;
   near = fresh ? on : near + cl(on * (1 - orbit) - near, -dt * .9, dt * 1.7); return near * near * (3 - 2 * near); };
 const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
