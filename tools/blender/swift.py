@@ -47,7 +47,7 @@ def chest():
   solid(n,'C',[(.66,1.95,-.72),(1.02,2.02,-.50),(.96,1.45,-.38),(.62,1.38,-.62),(.72,1.95,.1),(1.08,2.0,.1),(1.0,1.45,.1),(.7,1.4,.1)],.035,[((0,1.70,0),(0,1,0),.05)],'CC',mir=True)
   # rib cage
   solid(n,'D',ring([(1.98,1.10,.75,.80),(2.55,1.72,1.0,1.05),(3.95,1.90,.95,1.15),(4.42,1.45,.72,1.0)]),.06)
-  cyl(n,'I',.50,1.5,(1.95,SH[1],SH[2]),'x',32,mir=True);lath(n,'ITTIID',[(.62,2.02),(.68,2.06),(.68,2.16),(.60,2.20),(.60,2.34),(.42,2.36)],(0,SH[1],SH[2]),'x',36,mir=True);rod(n,(1.05,4.25,.72),(2.25,4.15,.42),.085,True);rod(n,(1.2,2.9,.95),(2.25,3.62,.36),.08,True)
+  cyl(n,'I',.50,1.5,(1.95,SH[1],SH[2]),'x',32,mir=True);lath(n,'ITTIID',[(.62,2.02),(.68,2.06),(.68,2.16),(.60,2.20),(.60,2.34),(.42,2.36)],(0,SH[1],SH[2]),'x',36,mir=True);pass
   # mouth of the intake: a real hole through the breast, lined, louvred, gold lip
   hole=[(.86,3.34,-3),(1.98,3.34,-3),(1.86,2.60,-3),(.86,2.48,-3),(.86,3.34,-.75),(1.98,3.34,-.75),(1.86,2.60,-.75),(.86,2.48,-.75)]
   solid(n,'A',[(.50,4.36,-.95),(1.62,4.30,-.72),(2.20,3.92,-.72),(2.26,3.25,-1.02),(2.08,2.42,-.92),(1.25,2.02,-.92),(.58,2.12,-1.15),(.56,3.05,-2.02),(.56,3.62,-1.82),(1.85,3.42,-1.52),(1.75,2.62,-1.50),(1.0,2.45,-1.75),(.50,4.34,.0),(1.70,4.30,.0),(2.28,3.9,.0),(2.22,2.5,.0),(1.2,2.0,.0),(.55,2.1,.0)],.05,[((0,3.50,0),(-.10,1,.10),.055),((0,2.40,0),(-.30,1,.1),.05)],'ABB',hole=[hole],mir=True)
@@ -118,7 +118,7 @@ def uarm():
   n='uarm';lath(n,'IDDIITTID',[(.30,0),(.34,-.40),(.34,-.55),(.42,-.58),(.42,-.72),(.38,-.75),(.38,-.84),(.34,-.88),(.30,-UA)],k=24)
   solid(n,'D',ring([(-.8,.36,.38,.38),(-UA+.1,.32,.36,.36)]),.04);solid(n,'A',ring([(-.62,.46,.52,.48),(-.95,.58,.66,.60),(-1.55,.56,.60,.56),(-1.82,.44,.46,.44)]),.05,[((0,-1.24,0),(0,1,-.28),.05)],'BA',ins=[((1,0,0),.11,.05,'C',1),((0,0,-1),.10,.04,None,1)])
   solid(n,'B',[(.52,-.80,-.34),(.52,-.80,.34),(.52,-1.55,-.22),(.52,-1.55,.26),(.72,-.92,-.22),(.72,-.92,.22),(.68,-1.42,-.12),(.68,-1.42,.16)],.035);lamp(n,(.72,-1.0,0),(.69,-1.34,.02),.07,(1,.05,0))
-  hub(n,(0,-UA,0),.44,.82,mir=True);rod(n,(0,-.95,.52),(0,-UA-.05,.50),.075);hose(n,[(.22,-.5,.35),(.34,-1.1,.66),(.28,-1.8,.55),(.2,-UA-.2,.42)],.055);bolts(n,[(.24,-1.05,-.66),(-.24,-1.05,-.66)],.04)
+  hub(n,(0,-UA,0),.44,.82,mir=True);hose(n,[(.22,-.5,.35),(.34,-1.1,.66),(.28,-1.8,.55),(.2,-UA-.2,.42)],.055);bolts(n,[(.24,-1.05,-.66),(-.24,-1.05,-.66)],.04)
 def farm():
   n='farm';cyl(n,'D',.34,.6,(0,0,0),'x',24);solid(n,'D',ring([(.10,.34,.36,.34),(-1.9,.34,.38,.36)]),.04);rod(n,(.22,-.35,.44),(.22,-1.75,.40),.07,True)
   lath(n,'IITTIIDTI',[(.30,-1.78),(.40,-1.80),(.40,-1.92),(.35,-1.95),(.35,-2.02),(.38,-2.05),(.38,-2.16),(.30,-2.2),(.22,-2.45)],k=28)
@@ -149,11 +149,11 @@ def thigh():
   solid(n,'A',ring([(-.28,.60,.62,.58),(-.72,.84,.90,.78),(-1.62,.90,1.0,.84),(-2.42,.72,.84,.66),(-2.78,.58,.66,.52)],.50),.06,[((0,-.92,0),(.22,1,-.25),.055),((0,-2.28,0),(0,1,-.35),.055),((0,0,.22),(0,0,1),.05)],'BBACACA',ins=[((1,0,0),.14,.06,None),((0,0,1),.15,.06,'K')])
   solid(n,'A',[(-.24,-.62,-.86),(.24,-.62,-.86),(.34,-1.25,-.94),(-.34,-1.25,-.94),(.20,-2.35,-.84),(-.20,-2.35,-.84),(-.14,-.74,-1.0),(.14,-.74,-1.0),(.18,-1.25,-1.16),(-.18,-1.25,-1.16),(.10,-2.2,-.98),(-.10,-2.2,-.98)],.04,[((0,-1.38,0),(0,1,.3),.045)],'BA',ins=[((0,0,-1),.07,.03,None,1)])
   solid(n,'C',[(.86,-.80,-.52),(.86,-.80,.34),(.88,-1.9,-.44),(.88,-1.9,.30),(1.04,-.98,-.34),(1.04,-.98,.20),(1.03,-1.68,-.26),(1.03,-1.68,.16)],.035,ins=[((1,0,0),.09,.04,'B')]);lamp(n,(1.05,-1.14,-.07),(1.05,-1.52,-.05),.075,(1,0,0))
-  hub(n,(0,-TH,0),.52,1.12,mir=True);rod(n,(.24,-1.9,.62),(.24,-TH+.2,.56),.075,True);hose(n,[(.40,-2.2,.55),(.52,-2.7,.72),(.42,-3.2,.72),(.30,-3.6,.6)],.07,mir=True);bolts(n,[(.44,-.78,-.90),(-.44,-.78,-.90)],.05);bolts(n,[(.98,-2.05,-.02)],.05,(1,0,0))
+  hub(n,(0,-TH,0),.52,1.12,mir=True);hose(n,[(.40,-2.2,.55),(.52,-2.7,.72),(.42,-3.2,.72),(.30,-3.6,.6)],.07,mir=True);bolts(n,[(.44,-.78,-.90),(-.44,-.78,-.90)],.05);bolts(n,[(.98,-2.05,-.02)],.05,(1,0,0))
 def shin():
   n='shin'
   for s in(1,-1):solid(n,'I',[(s*x,y,z) for x in(.30,.52) for y,z in((.34,-.24),(.34,.28),(-.75,.46),(-.75,-.42))],.05)
-  solid(n,'D',ring([(-.55,.48,.48,.52),(-2.4,.44,.46,.60),(-SN+.30,.32,.34,.36)]),.05);rod(n,(.22,-2.2,.42),(.22,-SN+.10,.44),.08,True)
+  solid(n,'D',ring([(-.55,.48,.48,.52),(-2.4,.44,.46,.60),(-SN+.30,.32,.34,.36)]),.05);pass
   lath(n,'IITTIIDD',[(.30,-.44),(.36,-.40),(.40,-.22),(.40,.22),(.36,.40),(.30,.44),(.30,.5),(0,.5)],(0,-SN,0),'x',26)
   # greave: ridged front, cut three times
   solid(n,'A',[(0,-.42,-1.05),(-.40,-.40,-.78),(.40,-.40,-.78),(0,-1.35,-1.18),(-.60,-1.20,-.82),(.60,-1.20,-.82),(0,-3.02,-.80),(-.36,-3.02,-.60),(.36,-3.02,-.60),(-.68,-1.25,-.1),(.68,-1.25,-.1),(-.50,-.42,-.15),(.50,-.42,-.15),(-.40,-3.0,-.05),(.40,-3.0,-.05)],.055,[((0,-1.02,0),(0,1,-.55),.05),((0,-2.30,0),(0,1,.55),.055)],'BAB',ins=[((.7,0,-1),.12,.05,None,1),((-.7,0,-1),.12,.05,None,1)])
@@ -178,7 +178,7 @@ def foot():
   solid(n,'A',[(-.44,.02,-.48),(.44,.02,-.48),(-.66,-.52,-.95),(.66,-.52,-.95),(-.70,-.94,-.90),(.70,-.94,-.90),(-.70,-.94,.20),(.70,-.94,.20),(-.58,-.20,.10),(.58,-.20,.10)],.05,[((0,-.50,0),(0,1,-.30),.05)],'AB',ins=[((0,1,-.8),.12,.05,'C',0)])
   solid(n,'B',[(-.56,-.25,.30),(.56,-.25,.30),(-.62,-.94,.28),(.62,-.94,.28),(-.44,-.22,.72),(.44,-.22,.72),(-.50,-.94,1.35),(.50,-.94,1.35),(-.34,-.55,1.30),(.34,-.55,1.30)],.05,[((0,0,.80),(0,.4,1),.045)],'BA',ins=[((1,.1,0),.10,.05,'K',0),((-1,.1,0),.10,.05,'K',0)])
   # ankle guard hangs before the joint
-  solid(n,'A',[(-.44,.48,-.56),(.44,.48,-.56),(0,.66,-.74),(-.58,.02,-.72),(.58,.02,-.72),(0,.10,-1.02),(-.36,-.36,-.92),(.36,-.36,-.92),(0,-.44,-1.12),(-.34,.4,-.40),(.34,.4,-.40),(-.42,-.1,-.5),(.42,-.1,-.5)],.04,ins=[((.5,0,-1),.10,.04,None),((-.5,0,-1),.10,.04,None)]);solid(n,'C',[(s*x,y,z) for s in(1,) for x in(.46,.66) for y,z in((.30,-.26),(.30,.28),(-.40,.34),(-.40,-.34))],.04,mir=True,ins=[((1,0,0),.08,.04,'B')]);rod(n,(.24,.05,.45),(.24,-.62,.80),.06,True)
+  solid(n,'A',[(-.44,.48,-.56),(.44,.48,-.56),(0,.66,-.74),(-.58,.02,-.72),(.58,.02,-.72),(0,.10,-1.02),(-.36,-.36,-.92),(.36,-.36,-.92),(0,-.44,-1.12),(-.34,.4,-.40),(.34,.4,-.40),(-.42,-.1,-.5),(.42,-.1,-.5)],.04,ins=[((.5,0,-1),.10,.04,None),((-.5,0,-1),.10,.04,None)]);solid(n,'C',[(s*x,y,z) for s in(1,) for x in(.46,.66) for y,z in((.30,-.26),(.30,.28),(-.40,.34),(-.40,-.34))],.04,mir=True,ins=[((1,0,0),.08,.04,'B')]);pass
   n='foot.toe';cyl(n,'I',.15,1.05,(0,-.10,-.10),'x',16)
   solid(n,'B',[(-.60,.08,-.16),(.60,.08,-.16),(-.66,-.52,-.12),(.66,-.52,-.12),(-.62,-.54,-1.0),(.62,-.54,-1.0),(-.26,-.54,-1.66),(.26,-.54,-1.66),(-.22,-.38,-1.58),(.22,-.38,-1.58),(-.36,-.04,-.72),(.36,-.04,-.72)],.045,[((0,0,-.92),(0,-.5,1),.045)],'AB',ins=[((0,1,-.45),.10,.045,'C',0)]);solid(n,'D',[(x,y,z) for x in(-.56,.56) for y,z in((-.44,-.1),(-.58,-.1),(-.58,-1.0),(-.44,-1.0))],.02)
 def wa(): # main wing, laid out as it flies: span +x, chord along z
@@ -315,8 +315,10 @@ def lean():
     N[n]=[(m,[go(*c) for c in t],k) for m,t,k in T]
   for n in PIV:PIV[n]=tuple(LEAN[n.split('.')[0]](*PIV[n]))
   globals().update(HIP=1.0,SH=(2.16,1+(3.95-1)*.90+.12,.08),UA=UA1,FA=FA1,HEAD=(0,1+4.2*.90+.02,-.12))
-  s=SH;HU.update(head=(*HEAD,0,0,0),pad=(*s,0,0,.06),uarm=(*s,.06,0,.10),farm=(s[0]+.21,s[1]-2.08,-.13,.28,0,.03),palm=(s[0]+.28,s[1]-4.20,-.74,-.5,0,0),thigh=(HIP,-.3,0,.06,0,.06),shin=(1.20,-3.72,-.18,-.06,0,.03),foot=(1.30,-7.35,.05,0,-.05,0),wa=(1.42,3.72,1.25,*stand((.50,-.85,.12),(.62,.27,.73))),wb=(1.20,3.85,1.75,*stand((1,.14,.10),(-.14,-.97,.18))),nose=(0,2.45,1.95,-1.45,0,0))
+  s=SH;HU.update(head=(*HEAD,0,0,0),pad=(*s,0,0,.06),uarm=(*s,.06,0,.10),farm=(s[0]+.21,s[1]-2.08,-.13,.28,0,.03),palm=(s[0]+.28,s[1]-4.20,-.74,-.5,0,0),thigh=(HIP,-.3,0,.06,0,.06),shin=(1.20,-3.72,-.18,-.06,0,.03),foot=(1.30,-7.35,.05,0,-.05,0),wa=(1.75,4.35,1.55,*stand((.44,-.89,.12),(.78,.44,.46))),wb=(1.75,4.60,1.90,*stand((.46,.05,-.88),(.26,-.96,.12))),nose=(0,2.45,1.95,-1.45,0,0))
   FL.update(head=(0,.06,-2.65,-.10,0,0),pad=(1.72,.0,-1.5,-1.50,0,-.22),thigh=(.92,.05,1.35,-1.56,0,0),shin=(.96,.02,4.80,-1.56,0,0),foot=(.96,.0,8.42,-2.95,0,0),wa=(1.06,1.00,-.10,0,0,-.05),wb=(.48,1.12,2.2,.02,0,0),nose=(0,1.28,-3.0,.03,0,0))
+def strut(n,a,b,r,mir=False):
+  for s in((1,-1) if mir else(1,)):tube(n,'T',[(a[0]*s,a[1],a[2]),((a[0]+b[0])/2*s,(a[1]+b[1])/2,(a[2]+b[2])/2),(b[0]*s,b[1],b[2])],r*.9,8,1)
 KEEP=('hilt','palm','fa','th','fa.tip','th.tip')
 DRAFT='DRAFT' in os.environ;FRAME='FRAME' in os.environ
 SUBF={'pelvis.skf':(.05,0,0),'pelvis.sks':(0,0,.05),'pelvis.skb':(0,0,0),'pad.top':(0,0,.32),'shin.knee':(0,0,0),'shin.flap':(0,0,.38),'shin.back':(.55,0,0),'foot.toe':(.25,0,0),'head.fin':(-.55,0,0)}
@@ -364,6 +366,10 @@ def look(mode,out,cam,res=(1100,1000),lens=50,names=None,samples=24,spot=None):
       if r:M=M@TR((0,0,0,*r))
     puto(n,M)
     if b not in('pelvis','chest','head','nose') or n in('pelvis.skf','pelvis.sks','pelvis.skb','head.fin'):puto(n,MX@M)
+  for a,p,b,q,c,lo,hi in RAMS if not names and mode!='flight' else ():
+    A=TR(PK[a])@V(p);B=TR(PK[b])@V(q);w=(B-A).normalized()
+    for k,o,d in(('ram'+c,A,w),('ramr'+c,B,-w)):
+      key=k;M=Matrix.Translation(o)@d.to_track_quat('Z','Y').to_matrix().to_4x4();puto(k,M);puto(k,MX@M)
   if mode!='flight' and not names:bpy.ops.mesh.primitive_plane_add(size=300,location=(0,-.35-TH-SN-1.02,0),rotation=(PI/2,0,0));g=bpy.data.materials.new('g');g.use_nodes=True;g.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(.16,.17,.18,1);bpy.context.object.data.materials.append(g)
   w=bpy.data.worlds.new('w');SC.world=w;w.use_nodes=True;t=w.node_tree;bg=t.nodes['Background'];tc=t.nodes.new('ShaderNodeTexCoord');sp=t.nodes.new('ShaderNodeSeparateXYZ');rp=t.nodes.new('ShaderNodeValToRGB');t.links.new(tc.outputs['Generated'],sp.inputs[0]);ma=t.nodes.new('ShaderNodeMath');ma.operation='MULTIPLY_ADD';ma.inputs[1].default_value=.5;ma.inputs[2].default_value=.5;t.links.new(sp.outputs[1],ma.inputs[0]);t.links.new(ma.outputs[0],rp.inputs[0]);e=rp.color_ramp.elements;e[0].color=(.10,.10,.10,1);e[1].color=(.25,.40,.70,1);q=e.new(.49);q.color=(.20,.20,.20,1);q=e.new(.53);q.color=(.75,.80,.85,1);t.links.new(rp.outputs[0],bg.inputs[0]);bg.inputs[1].default_value=.8
   for d,s,a in(((-.5,-.9,.75),3.6,.03),((.9,-.1,-.6),.8,.3)):
@@ -373,7 +379,7 @@ def look(mode,out,cam,res=(1100,1000),lens=50,names=None,samples=24,spot=None):
     k=bpy.data.cameras.new('c');k.lens=lens;o=bpy.data.objects.new('c',k);SC.collection.objects.link(o);f=(V(a)-V(c)).normalized();r=f.cross(V((0,1,0))).normalized();u=r.cross(f);o.matrix_world=Matrix.Translation(c)@Matrix((r,u,-f)).transposed().to_4x4();SC.camera=o;SC.render.filepath=f'{out}{i}.jpg';bpy.ops.render.render(write_still=True)
   print('look',round(time.time()-t0,1))
 # the last say on size: everything is drawn at one size and leaves here broader in the body, a little taller all round
-BIG=dict(pelvis=(1.20,1.0,1.12),chest=(1.14,1.0,1.14),head=(.98,.98,.98),pad=(1.02,1.18,1.12),uarm=(1.04,1.05,1.04),farm=(1.06,1.05,1.06),palm=(.96,.96,.96),thigh=(1.26,1.14,1.24),shin=(1.28,1.15,1.26),foot=(1.16,1.08,1.20),wa=(1.05,1.05,1.05),wb=(1.08,1.08,1.05),nose=(1.05,1.05,1.05))
+from swiftplate import BIG
 def big(bell,vern):
   m=lambda p,k:tuple(a*b for a,b in zip(p,k))
   for n in N:
@@ -387,7 +393,7 @@ def big(bell,vern):
   K=BIG['chest'];g=globals();s=m(SH,K);g.update(HIP=HIP*1.20,TH=TH*1.14,SN=SN*1.15,SH=tuple(round(c,4) for c in s),UA=UA*1.05,FA=FA*1.05,HEAD=tuple(round(c,4) for c in m(HEAD,K)))
   for D in(HU,FL):
     for n in D:k=K if D is HU and n in('head','pad','uarm','wa','wb','nose') else (1.06,1.04,1.04) if D is HU else (1.08,1.06,1.045);D[n]=(*m(D[n][:3],k),*D[n][3:])
-  y=-.3;HU['thigh']=(HIP,-.3,0,.10,-.12,.10);HU['shin']=(HIP+.40,-.3-TH*.99,-.40,-.08,-.16,.05);HU['foot']=(HIP+.62,-.35-(TH+SN)*.99,-.06,0,-.26,0);z=FL['thigh'][2];FL['thigh']=(1.10,*FL['thigh'][1:]);FL['shin']=(1.13,FL['shin'][1],z+TH,*FL['shin'][3:]);FL['foot']=(1.13,FL['foot'][1],z+TH+SN*.99,*FL['foot'][3:]);HU['farm']=(SH[0]+.21,SH[1]-UA*.99,-.13,.28,0,.03);HU['palm']=(SH[0]+.28,SH[1]-UA-FA*.96,-.74,-.5,0,0)
+  y=-.3;HU['thigh']=(HIP,-.3,0,.10,-.20,.17);HU['shin']=(HIP+.66,-.3-TH*.98,-.40,-.08,-.26,.20);HU['foot']=(HIP+1.50,-.35-(TH+SN)*.975,-.06,0,-.38,0);z=FL['thigh'][2];FL['thigh']=(1.10,*FL['thigh'][1:]);FL['shin']=(1.13,FL['shin'][1],z+TH,*FL['shin'][3:]);FL['foot']=(1.13,FL['foot'][1],z+TH+SN*.99,*FL['foot'][3:]);HU['farm']=(SH[0]+.21,SH[1]-UA*.99,-.13,.28,0,.03);HU['palm']=(SH[0]+.28,SH[1]-UA-FA*.96,-.74,-.5,0,0)
 def loose(gap=.03):
   """every separate body of a part must touch something else of it. Lists what hangs in the air"""
   W={}
@@ -421,21 +427,32 @@ def loose(gap=.03):
     for a in R[1:]:lo=np.min([bb[i][0] for i in a],0);hi=np.max([bb[i][1] for i in a],0);t0=T[L[a[0]][0]];print('LOOSE',part,t0[0],t0[1],'tris',sum(len(L[i]) for i in a),'at',((lo+hi)/2).round(2),'size',(hi-lo).round(2))
 if __name__=='__main__':
   A=sys.argv[1:];want=A[2].split(',') if len(A)>2 and A[1]!='human' and A[2]!='all' else None
-  bolts0=mech.bolts;solid0=mech.solid;box0=mech.box;bell0=mech.bell;g=globals();still=lambda f,K=KEEP:(lambda n,*a,**k:f(n,*a,**k) if n in K else None);g.update(bolts=still(bolts0),solid=lambda n,m,*a,**k:solid0(n,m,*a,**k) if n in KEEP or n in('gun','gun2') and m not in 'ABC' else None,box=still(box0),bell=still(bell0),slats=still(mech.slats),lamp=still(mech.lamp)) # of the first drawing only the joints, rams and hoses are used
+  bolts0=mech.bolts;solid0=mech.solid;box0=mech.box;bell0=mech.bell;g=globals();still=lambda f,K=KEEP:(lambda n,*a,**k:f(n,*a,**k) if n in K else None);g.update(rod=strut,bolts=still(bolts0),solid=lambda n,m,*a,**k:solid0(n,m,*a,**k) if n in KEEP or n in('gun','gun2') and m not in 'ABC' else None,box=still(box0),bell=still(bell0),slats=still(mech.slats),lamp=still(mech.lamp)) # of the first drawing only the joints, rams and hoses are used
   for n,f in ALL.items():
     if not want or n in want or n=='hand' and 'palm' in want:f()
   for n in N:N[n]=[t for t in N[n] if t[0] not in 'ABCSLKGR'] if n not in KEEP+('gun','gun2') else N[n] # the frame stays, the old armour goes
-  lean();mech.PIVOT.update(PIV);import swiftskin,swiftframe,swiftgut,swiftgear
+  lean();mech.PIVOT.update(PIV);import swiftskin,swiftframe,swiftgut,swiftgear;swiftframe.rod=swiftgut.rod=strut
   for L_,F_ in(('',swiftframe.ALL),('?',swiftgut.ALL),('',swiftgear.ALL)): # '?' the small machinery: only looked at when the armour is off
     mech.LAYER[0]=L_
     for f in F_:
       if not want or f.__name__ in want:f()
   mech.LAYER[0]='!' # from here on it is armour: a layer of its own, that can be taken off
-  for f in swiftskin.ALL+swiftskin.ARMS:
+  import swiftplate as SP;s0=swiftskin.skin;swiftskin.skin=lambda n,m,*a,**q:None if m=='B' else s0(n,m,*a,**q) # one colour to a plate: no stripes
+  for f in (SP.pelvis,SP.chest,SP.head,SP.pad,SP.uarm,SP.farm,SP.thigh,SP.shin,SP.foot,SP.wa,SP.wb,swiftskin.nose)+swiftskin.ARMS:
     if not want or f.__name__ in want:f()
   print({n:len(L) for n,L in N.items()},sum(len(L) for L in N.values()))
   big(swiftskin.BELL,swiftskin.VERN)
+  mech.LAYER[0]='';import swiftram;RAMS=swiftram.build((TH,SN,UA,HIP,SH,HEAD),want);globals()['RAMS']=RAMS
   if A[0]=='c':loose();sys.exit()
+  if A[0]=='b': # how much room the frame takes, slice by slice
+    for n,T in N.items():
+      if n[-1] in '!?':continue
+      P=np.array([tuple(q[0]) for _,t,_ in T for q in t]);a=1 if n.split('.')[0] not in('wa','wb','nose','gun','foot','foot') else (0 if n.startswith('wa') else 2);o=[i for i in range(3) if i!=a]
+      e=np.arange(np.floor(P[:,a].min()*2)/2,P[:,a].max(),.5)
+      for t in e:
+        q=P[(P[:,a]>=t)&(P[:,a]<t+.5)]
+        if len(q):print(n,'xyz'[a],round(float(t),1),' '.join('xyz'[i]+' %.2f..%.2f'%(q[:,i].min(),q[:,i].max()) for i in o))
+    sys.exit()
   if A[0]=='p':
     if A[1]=='human':look('human','/tmp/w/h',eval(A[2]) if len(A)>2 else [((-10,1.5,-24),(0,-1.2,0)),((11,4,23),(0,-1.2,0))],(900,1100),45)
     elif A[1]=='flight':look('flight','/tmp/w/f',eval(A[3]) if len(A)>3 else [((-15,9,-20),(0,0,0)),((14,8,22),(0,0,1)),((0,30,.1),(0,0,0)),((-20,-6,-9),(0,0,0))],(1000,700),45,want if len(A)>3 else None,16)
@@ -443,8 +460,8 @@ if __name__=='__main__':
       c=eval(A[3]) if len(A)>3 else [((-5,2,-9),(0,0,0))];look('parts','/tmp/w/p',c,(1000,900),50,want,24,True)
   else:
     import livery;O=bake(56 if A[0]=='w' else 4);own=[n for n in O if n[-1]=='!' and O[n]];UV=livery.unfold(O,own)
-    im=livery.sheet(O,UV,own,int(os.environ.get('SHEET','3072')),('chest!','chest.hatch','nose','gun','shield','o_'),('TA-09','SWIFT','NO STEP','09','RESCUE','HI-VOLT','LIFT','GND'));here=os.path.dirname(os.path.abspath(__file__));[i.save(f'/tmp/w/sheet{k}.png') for k,i in enumerate(im) if os.path.isdir('/tmp/w')]
+    im=livery.sheet(O,UV,own,int(os.environ.get('SHEET','3072')),('chest!','chest.hatch','nose','gun','shield','o_'),(),True);here=os.path.dirname(os.path.abspath(__file__));[i.save(f'/tmp/w/sheet{k}.png') for k,i in enumerate(im) if os.path.isdir('/tmp/w')]
     if A[0]=='w':
       livery.write(im,os.path.join(here,'../../js/mech/swift/sheet.js'),'SWIFTSHEET')
       save({n:L for n,L in O.items() if n[-1]=='?'},os.path.join(here,'../../js/mech/swift/gutpack.js'),'SWIFTGUT',{});O={n:L for n,L in O.items() if n[-1]!='?'}
-      save(O,os.path.join(here,'../../js/mech/swift/pack.js'),'SWIFTPACK',dict(piv=PIV,fl=FL,sub=SUBF,hu={k:[round(c,4) for c in v] for k,v in HU.items()},bell=swiftskin.BELL,vern=swiftskin.VERN,dim=dict(hip=HIP,th=TH,sn=SN,sh=SH,ua=UA,fa=FA,head=HEAD)),{n:np.where(UV[n]<0,65535,np.round(UV[n]*65000)).astype(int).tolist() for n in own})
+      save(O,os.path.join(here,'../../js/mech/swift/pack.js'),'SWIFTPACK',dict(piv=PIV,ram=RAMS,fl=FL,sub=SUBF,hu={k:[round(c,4) for c in v] for k,v in HU.items()},bell=swiftskin.BELL,vern=swiftskin.VERN,dim=dict(hip=HIP,th=TH,sn=SN,sh=SH,ua=UA,fa=FA,head=HEAD)),{n:np.where(UV[n]<0,65535,np.round(UV[n]*65000)).astype(int).tolist() for n in own})

@@ -32,7 +32,7 @@ def fbm(P,f):return (noise(P,f)+.5*noise(P+9.1,f*2.1)+.25*noise(P+3.7,f*4.3))/1.
 def glyph(t,h=96):
   ft=ImageFont.truetype(FONT,h) if FONT else ImageFont.load_default(h);b=ft.getbbox(t);im=Image.new('L',(b[2]-b[0]+8,b[3]-b[1]+8));ImageDraw.Draw(im).text((4-b[0],4-b[1]),t,255,font=ft);return np.array(im,'f4')/255
 FONT=next((f for f in('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf','/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf') if os.path.exists(f)),None)
-def sheet(O,UV,keys,R=2048,mid=(),words=()):
+def sheet(O,UV,keys,R=2048,mid=(),words=(),calm=False):
   """-> height, paint, dirt : 0..255 images. mid: parts that are not mirrored, so they may carry letters"""
   pos=np.zeros((R,R,3),'f4');nrm=np.zeros((R,R,3),'f4');own=np.full((R,R),-1,'i4');T=[];NR=[];UVs=[];KI=[]
   for ki,n in enumerate(keys):
@@ -62,18 +62,18 @@ def sheet(O,UV,keys,R=2048,mid=(),words=()):
   for c in range(nc):
     q=order[cut[c]:cut[c+1]];s=so[scut[c]:scut[c+1]]
     if len(q)<40 or len(s)<3:continue
-    p=P[q];nn=Nn[q];d=cKDTree(SP[s]).query(p)[0].astype('f4');h=np.zeros(len(q),'f4');col=np.zeros(len(q),'f4');dm=d.max();key=name[first[c]];col+=(rng.random()-.5)*.05
+    p=P[q];nn=Nn[q];d=cKDTree(SP[s]).query(p)[0].astype('f4');h=np.zeros(len(q),'f4');col=np.zeros(len(q),'f4');dm=d.max();key=name[first[c]];col+=(rng.random()-.5)*(.015 if calm else .05)
     gr=lambda v,w=ln:np.exp(-(v/w)**2)
     D[q]+=.42*np.exp(-d/.030)
     if area[c]>.25 and dm>.14:
       ins=min(.11,dm*.42);kind=rng.random()
-      if kind<.62:h-=.9*gr(d-ins)
+      if kind<.62 or calm:h-=.9*gr(d-ins)
       else:h+=.55*np.clip((d-ins)/.018+.5,0,1);D[q]+=.3*np.exp(-np.abs(d-ins)/.016)
       # screws along the line, as even as the plate allows
       band=np.nonzero(np.abs(d-ins*.52)<.008)[0]
       ctr=p.mean(0);w_,v_=np.linalg.eigh(np.cov((p-ctr).T)+1e-9*np.eye(3));ax=v_[:,2]
       if len(band)>6:
-        bp=p[band];bp=bp[np.argsort((bp-ctr)@ax,kind='stable')];got=[];step=.24 if area[c]<1.5 else .30
+        bp=p[band];bp=bp[np.argsort((bp-ctr)@ax,kind='stable')];got=[];step=(.24 if area[c]<1.5 else .30)*(2.1 if calm else 1)
         cell={}
         for x in bp:
           k=tuple((x//step).astype(int));
@@ -84,13 +84,13 @@ def sheet(O,UV,keys,R=2048,mid=(),words=()):
       e=(p-ctr)@ax;ex=np.percentile(e,[2,98]);span=ex[1]-ex[0];side=np.cross(nn.mean(0)+1e-6,ax);side/=np.linalg.norm(side)+1e-9;z=(p-ctr)@side
       if span>1.15:
         for k in range(1,int(span/.85)+1):
-          e0=ex[0]+span*(k+rng.uniform(-.12,.12))/(int(span/.85)+1);jog=rng.choice([-1,1])*rng.uniform(.05,.10);z0=rng.uniform(-.3,.3)*np.std(z);f=e-e0-jog*np.clip((z-z0)/.07+.5,0,1);ok=d>ins*1.0;h-=.95*gr(f)*ok;col+=(f>0)*(rng.random()-.5)*.07*ok;D[q]+=.30*np.exp(-np.abs(f)/.016)*ok
+          e0=ex[0]+span*(k+rng.uniform(-.12,.12))/(int(span/.85)+1);jog=rng.choice([-1,1])*rng.uniform(.05,.10);z0=rng.uniform(-.3,.3)*np.std(z);f=e-e0-jog*np.clip((z-z0)/.07+.5,0,1);ok=d>ins*1.0;h-=.95*gr(f)*ok;col+=(f>0)*(rng.random()-.5)*(.02 if calm else .07)*ok;D[q]+=.30*np.exp(-np.abs(f)/.016)*ok
       # hatches: where there is most room, square to the plate
       free=d.copy()
-      for k in range(1+int(area[c]>1.2)+int(area[c]>3)+int(area[c]>6)):
+      for k in range(int(area[c]>2.2)+int(area[c]>7) if calm else 1+int(area[c]>1.2)+int(area[c]>3)+int(area[c]>6)): # calm: one colour to a plate. Lines, a few screws, a hatch where there is real room, and nothing printed on it
         free_=np.where(h<-.35,0,free);i=int(np.argmax(free_*(.85+.3*rng.random(len(q)))));room=free[i]
         if room<.17:break
-        o=p[i];nv=nn[i];t=ax-nv*(ax@nv);t/=np.linalg.norm(t)+1e-9;b=np.cross(nv,t);v=p-o;a1=v@t;b1=v@b;on=(np.abs(v@nv)<.10)&((nn@nv)>.72);w=min(.34,room*.66)*rng.uniform(.8,1);hh=w*rng.choice([.42,.55,.7]);ty=rng.random();f=box_(a1,b1,w,hh,hh*.35)
+        o=p[i];nv=nn[i];t=ax-nv*(ax@nv);t/=np.linalg.norm(t)+1e-9;b=np.cross(nv,t);v=p-o;a1=v@t;b1=v@b;on=(np.abs(v@nv)<.10)&((nn@nv)>.72);w=min(.34,room*.66)*rng.uniform(.8,1);hh=w*rng.choice([.42,.55,.7]);ty=.5 if calm else rng.random();f=box_(a1,b1,w,hh,hh*.35)
         free=np.where(on,np.minimum(free,np.maximum(0,f-.03)),free);near=f<.02;h=np.where(near&on,h*0,h);col=np.where((f<0)&on,col+(-.10 if ty<.22 else .0),col)
         h-=.95*gr(f)*on;D[q]+=.4*np.exp(-np.abs(f)/.016)*on
         letters=len(gl) and any(key.startswith(m) for m in mid)
@@ -104,9 +104,9 @@ def sheet(O,UV,keys,R=2048,mid=(),words=()):
           if th>.12:tw*=.12/th;th=.12
           up=np.array([0,1,0])-nv*nv[1];up=up/np.linalg.norm(up) if np.linalg.norm(up)>.3 else b;rt=np.cross(up,nv);A1=v@rt;B1=v@up+hh*.0+ (abs(t@up)*w+abs(b@up)*hh) +.05+th/2;gx=((A1*(-1 if key.startswith('shield') else 1)/tw+.5)*G.shape[1]);gy=((.5-B1/th)*G.shape[0]);ins_=(gx>=0)&(gx<G.shape[1]-1)&(gy>=0)&(gy<G.shape[0]-1)&on
           col=np.where(ins_,np.maximum(col,ND.map_coordinates(G,[gy.clip(0,G.shape[0]-1),gx.clip(0,G.shape[1]-1)],order=1)*.5*(d>.02)),col)
-        elif room>.24 and rng.random()<.5: # a warning flash instead: three slanted bars
+        elif not calm and room>.24 and rng.random()<.5: # a warning flash instead: three slanted bars
           A1=a1;B1=b1-hh-.07;g=(np.abs(A1)<w*.6)&(np.abs(B1)<.028)&on&(np.mod(A1+B1,.085)<.045)&(d>.02);col=np.where(g,.5,col)
-      if area[c]>2.5 and rng.random()<.55: # a fine line of colour inside the edge
+      if not calm and area[c]>2.5 and rng.random()<.55: # a fine line of colour inside the edge
         g=(np.abs(d-ins*1.55)<max(.010,tx))&(h>-.3)&(((p-ctr)@ax)>ex[0]+span*.55);col=np.where(g,.5,col)
     H[q]=h;C[q]+=col
   # dirt: runs down from everything that holds water, and is never even

@@ -127,8 +127,4 @@ def wb():
 def nose():
   n='nose'
   for s in(1,-1):motor(n,(s*.24,.16,-.9),(s*.24,.16,-.1),.09);loom(n,[(s*.46,.02,-1.1),(s*.52,.04,-.4),(s*.60,.04,.5),(s*.70,.02,1.3)],3,.020,(0,1,0),'HYE',clamps=3);damper(n,(s*.30,-.14,-.8),(s*.34,-.14,.6),.05,turns=10);sink(n,(s*.25,.16,.95),(.22,.10,.5),10,'z')
-def ram():
-  hose('ram',[(-.09,.02,.10),(-.13,.05,.30),(-.09,.02,.58)],.014)
-  for z in(.12,.34,.56):turn('ram','TT',[(.088,-.018),(.104,-.012),(.104,.012),(.088,.018)],(0,0,z),(0,0,1),14)
-  turn('ramr','OO',[(.047,.58),(.058,.60),(.058,.64),(.047,.66)],(0,0,0),(0,0,1),12)
-ALL=(pelvis,chest,head,pad,uarm,farm,thigh,shin,foot,wa,wb,nose,ram)
+ALL=(pelvis,chest,head,pad,uarm,farm,thigh,shin,foot,wa,wb,nose)
