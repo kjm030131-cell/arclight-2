@@ -17,8 +17,8 @@ Z.back = (R, cam) => { if (!Z.far || !ready()) return; const gl = R.getContext()
 Z.front = (R, cam) => { if (Z.wall && ready() && walls(cam)) draw(R, cam, near); };
 
 /* ---------- one picture: places worked out once, empty sets passed over, the two great shadows never on the same picture ---------- */
-let hooked = null; const hook = R => { hooked = R; const f = R.renderBufferDirect; R.renderBufferDirect = function (c, s, g, m, o, gr) { if (o.isInstancedMesh ? o.count === 0 : g && g.isInstancedBufferGeometry && g.instanceCount === 0) return; if (G.ready.wait(R, s, m, o)) return; f.call(this, c, s, g, m, o, gr); }; };
-Z.open = R => { if (hooked !== R) hook(R); G.ready.open(R, G.camera); if (!Z.on || !G.sim) return; const S0 = G.scene, W = G.world; S0.updateMatrixWorld(); S0.matrixWorldAutoUpdate = false; if (W.sun2 && W.moon.shadow.map) W.moon.shadow.autoUpdate = !W.sun2.shadow.needsUpdate; };
+let hooked = null; const hook = R => { hooked = R; G.ready.hook(R); const f = R.renderBufferDirect; R.renderBufferDirect = function (c, s, g, m, o, gr) { if (o.isInstancedMesh ? o.count === 0 : g && g.isInstancedBufferGeometry && g.instanceCount === 0) return; if (G.ready.wait(R, s, m, o)) return; f.call(this, c, s, g, m, o, gr); }; };
+Z.open = R => { if (hooked !== R) hook(R); G.ready.open(R); if (!Z.on || !G.sim) return; const S0 = G.scene, W = G.world; S0.updateMatrixWorld(); S0.matrixWorldAutoUpdate = false; if (W.sun2 && W.moon.shadow.map) W.moon.shadow.autoUpdate = !W.sun2.shadow.needsUpdate; };
 Z.close = () => { G.scene.matrixWorldAutoUpdate = true; G.world.moon.shadow.autoUpdate = true; };
 { const l = K.leave; K.leave = () => { for (const p of mine.values()) S.remove(p); mine.clear(); l(); }; }
 })();
