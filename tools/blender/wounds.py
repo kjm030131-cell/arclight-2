@@ -54,17 +54,16 @@ def girder(n,a,b,w,c=IR,rip=True): # a broken I section, its end torn open
     put(n,bm,c,3,ang=30)
 def piston(n,a,b,r):
   a,b=Vector(a),Vector(b);m=a.lerp(b,.55);tube(n,IR,3,[tuple(a),tuple(m)],r,10);tube(n,(.66,.66,.68),3,[tuple(m),tuple(b)],r*.55,9);tube(n,(.2,.2,.21),3,[tuple(a.lerp(b,.50)),tuple(a.lerp(b,.58))],r*1.2,10)
-def stump(n,R,L,sq,seed,core): # y up = out of the wound
-  g=random.Random(seed);petals(n,R,0,-.10*L,L*.9,9,sq,.62,seed);cyl(n,SO,6,R*.96,.05,(0,-.12*L,0),'y',18,rot=(-PI/2,0,0))
-  for i in range(8):a=2*PI*i/8+.2;girder(n,(R*.80*math.cos(a),-.3*L,R*.80*math.sin(a)*sq),(R*(.80+g.uniform(-.1,.15))*math.cos(a+.1),L*g.uniform(.15,.55),R*.80*math.sin(a+.1)*sq),.085*R/.7)
-  ring=[(R*.80*math.cos(2*PI*i/20),.05*L,R*.80*math.sin(2*PI*i/20)*sq) for i in range(15)];tube(n,IR,3,ring,.035*R/.7,6)
-  tube(n,IR,3,[(0,-.3*L,0),(0,.35*L,0)],core,12);girder(n,(0,.2*L,0),(.10*R,1.15*L,.05),core*1.15);tube(n,(.16,.16,.17),3,[(0,.24*L,0),(0,.36*L,0)],core*1.35,12)
-  piston(n,(.42*R,-.2*L,.25*R*sq),(.52*R,.95*L,.34*R*sq),.07*R/.7);piston(n,(-.40*R,-.2*L,-.2*R*sq),(-.62*R,.55*L,-.30*R*sq),.06*R/.7)
-  for i in range(11):
-    a=g.uniform(0,2*PI);r=R*g.uniform(.25,.62);c=g.choice((BK,BK,RED,YE,BL,(.10,.10,.11)));cable(n,g,(r*math.cos(a),.0,r*math.sin(a)*sq),(math.cos(a)*.8,g.uniform(.5,1.6),math.sin(a)*.8),L*g.uniform(.7,1.7),g.choice((.022,.03,.045))*R/.7,c)
-  for i in range(3):a=g.uniform(0,6.28);tube(n,(.32,.33,.34),3,[(R*.5*math.cos(a),-.2*L,R*.5*math.sin(a)*sq),(R*.55*math.cos(a),.25*L,R*.55*math.sin(a)*sq),(R*.75*math.cos(a+.3),.50*L,R*.75*math.sin(a+.3)*sq)],.038*R/.7,8)
+def stump(n,seed,core,neck=False): # the frame of a limb that has parted, for a limb of radius 1; y = out. No skin: the limb brings its own, cut where it broke
+  g=random.Random(seed);tube(n,IR,3,[(0,-.5,0),(0,.16,0)],core,14);tube(n,(.16,.16,.17),3,[(0,.06,0),(0,.15,0)],core*1.28,14);girder(n,(.04,.05,0),(.12,.62,.04),core*.95)
+  for i in range(5):a=2*PI*i/5+g.uniform(-.2,.2);r=.70;girder(n,(r*math.cos(a),-.4,r*math.sin(a)),(r*.96*math.cos(a+.08),g.uniform(.05,.26),r*.96*math.sin(a+.08)),.12)
+  piston(n,(.44,-.4,.20),(.50,.42,.25),.085);piston(n,(-.42,-.4,-.18),(-.50,.22,-.22),.075)
+  for i in range(8):
+    a=g.uniform(0,2*PI);r=g.uniform(.28,.62);c=g.choice((BK,BK,BK,(.10,.10,.11),RED,YE,BL));cable(n,g,(r*math.cos(a),-.1,r*math.sin(a)),(math.cos(a)*.5,g.uniform(.8,1.5),math.sin(a)*.5),g.uniform(.35,.80),g.choice((.035,.045,.06)),c)
+  for i in range(3):a=g.uniform(0,6.28);tube(n,(.32,.33,.34),3,[(.5*math.cos(a),-.3,.5*math.sin(a)),(.52*math.cos(a),.12,.52*math.sin(a)),(.60*math.cos(a+.2),.25,.60*math.sin(a+.2))],.045,8)
+  if neck:cyl(n,IR,3,.78,.34,(0,-.22,0),'y',20,rot=(-PI/2,0,0));cyl(n,SO,6,.66,.04,(0,-.03,0),'y',20,rot=(-PI/2,0,0))
 def hole(n,R,seed,inn): # a burst in a plate, y = outward normal. Skin folded both ways round it, ribs and pipes showing
-  g=random.Random(seed);petals(n,R,0,-.02,R*.62,8,1.,1.25 if not inn else 1.45,seed);b=bmesh.new();K=24
+  g=random.Random(seed);petals(n,R,0,-.02,R*.30,9,1.,.95 if not inn else 1.2,seed);b=bmesh.new();K=24
   P=[(R*1.02,.0),(R*.94,-.16*R),(R*.80,-.42*R),(R*.45,-.58*R)];A=[[b.verts.new((r*math.cos(2*PI*i/K),y,r*math.sin(2*PI*i/K))) for i in range(K)] for r,y in P];[b.faces.new((X[i],Y[i],Y[(i+1)%K],X[(i+1)%K])) for X,Y in zip(A,A[1:]) for i in range(K)];b.faces.new(A[-1][::-1]);b.normal_update();raw(n,b,SO,6)
   for i in range(3):z=(i-1)*.55*R;e=math.sqrt(max(.05,1-(z/R)**2))*R*.9;girder(n,(-e,-.34*R,z),(-.10*R+g.uniform(-.2,.2)*R,-.20*R,z+g.uniform(-.1,.1)*R),.10*R);girder(n,(e,-.34*R,z),(.22*R+g.uniform(-.2,.2)*R,-.12*R,z),.10*R)
   for i in range(7):a=g.uniform(0,6.28);cable(n,g,(R*.75*math.cos(a),-.32*R,R*.75*math.sin(a)),(-math.cos(a),g.uniform(.0,1.3),-math.sin(a)),R*g.uniform(.6,1.3),R*g.choice((.03,.045)),g.choice((BK,RED,YE,BL,BK)))
@@ -78,7 +77,7 @@ def shard(n,w,h,seed,bend): # a plate torn off: crumpled, one corner folded, rib
   for i in range(3):cable(n,g,(g.uniform(-.3,.3)*w,g.uniform(-.3,.3)*h,-.1),(g.uniform(-1,1),g.uniform(-1,1),-1),w*.5,.022,BK)
 def frame_(n,seed): # a piece of skeleton that falls out
   g=random.Random(seed);girder(n,(0,-.7,0),(.1,.8,0),.20);girder(n,(.05,.1,0),(.65,.45,.1),.13);tube(n,IR,3,[(-.05,-.5,.16),(0,.5,.18)],.07,9);piston(n,(-.16,-.5,-.1),(-.2,.75,-.12),.06);[cable(n,g,(.0,.2*i,.1),(1,g.uniform(-1,1),.6),.6,.025,(RED,YE,BK)[i]) for i in range(3)]
-S=dict(stArm=lambda n:stump(n,.62,.80,.95,3,.15),stLeg=lambda n:stump(n,.78,1.0,1.05,8,.20),stNeck=lambda n:stump(n,.46,.55,1.,5,.12),hole1=lambda n:hole(n,.5,2,False),hole2=lambda n:hole(n,.5,11,True),shard1=lambda n:shard(n,1.5,1.1,1,.35),shard2=lambda n:shard(n,1.0,1.5,4,-.25),shard3=lambda n:shard(n,.8,.7,7,.5),bone=lambda n:frame_(n,6))
+S=dict(stArm=lambda n:stump(n,3,.20),stLeg=lambda n:stump(n,8,.24),stNeck=lambda n:stump(n,5,.22,True),hole1=lambda n:hole(n,.5,2,False),hole2=lambda n:hole(n,.5,11,True),shard1=lambda n:shard(n,1.5,1.1,1,.35),shard2=lambda n:shard(n,1.0,1.5,4,-.25),shard3=lambda n:shard(n,.8,.7,7,.5),bone=lambda n:frame_(n,6))
 A=sys.argv[1:] or['w']
 for n,f in S.items():f(n)
 if 'p' in A:

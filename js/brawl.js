@@ -1,14 +1,13 @@
 // brawl.js : the give and take of a fight. Posture that breaks, limbs that come off, a last-moment dodge that pays, and a squad that takes turns
 (() => {
 const T = window.THREE, G = window.G, C = G.combat, P = G.player, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), R = (a, b) => a + Math.random() * (b - a), a = V(), b = V(), c = V(), B = G.brawl = { slow: 0, crit: 0, n: { broke: 0, limb: 0, evade: 0, end: 0 } };
-const LIMB = { armR: ['오른팔 파괴. 사격 불가', ['farmR', 'handR', 'uarmR', 'padR'], .20], armL: ['왼팔 파괴', ['farmL', 'handL', 'uarmL', 'padL'], .20], leg: ['다리 파괴. 움직임 둔화', ['shinR', 'footR'], .24], head: ['머리 파괴. 조준 마비', ['head'], .15], pack: ['추진기 파손. 급가속 불가', [], .26] };
+const LIMB = { armR: ['오른팔 파괴. 사격 불가', ['uarmR', 'farmR', 'handR'], .20], armL: ['왼팔 파괴', ['uarmL', 'farmL', 'handL'], .20], leg: ['다리 파괴. 움직임 둔화', ['shinR', 'footR'], .24], head: ['머리 파괴. 조준 마비', ['head'], .15], pack: ['추진기 파손. 급가속 불가', [], .26] };
 const note = s => G.hud.note(s, 1), boom = (at, k) => { G.fx.boom(at, k); G.audio.play('boom', { pos: at, gain: .9, rate: 1.15 }); };
 /* which piece was struck, from where the shot met the machine */
 const where = (e, at) => { a.copy(at).sub(e.pos); const s = Math.sin(e.yaw), k = Math.cos(e.yaw), x = a.x * k - a.z * s, z = a.x * s + a.z * k; if (a.y > 7) return 'head'; if (a.y < -1.6) return 'leg'; if (Math.abs(x) > 2.8) return x > 0 ? 'armR' : 'armL'; return z > 1.6 ? 'pack' : null; };
 const tear = (e, n) => {
   const [s, parts] = LIMB[n]; e.off[n] = 1; B.n.limb++; const at = e.mid(); note(s);
-  const wd = n === 'leg' ? 'legR' : n; let fell = null; for (const q of parts) { const o = e.m.p[q]; if (!o || !o.visible) continue; if (q !== 'uarmR' && q !== 'uarmL') { const d = o.clone(true); e.root.add(d); if (!fell) fell = d; G.fx.shed(d, e.vel); } o.visible = false; } G.wounds?.torn(e.m, wd, fell);
-  if (G.melt) { const o = e.m.p[parts[0]], w = o && o.getWorldPosition(b.clone()); if (w) G.melt.stump(e.m, n === 'leg' ? 'thighR' : 'chest', n === 'leg' ? w : w.lerp(at, .35), P.cutting ? .8 : .6); }
+  const wd = n === 'leg' ? 'legR' : n; if (n !== 'pack' && e.m.p[parts[0]]?.visible) { const g = G.wounds.sever(e.m, wd, !P.cutting); if (g) { G.wounds.at(e.m, wd, at); G.fx.shed(g, b.copy(e.vel).addScaledVector(c.copy(at).sub(e.pos).setY(2).normalize(), 9).clone()); G.fx.debris.at(-1).t = 9; } for (const q of parts) if (e.m.p[q]) e.m.p[q].visible = false; for (let i = 0; i < 4; i++) G.melt?.drip(at.clone(), R(.5, 1.6), e.m.root); }
   boom(at, .6); G.fx.sparks(at, 40, [5, 2.6, .8], 46); G.audio.play('crash', { pos: e.pos, gain: 1, rate: 1.1 }); G.stats.score += 80; e.po += .5;
   if (n === 'armL') { e.lost = true; if (e.m.p.blade) e.m.p.blade.visible = false; if (e.guard) e.guard.visible = false; e.sh = 0; } if (n === 'armR') { e.burst = 0; e.aimT = 0; e.tell = false; } if (n === 'leg' || n === 'pack') { e.k = { ...e.k, sp: e.k.sp * .55, acc: e.k.acc * .6 }; e.wit = 0; }
 };

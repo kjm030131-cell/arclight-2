@@ -7,9 +7,7 @@ const OF = { armR: ['uarmR', 'farmR', 'handR'], armL: ['uarmL', 'farmL', 'handL'
 const STUMP = { armR: ['padR', 0, -.4, 0], armL: ['padL', 0, -.4, 0], head: ['chest', 0, 3.4, 0], legL: ['thighL', 0, -3, 0], legR: ['thighR', 0, -3, 0], wing: ['chest', 1.1, 1.8, 1.8] };
 /* take pieces off any machine: they fall as one body, with everything hanging on them */
 const drop = (rig, key, vel, out) => {
-  const g = new T.Group(), q = V(); G.scene.add(g); rig.root.updateMatrixWorld(true); rig.p[OF[key][0]].getWorldPosition(q); g.position.copy(q); g.updateMatrixWorld();
-  for (const n of OF[key]) { const o = rig.p[n], c = o.clone(true); c.visible = true; g.add(c); c.matrix.copy(g.matrixWorld).invert().multiply(o.matrixWorld); c.matrix.decompose(c.position, c.quaternion, c.scale); c.traverse(z => { if (z.isObject3D && z.material && z.material.isShaderMaterial) z.visible = false; }); }
-  G.wounds?.torn(rig, key, g); G.fx.shed(g, vel.clone().addScaledVector(out, 16)); const d = G.fx.debris.at(-1); d.t = 9; d.w.multiplyScalar(.55); G.fx.boom(q, .55); G.fx.sparks(q, 60, [5, 3, 1.4], 50); for (let i = 0; i < 6; i++) G.fx.dust(q.x, q.y, q.z, 5, DARK); return g;
+  const g = G.wounds.sever(rig, key), q = V(); if (!g) return null; g.getWorldPosition(q); G.wounds.at(rig, key, q); G.fx.shed(g, vel.clone().addScaledVector(out, 16)); const d = G.fx.debris.at(-1); d.t = 9; d.w.multiplyScalar(.55); G.fx.boom(q, .55); G.fx.sparks(q, 60, [5, 3, 1.4], 50); for (let i = 0; i < 6; i++) G.fx.dust(q.x, q.y, q.z, 5, DARK); return g;
 };
 const hide = (rig, keys) => { for (const k in keys) if (keys[k] && OF[k]) for (const n of OF[k]) if (rig.p[n]) rig.p[n].visible = false; };
 W.hide = rig => rig.lost && hide(rig, rig.lost);
@@ -41,7 +39,7 @@ W.update = dt => {
   // main camera out: a moment of noise, dark glass, then daylight as the leaves part
   if (W.off.head) { const o = W.nt; W.nt += dt; if (o < .5 && W.nt >= .5) G.av.say('Main camera lost. Opening hatch.', 4, true); if (W.nt > .4) W.m = Math.min(1, W.m + dt / 1.9); } else if (W.open) { W.nt += dt; W.m = Math.min(1, W.m + dt / 3.4); const kh = P.vel.length() * 3.6; if (kh > 420 || !P.alive) { W.toggle(); G.hud.alert('속도가 빨라 해치를 닫습니다'); } } else W.m = Math.max(0, W.m - dt / 2.9);
   W.eye = G.hatch.eye(W.m); W.naked = W.m > 0 || !!W.off.head || !!W.open; if (W.naked) G.audio.loop('wind', Math.max(.32 * W.eye, G.clamp(P.vel.length() / 120, 0, 1) * W.eye));
-  puff -= dt; if (puff < 0) { puff = .07; for (const k in W.off) { const key = k === 'leg' ? 'leg' + W.off[k] : k, s = STUMP[key], o = P.mech.p[s[0]]; if (!o || G.view === 'cockpit' && k === 'head') continue; o.localToWorld(q.set(s[1], s[2], s[3])); if (Math.random() < .5) G.fx.dust(q.x, q.y, q.z, 1.8, DARK); if (Math.random() < .12) { G.fx.sparks(q, 7, [5, 3, 1.4], 18); if (Math.random() < .3) G.audio.play('hullhit', { gain: .12, rate: 1.7 }); } } }
+  puff -= dt; if (puff < 0) { puff = .07; for (const k in W.off) { const key = k === 'leg' ? 'leg' + W.off[k] : k, s = STUMP[key], o = P.mech.p[s[0]]; if (!o || G.view === 'cockpit' && k === 'head') continue; if (!G.wounds.at(P.mech, key, q)) o.localToWorld(q.set(s[1], s[2], s[3])); if (Math.random() < .5) G.fx.dust(q.x, q.y, q.z, 1.8, DARK); if (Math.random() < .12) { G.fx.sparks(q, 7, [5, 3, 1.4], 18); if (Math.random() < .3) G.audio.play('hullhit', { gain: .12, rate: 1.7 }); } } }
   flap(dt);
 };
 /* what the outside sees: the hatch leaf swings up from the chest and the pilot is there behind it */
