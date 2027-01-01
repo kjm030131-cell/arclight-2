@@ -3,12 +3,20 @@
 const T = window.THREE, G = window.G, P = G.player, K = G.korea, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), R = (a, b) => a + Math.random() * (b - a), q = V(), W = G.wear = {};
 const PART = { head: 'head', chest: 'core', pelvis: 'core', wings: 'wing', padL: 'armL', uarmL: 'armL', farmL: 'armL', handL: 'armL', padR: 'armR', uarmR: 'armR', farmR: 'armR', handR: 'armR' };
 const vent = (o, x, y, z, n, k = 1) => { for (let i = 0; i < n; i++) { o.localToWorld(q.set(x, y, z)); const s = Math.sign(x) || 1, d = V(s * R(5, 10), R(1, 5), R(2, 6)).applyQuaternion(P.q); G.fx.smoke.add({ x: q.x, y: q.y, z: q.z, vx: d.x + P.vel.x * .8, vy: d.y + P.vel.y * .5, vz: d.z + P.vel.z * .8, drag: 1.6, life: R(.7, 1.5), s0: .35, s1: R(2.2, 3.6), a: .2 * k, c: [.62, .64, .66], k: 1, w: R(-.5, .5) }); } };
+/* what a sortie leaves on the paint. Dust from walking, landing and falling; soot from its own guns and from what bursts on it; scratches from every hit and every blade; a burnt belly after the way down */
+const grow = (m, k, v) => { m[k] = Math.min(1, m[k] + v); }, SOIL = () => ({ dust: 0, soot: 0, scr: 0, burn: 0 }); W.soil = SOIL; let shots = 0, taken = 0, fell = false;
+W.dirt = dt => { const m = P.mech, s = m.soil ||= SOIL(), st = G.stats, sp = P.vel.length(), low = !G.orbit.on && P.alt < 26, ns = Math.max(0, st.shots - shots), nt = Math.max(0, st.taken - taken); shots = st.shots; taken = st.taken; grow(s, 'soot', Math.min(ns, 20) * .0016 + nt * .0022); grow(s, 'scr', nt * .0042);
+  if (low) { const wet = K.on && G.world.floor(P.pos.x, P.pos.z, 1) <= 0; if (wet) { if (P.alt < 8) { s.dust = Math.max(0, s.dust - dt * .12); s.soot = Math.max(0, s.soot - dt * .02); } } else grow(s, 'dust', dt * (P.landed ? sp * .0011 : sp * .0003)); }
+  if (G.weight?.down && !fell) { grow(s, 'dust', .22); grow(s, 'scr', .08); } fell = !!G.weight?.down; if (P.mel >= 0 && P.melHit) grow(s, 'scr', dt * .03);
+  const h = G.saga?.seq?.k === 'down' ? G.orbit.heat?.value || 0 : 0; if (h > .1) { grow(s, 'burn', dt * h * .05); grow(s, 'soot', dt * h * .008); s.dust = Math.max(0, s.dust - dt * .1); } };
+/* mended: washed and repainted in the bay, only patched up in the field */
+{ const Z = G.melt, h0 = Z.heal, c0 = Z.close; Z.heal = r => { h0(r); if (r) r.soil = SOIL(); }; Z.close = r => { c0(r); const s = r?.soil; if (s) { s.scr *= .35; s.soot *= .5; } }; }
 let air = 0, vy = 0, boost = 0, rl = 0, t0 = 0;
 W.update = dt => {
-  const m = P.mech; if (!m.root.visible || !P.alive) return; t0 -= dt;
-  if (t0 < 0) { t0 = .25; G.models.skin.wear(m, n => { const k = PART[n] || 'leg'; return Math.min(1, Math.max(0, .96 - P.frac(k)) * .9 + .3 * Math.max(0, .9 - P.frac('core'))); }); const e = G.duel.e; if (e && e.m && e.max) G.models.skin.wear(e.m, () => Math.max(0, .97 - e.hp / e.max)); }
+  const m = P.mech; if (!m.root.visible || !P.alive) return; W.dirt(dt); t0 -= dt;
+  if (t0 < 0) { t0 = .25; G.models.skin.wear(m, n => { const k = PART[n] || 'leg'; return Math.min(1, Math.max(0, .96 - P.frac(k)) * .9 + .3 * Math.max(0, .9 - P.frac('core'))); }); const e = G.duel.e; if (e && e.m && e.max) { const k = Math.max(0, 1 - e.hp / e.max), s = e.m.soil ||= SOIL(); s.scr = Math.max(s.scr, k * .9); s.soot = Math.max(s.soot, k * .7); s.dust = Math.max(s.dust, G.orbit.on ? 0 : .12 + k * .2); } if (e && e.m && e.max) G.models.skin.wear(e.m, () => Math.max(0, .97 - e.hp / e.max)); }
   if (G.orbit.on) { air = 0; } else {
-    if (!P.landed) { air += dt; vy = P.vel.y; } else { if (air > .5 && vy < -14) for (const s of ['L', 'R']) if (!m.lost?.['leg' + s]) vent(m.p['shin' + s], s === 'L' ? -.7 : .7, -.6, .5, 7); air = 0; vy = 0; }
+    if (!P.landed) { air += dt; vy = P.vel.y; } else { if (air > .5 && vy < -8 && K.on && G.world.floor(P.pos.x, P.pos.z, 1) > 0) grow(m.soil ||= SOIL(), 'dust', Math.min(.14, -vy * .004)); if (air > .5 && vy < -14) for (const s of ['L', 'R']) if (!m.lost?.['leg' + s]) vent(m.p['shin' + s], s === 'L' ? -.7 : .7, -.6, .5, 7); air = 0; vy = 0; }
     if (P.boosting) boost += dt; else { if (boost > 1.2) { for (const s of [-1, 1]) vent(m.p.chest, s * 1.2, 1.6, 1.4, 6); G.audio.play('joint', { gain: .5, rate: .8 }); } boost = 0; }
   }
   // an empty magazine falls clear when a new one goes in

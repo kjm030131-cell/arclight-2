@@ -4,7 +4,7 @@ import mech;from mech import *
 bell0=mech.bell
 BELL=[] # every engine that burns: (joint, mouth x,y,z, way out dx,dy,dz, radius), in the joint's own space
 def bell(n,at,rot,r,l,mir=False): # engines belong to the frame, and stay when the armour comes off
-  q=mech.LAYER[0];mech.LAYER[0]='';bell0(n,at,rot,r,l,mir);mech.LAYER[0]=q;M=E3(rot);p=V(at)+M@V((0,0,l*.45));d=M@V((0,0,1));BELL.append((n,*[round(c,3) for c in(*p,*d)],r))
+  q=mech.LAYER[0];mech.LAYER[0]='';bell0(n,at,rot,r,l,mir);mech.LAYER[0]=q;M=E3(rot);p=V(at)+M@V((0,0,l*.45));d=M@V((0,0,1));BELL.append((n,*[round(c,3) for c in(*p,*d)],r,int(mir)))
 VERN=[] # small nozzles, likewise
 AX={'y':lambda a,b,t:V((a,t,b)),'z':lambda a,b,t:V((a,b,t)),'x':lambda a,b,t:V((t,b,a))}
 def curve(P,k):
@@ -98,7 +98,7 @@ def nozzle(n,at,d,r,l=None,mir=False,log=True,glow=False):
     p=V((at[0]*s,at[1],at[2]));q=V((d[0]*s,d[1],d[2])).normalized();R=q.to_track_quat('Y','X').to_matrix();rot=tuple(R.to_euler('XYZ'));o=V(mech.PIVOT.get(n,(0,0,0)));a=tuple(p-o)
     lath(n,'DDIITTTKKK',[(r*1.30,-l*.9),(r*1.34,0),(r*1.26,l*.06),(r*1.08,l*.06),(r*.92,-l*.10),(r*1.0,l*.42),(r*.93,l*.43),(r*.74,-l*.15),(r*.45,-l*.5),(0,-l*.55)],a,'y',20,rot=rot)
     if glow:lath(n,'LL',[(r*.34,-l*.44),(r*.30,-l*.40),(0,-l*.38)],a,'y',16,rot=rot)
-    if log and s>0:VERN.append((n,*[round(c,3) for c in(*(V(a)+q*l*.25),*q)],r))
+    if log and s>0:VERN.append((n,*[round(c,3) for c in(*(V(a)+q*l*.25),*q)],r,int(mir)))
 def strip(n,m,P,w,d,h=.03,mir=False,loc=False):
   """a thin line of trim or light that follows points on a skin; d is the way it faces"""
   for s in((1,-1) if mir else(1,)):

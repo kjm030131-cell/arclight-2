@@ -11,7 +11,7 @@ const drop = (rig, key, vel, out) => {
 };
 const hide = (rig, keys) => { for (const k in keys) if (keys[k] && OF[k]) for (const n of OF[k]) if (rig.p[n]) rig.p[n].visible = false; };
 W.hide = rig => rig.lost && hide(rig, rig.lost);
-const dead = (rig, hosts, v, test) => { for (const f of rig.flames) if (hosts.some(h => rig.p[h] === f.host) && (!test || test(f))) f.off = v; };
+const dead = (rig, hosts, v, test) => { for (const f of rig.flames) if (hosts.some(h => rig.p[h] === f.host || f.top && rig.p[h] === f.top) && (!test || test(f))) f.off = v; };
 /* which hand is left to hold things: 2 the right one, 1 the left one, 0 none */
 W.hands = () => W.off.armR ? W.off.armL ? 0 : 1 : 2;
 const grip = rig => { const h = W.hands(), l = h === 1; if (!!rig.lefty !== l) { const a = l ? rig.p.handR : rig.p.handL, b = l ? rig.p.handL : rig.p.handR, g = a.getObjectByName('gun'); if (g) a.remove(g); rig.lefty = l; rig.gun = null; rig.gunC = null; rig.gunR = null; b.add(rig.muzzle); G.sword.carry && (rig.stowed = false); G.guns.show(); } };

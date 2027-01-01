@@ -3,6 +3,7 @@
 const T = window.THREE, G = window.G, U = G.undertow = { list: [], cool: 0, state: 'ready', t: 0, tgt: null }, V = () => new T.Vector3(), a = V(), b = V(), COOL = 13, N = 6, OFF = Math.PI * 2 / N;
 let geo;
 const drone = () => {
+  if (G.swift?.bit) return G.swift.bit();
   if (!geo) { const m = G.mat, outer = new G.Kit(.5), inner = new G.Kit(.5); outer.tor(m.ink, 1.25, .17, 0, 0, 0, 0, 0, 0, Math.PI * 2, 26); for (let i = 0; i < 3; i++) { const q = i / 3 * Math.PI * 2; outer.box(m.brass, .5, .42, .5, Math.cos(q) * 1.25, Math.sin(q) * 1.25, 0, 0, 0, q, .08); }
     inner.tor(m.iron, .82, .1, 0, 0, 0, Math.PI / 2, 0, 0, Math.PI * 2, 22); inner.cyl(m.dark, .26, .34, 1.5, 0, 0, 0, Math.PI / 2, 0, 0, 14); inner.cyl(m.white, .13, .13, .05, 0, 0, -.77, Math.PI / 2, 0, 0, 12); geo = { outer: outer.build(), inner: inner.build() }; }
   const g = new T.Group(); g.outer = geo.outer.clone(true); g.inner = geo.inner.clone(true); g.add(g.outer, g.inner); return g;

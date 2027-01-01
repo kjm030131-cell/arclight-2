@@ -13,7 +13,7 @@ const make = () => {
     const c = document.createElement('canvas'); c.width = 608; c.height = 408; scr = { c, x: c.getContext('2d'), t: G.tex(c) }; scr.t.anisotropy = 4; const m = new T.Mesh(e, new T.MeshBasicMaterial({ map: scr.t, color: new T.Color(.95, .95, .95) })); m.position.z = -.03; g.gauge.add(m); }
   K.hull.add(g.hull); K.cab.add(g.cab);
   /* the seat shells and brackets take the colours of the machine */
-  const want = { 0x9aa3a5: [0xd6d1c5, .44, .12], 0xa9b0ae: [0xe0dbd0, .44, .1], 0x4a545a: [0x1d3058, .42, .4], 0xb85a1e: [0xc8923a, .32, .85] }, seen = new Set(); K.cab.traverse(o => { const m = o.material; if (!m || !m.color || seen.has(m)) return; seen.add(m); const w = want[m.color.getHex()]; if (w) trims.push({ m, a: [m.color.clone(), m.roughness, m.metalness], b: [new T.Color(w[0]), w[1], w[2]] }); });
+  const want = { 0x9aa3a5: [0xd4d2cc, .40, .1], 0xa9b0ae: [0xdedcd6, .38, .1], 0x4a545a: [0x17191d, .36, .35], 0xb85a1e: [0xa80b16, .30, .45] }, seen = new Set(); K.cab.traverse(o => { const m = o.material; if (!m || !m.color || seen.has(m)) return; seen.add(m); const w = want[m.color.getHex()]; if (w) trims.push({ m, a: [m.color.clone(), m.roughness, m.metalness], b: [new T.Color(w[0]), w[1], w[2]] }); });
 };
 const dress = on => { X.on = on; if (!g) { if (!on) return; make(); } g.hull.visible = g.cab.visible = on; for (const { m, a, b } of trims) { const q = on ? b : a; m.color.copy(q[0]); m.roughness = q[1]; m.metalness = q[2]; } };
 /* the repeater: the machine from above, drawn from the angle its wings really stand at */

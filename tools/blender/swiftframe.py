@@ -94,4 +94,7 @@ def wb():
 def nose():
   n='nose';cyl(n,'I',.16,1.2,(0,-.05,1.0),'x',22);solid(n,'D',box4(-.42,.42,-.16,.12,-1.2,1.5),.05);[box(n,'I',(1.1+.12*z,.24,.06),(0,0,z)) for z in(-.9,-.3,.3,.9,1.4)];tube(n,'T',[(.5,.05,-1.2),(.62,.08,.2),(.78,.06,1.5)],.035,8,3,True);solid(n,'C',[(x,y,z) for x in(-.16,.16) for y,z in((.10,.45),(.52,.55),(.14,-.10),(.10,-.1))],.04)
   f='nose.fore';solid(f,'D',[(x*q,y,z) for q in(1,-1) for x,y,z in((.34,.12,0),(.34,-.18,0),(.06,-.02,-3.2),(.06,-.12,-3.2))],.03);[box(f,'I',(.86+.24*z,.20+.04*z,.05),(0,-.04,z)) for z in(-.4,-.9,-1.4,-1.9)]
-ALL=(pelvis,chest,head,pad,uarm,farm,thigh,shin,foot,wa,wb,nose)
+def ram(): # the two halves of a ram that bridges a joint: sleeve and rod, both along +z from their own eye
+  lath('ram','IIDDIISSIID',[(0,-.09),(.085,-.085),(.095,.0),(.062,.07),(.088,.10),(.088,.30),(.098,.31),(.098,.36),(.088,.37),(.088,.62),(.06,.64),(.045,.64)],ax='z',k=18);cyl('ram','T',.035,.24,(0,0,0),'x',12);hose('ram',[(.09,.02,.16),(.13,.05,.30),(.09,.02,.56)],.018)
+  lath('ramr','ITTTI',[(0,-.08),(.075,-.075),(.08,.0),(.046,.06),(.046,.66),(0,.665)],ax='z',k=18);cyl('ramr','T',.03,.22,(0,0,0),'x',12)
+ALL=(ram,pelvis,chest,head,pad,uarm,farm,thigh,shin,foot,wa,wb,nose)

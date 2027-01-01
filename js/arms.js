@@ -24,7 +24,7 @@ if (P.mech && P.F) { raw = P.F; vulcan(); }
 Z.fit = id => {
   const o = Z.OPT[Z.id = Z.OPT[id] ? id : 'none'], q = 1 - o.w - (G.sword ? G.sword.SHIELDS[G.sword.id].w : 0); raw = raw || P.F; P.F = { ...raw, wk: raw.wk * q, sl: raw.sl * q, jp: raw.jp * q, ac: raw.ac * q, ld: raw.ld * (1 + o.w) };
   for (const f in P.rigs) { const h = P.rigs[f].p.pelvis, old = h.getObjectByName('store'); if (old) h.remove(old); }
-  if (o.n) { const g = cache[id] || (cache[id] = model(id)); g.name = 'store'; g.position.set(-2.1, -.3, .35); g.rotation.set(.12, .08, 0); P.mech.p.pelvis.add(g); }
+  if (o.n) { const own = P.F?.id === 'nightjar' && G.swift?.store, k = own ? id + '_' : id, g = cache[k] || (cache[k] = own ? own(id) : model(id)); g.name = 'store'; if (own) { g.position.set(-1.62, -.42, .30); g.rotation.set(.10, .04, 0); } else { g.position.set(-2.1, -.3, .35); g.rotation.set(.12, .08, 0); } P.mech.p.pelvis.add(g); }
   Z.refill(true);
 };
 Z.refill = all => { Z.n = Z.OPT[Z.id].n; Z.pd = PD; Z.pdR = 0; Z.pdUse = 0; if (all) { Z.optT = Z.pdT = 0; } };
