@@ -302,7 +302,7 @@ def lean():
     N[n]=[(m,[go(*c) for c in t],k) for m,t,k in T]
   for n in PIV:PIV[n]=tuple(LEAN[n.split('.')[0]](*PIV[n]))
   globals().update(HIP=1.0,SH=(2.16,1+(3.95-1)*.90+.12,.08),UA=UA1,FA=FA1,HEAD=(0,1+4.2*.90+.02,-.12))
-  s=SH;HU.update(head=(*HEAD,0,0,0),pad=(*s,0,0,.06),uarm=(*s,.06,0,.10),farm=(s[0]+.21,s[1]-2.08,-.13,.28,0,.03),palm=(s[0]+.28,s[1]-4.20,-.74,-.5,0,0),thigh=(HIP,-.3,0,.06,0,.06),shin=(1.20,-3.72,-.18,-.06,0,.03),foot=(1.30,-7.35,.05,0,-.05,0),wa=(.80,3.45,1.50,*stand((.60,-.66,.34),(.0,-.30,.95))),wb=(.74,2.62,1.60,1.32,.10,0),nose=(0,2.45,1.95,-1.45,0,0))
+  s=SH;HU.update(head=(*HEAD,0,0,0),pad=(*s,0,0,.06),uarm=(*s,.06,0,.10),farm=(s[0]+.21,s[1]-2.08,-.13,.28,0,.03),palm=(s[0]+.28,s[1]-4.20,-.74,-.5,0,0),thigh=(HIP,-.3,0,.06,0,.06),shin=(1.20,-3.72,-.18,-.06,0,.03),foot=(1.30,-7.35,.05,0,-.05,0),wa=(1.50,3.55,1.15,*stand(*eval(os.environ.get('WA','((.45,-.78,.42),(.10,.40,.90))')))),wb=(1.22,3.30,2.05,1.40,.16,0),nose=(0,2.45,1.95,-1.45,0,0))
   FL.update(head=(0,.06,-2.65,-.10,0,0),pad=(1.72,.0,-1.5,-1.50,0,-.22),thigh=(.92,.05,1.35,-1.56,0,0),shin=(.96,.02,4.80,-1.56,0,0),foot=(.96,.0,8.42,-2.95,0,0),wa=(1.06,1.00,-.10,0,0,-.05),wb=(.48,1.12,2.2,.02,0,0),nose=(0,1.28,-3.0,.03,0,0))
 KEEP=('hilt','palm','fa','th','fa.tip','th.tip')
 DRAFT='DRAFT' in os.environ;FRAME='FRAME' in os.environ
@@ -359,8 +359,55 @@ def look(mode,out,cam,res=(1100,1000),lens=50,names=None,samples=24,spot=None):
   for i,(c,a) in enumerate(cam):
     k=bpy.data.cameras.new('c');k.lens=lens;o=bpy.data.objects.new('c',k);SC.collection.objects.link(o);f=(V(a)-V(c)).normalized();r=f.cross(V((0,1,0))).normalized();u=r.cross(f);o.matrix_world=Matrix.Translation(c)@Matrix((r,u,-f)).transposed().to_4x4();SC.camera=o;SC.render.filepath=f'{out}{i}.jpg';bpy.ops.render.render(write_still=True)
   print('look',round(time.time()-t0,1))
+# the last say on size: everything is drawn at one size and leaves here broader in the body, a little taller all round
+BIG=dict(pelvis=(1.12,1.05,1.12),chest=(1.14,1.06,1.14),head=(1.05,1.05,1.05),pad=(1.10,1.10,1.10),uarm=(1.10,1.05,1.10),farm=(1.10,1.05,1.10),palm=(1.05,1.05,1.05),thigh=(1.12,1.035,1.12),shin=(1.10,1.035,1.10),foot=(1.08,1.03,1.08),wa=(1.05,1.05,1.05),wb=(1.08,1.08,1.05),nose=(1.10,1.10,1.05))
+def big(bell,vern):
+  m=lambda p,k:tuple(a*b for a,b in zip(p,k))
+  for n in N:
+    k=BIG.get(n.rstrip('!').split('.')[0].rstrip('2') if not n.startswith('gun') else n)
+    if k:i=V([1/c for c in k]);N[n]=[(q,[(V(m(p,k)),V(m(w,i)).normalized()) for p,w in t],c) for q,t,c in N[n]]
+  for n in PIV:PIV[n]=m(PIV[n],BIG.get(n.split('.')[0],(1,1,1)))
+  for L in(bell,vern):
+    for i,(n,x,y,z,a,b,c,r,mir) in enumerate(L):
+      k=BIG.get(n.split('.')[0])
+      if k:L[i]=(n,*[round(q,3) for q in m((x,y,z),k)],a,b,c,round(r*(k[0]+k[2])/2,3),mir)
+  K=BIG['chest'];g=globals();s=m(SH,K);g.update(HIP=HIP*1.12,TH=TH*1.035,SN=SN*1.035,SH=tuple(round(c,4) for c in s),UA=UA*1.05,FA=FA*1.05,HEAD=tuple(round(c,4) for c in m(HEAD,K)))
+  for D in(HU,FL):
+    for n in D:k=K if D is HU and n in('head','pad','uarm','wa','wb','nose') else (1.06,1.04,1.04) if D is HU else (1.08,1.06,1.045);D[n]=(*m(D[n][:3],k),*D[n][3:])
+  y=-.3;HU['thigh']=(HIP,-.3,0,.06,0,.06);HU['shin']=(HIP+.20,-.3-TH,-.20,-.06,0,.03);HU['foot']=(HIP+.30,-.35-TH-SN,.05,0,-.05,0);HU['farm']=(SH[0]+.21,SH[1]-UA*.99,-.13,.28,0,.03);HU['palm']=(SH[0]+.28,SH[1]-UA-FA*.96,-.74,-.5,0,0)
+def loose(gap=.03):
+  """every separate body of a part must touch something else of it. Lists what hangs in the air"""
+  W={}
+  for n,T in N.items():
+    k=n.rstrip('!');alt=k.endswith('2') and k!='gun2';b=k.rstrip('2') if alt else k;o=V(PIV.get(b,(0,0,0)));W.setdefault(b.split('.')[0]+('2' if alt else ''),[]).extend([(n,m,[q[0]+o for q in t]) for m,t,_ in T])
+  for part,T in W.items():
+    P={};F=[]
+    def f(x):
+      while P[x]!=x:P[x]=P[P[x]];x=P[x]
+      return x
+    for n,m,t in T:
+      K=[(n,round(q.x,3),round(q.y,3),round(q.z,3)) for q in t]
+      for k in K:P.setdefault(k,k)
+      P[f(K[1])]=f(K[0]);P[f(K[2])]=f(K[0]);F.append(K[0])
+    C={}
+    for i,k in enumerate(F):C.setdefault(f(k),[]).append(i)
+    V3=[tuple(q) for _,_,t in T for q in t];L=sorted(C.values(),key=len,reverse=True)
+    from mathutils.bvhtree import BVHTree as B
+    tr=[B.FromPolygons(V3,[(3*i,3*i+1,3*i+2) for i in c]) for c in L];bb=[(np.min([V3[3*i+j] for i in c for j in range(3)],0),np.max([V3[3*i+j] for i in c for j in range(3)],0)) for c in L]
+    U=list(range(len(L)))
+    def g(x):
+      while U[x]!=x:U[x]=U[U[x]];x=U[x]
+      return x
+    for i in range(len(L)):
+      for j in range(i):
+        if g(i)==g(j) or (bb[i][0]>bb[j][1]+gap).any() or (bb[j][0]>bb[i][1]+gap).any():continue
+        if tr[i].overlap(tr[j]) or any(tr[j].find_nearest(V(V3[3*q+e]),gap)[0] is not None for q in L[i][:400] for e in range(3)):U[g(i)]=g(j)
+    G={}
+    for i in range(len(L)):G.setdefault(g(i),[]).append(i)
+    R=sorted(G.values(),key=lambda a:-sum(len(L[i]) for i in a))
+    for a in R[1:]:lo=np.min([bb[i][0] for i in a],0);hi=np.max([bb[i][1] for i in a],0);t0=T[L[a[0]][0]];print('LOOSE',part,t0[0],t0[1],'tris',sum(len(L[i]) for i in a),'at',((lo+hi)/2).round(2),'size',(hi-lo).round(2))
 if __name__=='__main__':
-  A=sys.argv[1:];want=A[2].split(',') if len(A)>2 else None
+  A=sys.argv[1:];want=A[2].split(',') if len(A)>2 and A[1]!='human' else None
   bolts0=mech.bolts;solid0=mech.solid;box0=mech.box;bell0=mech.bell;g=globals();still=lambda f,K=KEEP:(lambda n,*a,**k:f(n,*a,**k) if n in K else None);g.update(bolts=still(bolts0),solid=lambda n,m,*a,**k:solid0(n,m,*a,**k) if n in KEEP or n in('gun','gun2') and m not in 'ABC' else None,box=still(box0),bell=still(bell0),slats=still(mech.slats),lamp=still(mech.lamp)) # of the first drawing only the joints, rams and hoses are used
   for n,f in ALL.items():
     if not want or n in want or n=='hand' and 'palm' in want:f()
@@ -372,10 +419,16 @@ if __name__=='__main__':
   for f in swiftskin.ALL+swiftskin.ARMS:
     if not want or f.__name__ in want:f()
   print({n:len(L) for n,L in N.items()},sum(len(L) for L in N.values()))
+  big(swiftskin.BELL,swiftskin.VERN)
+  if A[0]=='c':loose();sys.exit()
   if A[0]=='p':
-    if A[1]=='human':look('human','/tmp/w/h',[((-10,1.5,-24),(0,-1.2,0)),((11,4,23),(0,-1.2,0))],(900,1100),45)
+    if A[1]=='human':look('human','/tmp/w/h',eval(A[2]) if len(A)>2 else [((-10,1.5,-24),(0,-1.2,0)),((11,4,23),(0,-1.2,0))],(900,1100),45)
     elif A[1]=='flight':look('flight','/tmp/w/f',eval(A[3]) if len(A)>3 else [((-15,9,-20),(0,0,0)),((14,8,22),(0,0,1)),((0,30,.1),(0,0,0)),((-20,-6,-9),(0,0,0))],(1000,700),45,want if len(A)>3 else None,16)
     else:
       c=eval(A[3]) if len(A)>3 else [((-5,2,-9),(0,0,0))];look('parts','/tmp/w/p',c,(1000,900),50,want,24,True)
   else:
-    swiftskin.VERN and save(bake(56),os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../js/swiftpack.js'),'SWIFTPACK',dict(piv=PIV,fl=FL,sub=SUBF,hu={k:[round(c,4) for c in v] for k,v in HU.items()},bell=swiftskin.BELL,vern=swiftskin.VERN,dim=dict(hip=HIP,th=TH,sn=SN,sh=SH,ua=UA,fa=FA,head=HEAD)))
+    import livery;O=bake(56 if A[0]=='w' else 4);own=[n for n in O if n[-1]=='!' and O[n]];UV=livery.unfold(O,own)
+    im=livery.sheet(O,UV,own,int(os.environ.get('SHEET','2048')),('chest','pelvis','head','nose','gun','shield','o_'),('TA-09','SWIFT','NO STEP','09','RESCUE','HI-VOLT','LIFT','GND'));here=os.path.dirname(os.path.abspath(__file__));[i.save(f'/tmp/w/sheet{k}.png') for k,i in enumerate(im) if os.path.isdir('/tmp/w')]
+    if A[0]=='w':
+      livery.write(im,os.path.join(here,'../../js/swiftsheet.js'),'SWIFTSHEET')
+      save(O,os.path.join(here,'../../js/swiftpack.js'),'SWIFTPACK',dict(piv=PIV,fl=FL,sub=SUBF,hu={k:[round(c,4) for c in v] for k,v in HU.items()},bell=swiftskin.BELL,vern=swiftskin.VERN,dim=dict(hip=HIP,th=TH,sn=SN,sh=SH,ua=UA,fa=FA,head=HEAD)),{n:np.where(UV[n]<0,65535,np.round(UV[n]*65000)).astype(int).tolist() for n in own})

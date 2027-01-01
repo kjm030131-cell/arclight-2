@@ -72,7 +72,7 @@ def skin(n,m,S,clip=(),ax='y',ku=5,kv=5,grow=0,gap=.018,ease=.022,mir=False,hole
     bm=body(S,ax,ku,kv,grow,s);paint(bm,m);T=lambda p:V((p[0]*s,p[1],p[2]))
     if ends and ease:
       e=AX[ax](0,0,1)
-      for t,w in((S[0][0],-1 if S[0][0]<S[-1][0] else 1),(S[-1][0],1 if S[0][0]<S[-1][0] else -1)):shut(bm,e*(t-w*1e-3),e*w,ease)
+      for t,w in((S[0][0],-1 if S[0][0]<S[-1][0] else 1),(S[-1][0],1 if S[0][0]<S[-1][0] else -1)):q=T(e);shut(bm,q*(t-w*1e-3),q*w,ease)
     for p,q in clip:
       q=T(q).normalized();shut(bm,T(p)-q*gap,q,ease)
       if len(bm.faces)<4:break
@@ -91,17 +91,30 @@ def foil(n,m,S,ax='x',t=.5,clip=(),mir=False,kv=4,**k):
   for s,a,b,h,d in S:
     c=b-a;L.append((s,[(a,h,5),(a+c*.16,h+d*.62,1),(a+c*.45,h+d*.62,1),(b,h+.004,6),(b,h-.004,6),(a+c*.45,h-d*.62,1),(a+c*.16,h-d*.62,1)]))
   skin(n,m,L,clip,ax,4,kv,mir=mir,soft=30,**k)
+SEAT={}
+def seat(n,p,d,reach=.55):
+  """put a point down on the skin it was meant for; nothing under it: None"""
+  L=mech.N.get(n+mech.LAYER[0],[]);c=SEAT.get(n)
+  if not c or c[0]!=len(L):P=[tuple(q[0]) for _,t,_ in L for q in t];c=SEAT[n]=(len(L),mech.BVHTree.FromPolygons(P,[(i,i+1,i+2) for i in range(0,len(P),3)]) if P else None)
+  if not c[1]:return None
+  h=c[1].ray_cast(p+d*reach,-d,reach*2);return h[0]
 def nozzle(n,at,d,r,l=None,mir=False,log=True,glow=False):
   """a vernier: collar let into the skin, turned bell, black throat"""
   l=l or r*1.1
   for s in((1,-1) if mir else(1,)):
-    p=V((at[0]*s,at[1],at[2]));q=V((d[0]*s,d[1],d[2])).normalized();R=q.to_track_quat('Y','X').to_matrix();rot=tuple(R.to_euler('XYZ'));o=V(mech.PIVOT.get(n,(0,0,0)));a=tuple(p-o)
+    p=V((at[0]*s,at[1],at[2]));q=V((d[0]*s,d[1],d[2])).normalized();R=q.to_track_quat('Y','X').to_matrix();rot=tuple(R.to_euler('XYZ'));o=V(mech.PIVOT.get(n,(0,0,0)));h=seat(n,p-o,q)
+    if h is None:print('no seat',n,at);continue
+    a=tuple(h-q*r*.10)
     lath(n,'DDIITTTKKK',[(r*1.30,-l*.9),(r*1.34,0),(r*1.26,l*.06),(r*1.08,l*.06),(r*.92,-l*.10),(r*1.0,l*.42),(r*.93,l*.43),(r*.74,-l*.15),(r*.45,-l*.5),(0,-l*.55)],a,'y',20,rot=rot)
     if glow:lath(n,'LL',[(r*.34,-l*.44),(r*.30,-l*.40),(0,-l*.38)],a,'y',16,rot=rot)
     if log and s>0:VERN.append((n,*[round(c,3) for c in(*(V(a)+q*l*.25),*q)],r,int(mir)))
 def strip(n,m,P,w,d,h=.03,mir=False,loc=False):
   """a thin line of trim or light that follows points on a skin; d is the way it faces"""
+  if m=='L' and n!='head':return # the only light on the machine is the one it sees by
   for s in((1,-1) if mir else(1,)):
     o=V() if loc else V(mech.PIVOT.get(n,(0,0,0)));L=[V((a*s,b,c))-o for a,b,c in P];D=V((d[0]*s,d[1],d[2])).normalized()
+    if n!='head':
+      L=[seat(n,q,D) for q in L]
+      if None in L:print('no seat',n,P[0]);continue
     for a,b in zip(L,L[1:]):
       t=(b-a).normalized();x=t.cross(D).normalized()*w/2;solid(n,m,[tuple(p+x*i+D*j) for p in(a-t*.002,b+t*.002) for i in(1,-1) for j in(h,-h)],0)

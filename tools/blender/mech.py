@@ -214,18 +214,19 @@ def bake(rays=40,dist=1.1):
       L.append((m,o))
     O[n]=L
   return O
-def save(O,path,var,extra):
+def save(O,path,var,extra,UV={}):
   S=lambda b,w:np.frombuffer(b,'u1').reshape(-1,w).T.tobytes();blob=b'';D={};tot=0
   for n,L in O.items():
     for m in MAT:
       ids={};vs=[];ix=[]
-      for q,o in L:
+      uv=UV.get(n)
+      for j,(q,o) in enumerate(L):
         if q!=m:continue
-        for p,w,t in o:
-          k=(*[round(c*1000) for c in p],*[round(c*127) for c in w],round(t*127))
+        for e,(p,w,t) in enumerate(o):
+          k=(*[round(c*1000) for c in p],*[round(c*127) for c in w],round(t*127),*(uv[j][e] if uv is not None else ()))
           if k not in ids:ids[k]=len(vs);vs.append(k)
           ix.append(ids[k])
       if not ix:continue
       a=np.array(vs,'i4');i=np.array(ix,'i4');big=int(len(vs)>65535);assert abs(a[:,:3]).max()<32767 and not big,n
-      blob+=S(np.diff(a[:,:3],axis=0,prepend=0).astype('<i2').tobytes(),6)+a[:,3:6].astype('i1').T.tobytes()+a[:,6].astype('u1').tobytes()+S(np.diff(i,prepend=0).astype('<i2').tobytes(),2);D.setdefault(n,[]).append([m,len(vs),len(ix)]);tot+=len(ix)//3
+      blob+=S(np.diff(a[:,:3],axis=0,prepend=0).astype('<i2').tobytes(),6)+a[:,3:6].astype('i1').T.tobytes()+a[:,6].astype('u1').tobytes()+(S(a[:,7:9].astype('<u2').tobytes(),4) if uv is not None else b'')+S(np.diff(i,prepend=0).astype('<i2').tobytes(),2);D.setdefault(n,[]).append([m,len(vs),len(ix)]+([1] if uv is not None else []));tot+=len(ix)//3
   c=zlib.compressobj(9,8,-15);z=c.compress(blob)+c.flush();open(path,'w').write(f'window.{var}='+json.dumps({'k':D,'len':len(blob),'z':base64.b64encode(z).decode(),**extra},separators=(',',':'))+';');print('tris',tot,'bytes',len(z)*4//3)
