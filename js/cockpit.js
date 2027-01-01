@@ -102,7 +102,7 @@ K.init = () => {
       // warnings live in the top edge of the glass: dark until they matter
       if (n === 'main') [['warn', '경고', '#ff4a38', -.285], ['caut', '주의', '#ffab47', -.180], ['msl', '미사일', '#ff4a38', .180], ['lift', '부양 중', '#74e39a', .285]].forEach(([id, nm, c, a]) => { const m = new T.Mesh(new T.PlaneGeometry(.056, .0125), new T.MeshBasicMaterial({ transparent: true, map: G.tex(G.canvas(280, 62, (x, w, h) => { x.fillStyle = c; x.beginPath(); x.roundRect(2, 2, w - 4, h - 4, 14); x.fill(); x.fillStyle = '#0a0705'; font(x, 44, 700); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(nm, w / 2, h / 2 + 2, w - 22); })), side: T.DoubleSide })); m.position.set(...at(a, -.075, .004)); m.rotation.set(-.12, -a * wide, 0, 'YXZ'); g.add(m); lights['l_' + id] = m; });
       g.add(q.build(false)); } }
-  G.pano.make(S); G.desk.make(cab); G.berth.make(cab); G.hatch.make(hull); G.trim.make(cab); G.wake.make(cab); K.screens = screens;
+  G.pano.make(S); G.desk.make(cab); G.berth.make(cab); G.hatch.make(hull); G.trim.make(cab); G.track.make(S, cab); G.wake.make(cab); K.screens = screens;
   G.pilot.make(cab, { suit: SUIT, glv: GLV, pad: PAD, dark: RB, frame: CB, mark: OR });
   // identity tag on the right horn: a real pendulum, so it shows the load on the frame
   tag = new T.Group(); tag.position.set(.700, -.330, -.330); { const b = new G.Kit(4); b.cyl(m.steel, .0012, .0012, .07, 0, -.035, 0, 0, 0, 0, 6); b.plate(m.steel, [[-.013, 0], [-.008, .008], [.008, .008], [.013, 0], [.013, -.046], [.008, -.054], [-.008, -.054], [-.013, -.046]], .003, 0, -.078, 0, 0, .3, 0, .0008); tag.add(b.build(false)); const c = new G.Kit(4); c.pipe(m.steel, [[.700, -.330, -.330], [.735, -.318, -.330], [.775, -.350, -.325], [.785, -.450, -.320]], .0028, 20); cab.add(c.build(false)); } cab.add(tag);
@@ -153,7 +153,7 @@ const seatRide = (dt, P) => {
   if (go && !st.go) G.audio.play('servoUp', { gain: .8, rate: .6 }); if (e >= 1 && st.go && !st.lock) { st.lock = true; ov.y -= .12; G.audio.play('switch', { gain: .8, rate: .55 }); } st.go = go;
 };
 const qi = new T.Quaternion(), al = V(0, 0, 0), fw = V(0, 0, 0);
-const link = () => { K.hull.updateMatrixWorld(); K.cab.updateMatrixWorld(); for (const o of K.act) { av.copy(o.h).applyMatrix4(K.hull.matrixWorld); bw.copy(o.c).applyMatrix4(K.cab.matrixWorld); fw.copy(bw).sub(av).normalize(); o.B.position.copy(av); o.Q.position.copy(bw); o.B.quaternion.setFromUnitVectors(UP, fw); o.Q.quaternion.copy(o.B.quaternion); } };
+const link = () => { K.hull.updateMatrixWorld(); K.cab.updateMatrixWorld(); for (const o of K.act) { av.copy(o.h).applyMatrix4(K.hull.matrixWorld); bw.copy(o.c).applyMatrix4(K.cab.matrixWorld); fw.copy(bw).sub(av).normalize(); o.B.position.copy(av); o.Q.position.copy(bw); o.B.quaternion.setFromUnitVectors(UP, fw); o.Q.quaternion.copy(o.B.quaternion); } G.track.link(); };
 /* boarding: the same seat and shell, seen before the machine is alive. o is how far the eye still is from the headrest, ap how far the hatch stands open */
 K.liner = m => m < .08 ? -1 : m < .12 ? -.5 + .5 * (m - .08) / .04 : G.smooth(.12, .27, m);
 K.knock = k => { ov.y -= .10 * k; ov.z += .05 * k; };
