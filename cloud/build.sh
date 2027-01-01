@@ -13,4 +13,5 @@ h=h.replace(a,'<script src="me.js"></script>\n'+a); b="window.THREE = {"; assert
 h=h.replace(b,'await window.CLOUD;\n'+b); open(p,'w').write(h)
 P
 # which commit this is: public, so a deploy can be checked from outside without signing in
-(echo "${WORKERS_CI_COMMIT_SHA:-$(git rev-parse HEAD 2>/dev/null || echo unknown)}") > public/geo/build.txt
+# git first: a build retried from the dashboard puts the branch name in WORKERS_CI_COMMIT_SHA
+(git rev-parse HEAD 2>/dev/null || echo "${WORKERS_CI_COMMIT_SHA:-unknown}") > public/geo/build.txt
