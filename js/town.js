@@ -218,6 +218,8 @@ W.step = (gx, gz, hi) => {
   G.vk.fall(W.slots.values()); W.tris = 0; for (const s of [...W.slots.values()]) { const x = s.bx * B, z = s.by * B, d = gap(x, z, B); if (d > far * 1.25 + 120 || s.c.dead || quick && d > far * 2) { drop(s); if (s.ok) mark(); continue; } if (!s.ok) continue; const px = s.bx * B, pz = s.by * B; if (s.mesh) { s.mesh.position.set(px, 0, pz); s.mesh.castShadow = d < 1000; W.tris += s.mesh.userData.tri; } if (s.sign) { s.sign.position.set(px, 0, pz); s.sign.visible = d < 1250; } s.sub.forEach((u, k) => { if (!u.go) return; const e = gap(x + (k & 3) * B / 4, z + (k >> 2) * B / 4, B / 4); if (u.done && e > det * 1.35) { dropT(u); return; } u.px?.forEach(m => { m.position.set(px, 0, pz); m.castShadow = e < (m.userData.near ? 55 : 90) && !G.city.still(m.userData.k); m.visible = !m.userData.near || e < 165; }); if (u.m) { u.m.position.set(px, 0, pz); u.m.castShadow = e < 70; W.tris += u.m.userData.tri; } }); }
   W.n = W.slots.size;
 };
+/* the fronts and the signs, set up behind the loading screen rather than at the first street */
+W.warm = (G0, g) => { if (!nearT) boot(); if (!M) mats(); for (const m of [M.wall, M.sg]) { const o = new T.Mesh(g, m); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; G0.add(o); } };
 W.idle = () => { if (job) return false; const P = G.player, gx = P.pos.x + K.ox, gz = P.pos.z + K.oz, x = Math.floor(gx / B), y = Math.floor(gz / B), s = W.slots.get(x + '_' + y), c = cellOf(x, y); return !c || !!s && s.ok; };
 
 /* ---------- walls and footing from the true outline ---------- */
