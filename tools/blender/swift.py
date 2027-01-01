@@ -5,7 +5,7 @@ import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import mech;from mech import *
 from swiftmech import ball,hub,gear,boltring,boltring_,bearing,motor
 HIP=1.2;TH=3.45;SN=3.65;SH=(2.85,3.95,.1);UA=2.2;FA=2.35;HEAD=(0,5.2,-.15) # as drawn; lean() below draws the whole machine finer and moves these with it
-PIV={'pelvis.skf':(.92,.62,-.82),'pelvis.sks':(1.78,.55,.05),'pelvis.skb':(.80,.55,.78),'pad.top':(.05,1.18,0),'shin.knee':(0,.05,-.25),'shin.flap':(.80,-.85,.35),'shin.back':(0,-.70,1.02),'foot.toe':(0,-.42,-.72),
+PIV={'pelvis.skf':(.92,.62,-.82),'pelvis.sks':(1.78,.55,.05),'pelvis.skb':(.80,.55,.78),'pad.top':(.05,1.18,0),'shin.knee':(0,.05,-.25),'shin.flap':(.80,-.85,.35),'shin.back':(0,-.70,1.02),'shin.jet':(0,-2.42,.84),'foot.toe':(0,-.42,-.72),
  'wa.tip':(3.87,.02,.35),'wa.slat':(.9,0,-1.55),'nose.fore':(0,.05,-1.3),'head.fin':(.40,.36,.18),'chest.hatch':(0,3.72,-1.62),'farm.fin':(.62,-.55,.30),
  'pad.duct':(0,1.0,0),'nose.jaw':(0,-.30,0),'nose.spine':(0,.0,1.25)}
 def pelvis():
@@ -321,7 +321,7 @@ def strut(n,a,b,r,mir=False):
   for s in((1,-1) if mir else(1,)):tube(n,'T',[(a[0]*s,a[1],a[2]),((a[0]+b[0])/2*s,(a[1]+b[1])/2,(a[2]+b[2])/2),(b[0]*s,b[1],b[2])],r*.9,8,1)
 KEEP=('hilt','palm','fa','th','fa.tip','th.tip')
 DRAFT='DRAFT' in os.environ;FRAME='FRAME' in os.environ
-SUBF={'pelvis.skf':(.05,0,0),'pelvis.sks':(0,0,.05),'pelvis.skb':(0,0,0),'pad.top':(0,0,.32),'shin.knee':(0,0,0),'shin.flap':(0,0,.38),'shin.back':(.55,0,0),'foot.toe':(.25,0,0),'head.fin':(-.55,0,0)}
+SUBF={'pelvis.skf':(.05,0,0),'pelvis.sks':(0,0,.05),'pelvis.skb':(0,0,0),'pad.top':(0,0,.32),'shin.knee':(0,0,0),'shin.flap':(0,0,.38),'shin.back':(.55,0,0),'shin.jet':(.58,0,0),'foot.toe':(.25,0,0),'head.fin':(-.55,0,0)}
 def look(mode,out,cam,res=(1100,1000),lens=50,names=None,samples=24,spot=None):
   if DRAFT:res=(res[0]*2//3,res[1]*2//3);samples=8
   import time;t0=time.time()
@@ -393,7 +393,7 @@ def big(bell,vern):
   K=BIG['chest'];g=globals();s=m(SH,K);g.update(HIP=HIP*1.20,TH=TH*1.0,SN=SN*1.27,SH=tuple(round(c,4) for c in s),UA=UA*1.05,FA=FA*1.05,HEAD=tuple(round(c,4) for c in m(HEAD,K)))
   for D in(HU,FL):
     for n in D:k=K if D is HU and n in('head','pad','uarm','wa','wb','nose') else (1.06,1.04,1.04) if D is HU else (1.08,1.06,1.045);D[n]=(*m(D[n][:3],k),*D[n][3:])
-  y=-.3;HU['thigh']=(HIP,-.3,0,.10,-.20,.17);HU['shin']=(HIP+.66,-.3-TH*.98,-.40,-.08,-.26,.20);HU['foot']=(HIP+1.50,-.35-(TH+SN)*.975,-.06,0,-.38,0);z=FL['thigh'][2];FL['thigh']=(1.10,*FL['thigh'][1:]);FL['shin']=(1.13,FL['shin'][1],z+TH,*FL['shin'][3:]);FL['foot']=(1.13,FL['foot'][1],z+TH+SN*.99,*FL['foot'][3:]);HU['farm']=(SH[0]+.21,SH[1]-UA*.99,-.13,.28,0,.03);HU['palm']=(SH[0]+.28,SH[1]-UA-FA*.96,-.74,-.5,0,0)
+  y=-.3;HU['thigh']=(HIP,-.3,0,.10,-.20,.17);HU['shin']=(HIP+.66,-.3-TH*.98,-.40,-.08,-.26,.20);HU['foot']=(HIP+1.50,-.35-(TH+SN)*.975,-.06,0,-.38,0);z=FL['thigh'][2];FL['thigh']=(1.10,*FL['thigh'][1:]);FL['shin']=(1.13,FL['shin'][1],z+TH,*FL['shin'][3:]);FL['foot']=(1.13,FL['foot'][1]-.55,z+TH+SN*.99,*FL['foot'][3:]);HU['farm']=(SH[0]+.21,SH[1]-UA*.99,-.13,.28,0,.03);HU['palm']=(SH[0]+.28,SH[1]-UA-FA*.96,-.74,-.5,0,0)
 def loose(gap=.03):
   """every separate body of a part must touch something else of it. Lists what hangs in the air"""
   W={}
