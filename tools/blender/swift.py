@@ -10,7 +10,7 @@ PIV={'pelvis.skf':(.92,.62,-.82),'pelvis.sks':(1.78,.55,.05),'pelvis.skb':(.80,.
 def pelvis():
   n='pelvis'
   solid(n,'D',face([(-.72,.95),(.72,.95),(.86,.1),(.42,-.95),(-.42,-.95),(-.86,.1)],-.60,.62),.05)
-  lath(n,'DITTIID',[(.92,.78),(.92,.90),(.84,.95),(.84,1.02),(.92,1.07),(.92,1.20),(.7,1.26)],k=40)
+  lath(n,'DITTIID',[(.56,.78),(.56,.90),(.50,.95),(.50,1.02),(.56,1.07),(.56,1.20),(.4,1.26)],k=40)
   cyl(n,'I',.36,2.9,(0,-.3,0),'x',28);lath(n,'IITTD',[(.46,.52),(.56,.55),(.56,.80),(.50,.84),(.30,.84)],(0,-.3,0),'x',28,mir=True)
   rod(n,(.50,.75,-.52),(1.25,.05,-.50),.075,True);rod(n,(.50,.75,.55),(1.25,.05,.52),.075,True)
   hose(n,[(.35,.9,.60),(.62,.55,.86),(.95,.0,.66),(1.15,-.25,.35)],.075,mir=True)
@@ -126,10 +126,18 @@ def farm():
 def hand():
   n='palm' # the fist points ahead, thumb up; right hand
   lath(n,'IITTID',[(.20,.90),(.30,.86),(.34,.74),(.30,.70),(.30,.52),(.24,.45)],ax='z',k=22);solid(n,'D',[(x,y,z) for x in(-.20,.20) for y,z in((-.50,-.42),(.48,-.46),(.44,.44),(-.40,.48))],.05)
-  solid(n,'B',[(.18,.46,-.40),(.18,-.50,-.36),(.18,-.38,.44),(.18,.42,.40),(.36,.34,-.28),(.36,-.38,-.24),(.33,-.28,.30),(.33,.30,.28)],.04,[((0,.0,0),(0,1,.0),.03)],'AA',ins=[((1,0,0),.07,.03,'C')]);solid(n,'C',[(.10,.50,-.5),(.30,.50,-.5),(.10,-.54,-.46),(.30,-.54,-.46),(.10,.48,-.34),(.34,.46,-.34),(.10,-.5,-.3),(.34,-.5,-.3)],.03)
-  for l,w,nm in((.60,.25,'fa'),(.54,.27,'th')): # links run down -z from their own pin
-    cyl(nm,'I',w*.50,w*1.08,(0,0,0),'x',14,.02);solid(nm,'A',[(x*w*.5,y,z) for x in(-1,1) for y,z in((w*.52,-.10),(w*.48,-l*.86),(-w*.42,-l*.84),(-w*.45,-.08))],.03,ins=[((0,1,0),.045,.02,'C')]);box(nm,'D',(w*.7,w*.7,l*.95),(0,0,-l*.5),b=.02)
-    t=nm+'.tip';cyl(t,'I',w*.47,w*1.02,(0,0,0),'x',14,.02);solid(t,'C',[(x*w*.46,y,z) for x in(-1,1) for y,z in((w*.46,-.08),(w*.40,-l*.62),(w*.06,-l*.88),(-w*.36,-l*.78),(-w*.42,-.06))],.03)
+  solid(n,'C',[(.16,.50,-.44),(.16,-.54,-.40),(.16,-.40,.46),(.16,.44,.42),(.30,.44,-.36),(.30,-.48,-.32),(.28,-.34,.38),(.28,.36,.34)],.03)
+  solid(n,'A',[(.24,.38,-.24),(.24,-.40,-.20),(.24,-.26,.34),(.24,.28,.30),(.395,.26,-.14),(.395,-.28,-.10),(.355,-.16,.24),(.355,.18,.20)],.025,[((0,0,.06),(0,.25,1),.014)],'AA')
+  for i in range(4):y=.39-i*.26;solid(n,'A',[(x,y+e,z) for e in(-.105,.105) for x,z in((.16,-.56),(.30,-.54),(.385,-.40),(.36,-.27),(.2,-.28))],.02) # a guard over every knuckle
+  for l,w,nm in((.60,.25,'fa'),(.54,.27,'th')): # links run down -z from their own pin: a bare core, a plate over its back, a pad under it
+    cyl(nm,'I',w*.44,w*.98,(0,0,0),'x',18,.015);box(nm,'D',(w*.66,w*.62,l*.92),(0,-w*.02,-l*.50),b=.02)
+    for q in(1,-1):cyl(nm,'T',w*.20,.018,(q*w*.50,0,0),'x',12,.004)
+    solid(nm,'A',[(s*x*w,y*w,z) for s in(1,-1) for x,y,z in((.50,.06,-l*.17),(.50,.06,-l*.82),(.50,.30,-l*.13),(.47,.27,-l*.84),(.27,.60,-l*.20),(.24,.52,-l*.80))],.018)
+    solid(nm,'C',[(s*x*w,y*w,z) for s in(1,-1) for x,y,z in((.40,-.20,-l*.20),(.40,-.20,-l*.80),(.30,-.50,-l*.28),(.30,-.46,-l*.74))],.02)
+    t=nm+'.tip';cyl(t,'I',w*.42,w*.94,(0,0,0),'x',18,.015);box(t,'D',(w*.60,w*.56,l*.5),(0,-w*.02,-l*.26),b=.02)
+    for q in(1,-1):cyl(t,'T',w*.18,.016,(q*w*.48,0,0),'x',12,.004)
+    solid(t,'A',[(s*x*w,y*w,z) for s in(1,-1) for x,y,z in((.47,.04,-l*.16),(.44,.02,-l*.56),(.46,.26,-l*.13),(.25,.54,-l*.18),(.21,.42,-l*.54),(.42,.20,-l*.58))],.016)
+    solid(t,'C',[(s*x*w,y*w,z) for s in(1,-1) for x,y,z in((.38,-.42,-l*.18),(.42,.0,-l*.54),(.38,.26,-l*.58),(.30,.14,-l*.86),(.30,-.16,-l*.90),(.34,-.42,-l*.66))],.03)
 def thigh():
   n='thigh';lath(n,'DIITTIIDD',[(.0,-.62),(.38,-.56),(.58,-.36),(.66,-.10),(.66,.10),(.58,.36),(.38,.56),(.0,.62),(0,.63)],k=32);solid(n,'D',ring([(-.3,.48,.50,.48),(-1.8,.46,.50,.48),(-TH+.25,.38,.42,.40)]),.05)
   # big muscle: shell in four cuts, a raised spine, flank plate
@@ -360,7 +368,7 @@ def look(mode,out,cam,res=(1100,1000),lens=50,names=None,samples=24,spot=None):
     k=bpy.data.cameras.new('c');k.lens=lens;o=bpy.data.objects.new('c',k);SC.collection.objects.link(o);f=(V(a)-V(c)).normalized();r=f.cross(V((0,1,0))).normalized();u=r.cross(f);o.matrix_world=Matrix.Translation(c)@Matrix((r,u,-f)).transposed().to_4x4();SC.camera=o;SC.render.filepath=f'{out}{i}.jpg';bpy.ops.render.render(write_still=True)
   print('look',round(time.time()-t0,1))
 # the last say on size: everything is drawn at one size and leaves here broader in the body, a little taller all round
-BIG=dict(pelvis=(1.12,1.05,1.12),chest=(1.14,1.06,1.14),head=(1.05,1.05,1.05),pad=(1.10,1.10,1.10),uarm=(1.10,1.05,1.10),farm=(1.10,1.05,1.10),palm=(1.05,1.05,1.05),thigh=(1.12,1.035,1.12),shin=(1.10,1.035,1.10),foot=(1.08,1.03,1.08),wa=(1.05,1.05,1.05),wb=(1.08,1.08,1.05),nose=(1.10,1.10,1.05))
+BIG=dict(pelvis=(1.22,1.05,1.18),chest=(1.14,1.06,1.14),head=(1.05,1.05,1.05),pad=(1.10,1.10,1.10),uarm=(1.10,1.05,1.10),farm=(1.10,1.05,1.10),palm=(1.05,1.05,1.05),thigh=(1.30,1.035,1.30),shin=(1.32,1.035,1.30),foot=(1.32,1.10,1.28),wa=(1.05,1.05,1.05),wb=(1.08,1.08,1.05),nose=(1.10,1.10,1.05))
 def big(bell,vern):
   m=lambda p,k:tuple(a*b for a,b in zip(p,k))
   for n in N:
@@ -371,10 +379,10 @@ def big(bell,vern):
     for i,(n,x,y,z,a,b,c,r,mir) in enumerate(L):
       k=BIG.get(n.split('.')[0])
       if k:L[i]=(n,*[round(q,3) for q in m((x,y,z),k)],a,b,c,round(r*(k[0]+k[2])/2,3),mir)
-  K=BIG['chest'];g=globals();s=m(SH,K);g.update(HIP=HIP*1.12,TH=TH*1.035,SN=SN*1.035,SH=tuple(round(c,4) for c in s),UA=UA*1.05,FA=FA*1.05,HEAD=tuple(round(c,4) for c in m(HEAD,K)))
+  K=BIG['chest'];g=globals();s=m(SH,K);g.update(HIP=HIP*1.24,TH=TH*1.035,SN=SN*1.035,SH=tuple(round(c,4) for c in s),UA=UA*1.05,FA=FA*1.05,HEAD=tuple(round(c,4) for c in m(HEAD,K)))
   for D in(HU,FL):
     for n in D:k=K if D is HU and n in('head','pad','uarm','wa','wb','nose') else (1.06,1.04,1.04) if D is HU else (1.08,1.06,1.045);D[n]=(*m(D[n][:3],k),*D[n][3:])
-  y=-.3;HU['thigh']=(HIP,-.3,0,.06,0,.06);HU['shin']=(HIP+.20,-.3-TH,-.20,-.06,0,.03);HU['foot']=(HIP+.30,-.35-TH-SN,.05,0,-.05,0);HU['farm']=(SH[0]+.21,SH[1]-UA*.99,-.13,.28,0,.03);HU['palm']=(SH[0]+.28,SH[1]-UA-FA*.96,-.74,-.5,0,0)
+  y=-.3;HU['thigh']=(HIP,-.3,0,.06,0,.06);HU['shin']=(HIP+.20,-.3-TH,-.20,-.06,0,.03);HU['foot']=(HIP+.30,-.35-TH-SN,.05,0,-.05,0);FL['thigh']=(1.18,*FL['thigh'][1:]);FL['shin']=(1.22,*FL['shin'][1:]);FL['foot']=(1.22,*FL['foot'][1:]);HU['farm']=(SH[0]+.21,SH[1]-UA*.99,-.13,.28,0,.03);HU['palm']=(SH[0]+.28,SH[1]-UA-FA*.96,-.74,-.5,0,0)
 def loose(gap=.03):
   """every separate body of a part must touch something else of it. Lists what hangs in the air"""
   W={}
@@ -428,7 +436,7 @@ if __name__=='__main__':
       c=eval(A[3]) if len(A)>3 else [((-5,2,-9),(0,0,0))];look('parts','/tmp/w/p',c,(1000,900),50,want,24,True)
   else:
     import livery;O=bake(56 if A[0]=='w' else 4);own=[n for n in O if n[-1]=='!' and O[n]];UV=livery.unfold(O,own)
-    im=livery.sheet(O,UV,own,int(os.environ.get('SHEET','2048')),('chest','pelvis','head','nose','gun','shield','o_'),('TA-09','SWIFT','NO STEP','09','RESCUE','HI-VOLT','LIFT','GND'));here=os.path.dirname(os.path.abspath(__file__));[i.save(f'/tmp/w/sheet{k}.png') for k,i in enumerate(im) if os.path.isdir('/tmp/w')]
+    im=livery.sheet(O,UV,own,int(os.environ.get('SHEET','3072')),('chest!','chest.hatch','pelvis!','nose','gun','shield','o_'),('TA-09','SWIFT','NO STEP','09','RESCUE','HI-VOLT','LIFT','GND'));here=os.path.dirname(os.path.abspath(__file__));[i.save(f'/tmp/w/sheet{k}.png') for k,i in enumerate(im) if os.path.isdir('/tmp/w')]
     if A[0]=='w':
       livery.write(im,os.path.join(here,'../../js/swiftsheet.js'),'SWIFTSHEET')
       save(O,os.path.join(here,'../../js/swiftpack.js'),'SWIFTPACK',dict(piv=PIV,fl=FL,sub=SUBF,hu={k:[round(c,4) for c in v] for k,v in HU.items()},bell=swiftskin.BELL,vern=swiftskin.VERN,dim=dict(hip=HIP,th=TH,sn=SN,sh=SH,ua=UA,fa=FA,head=HEAD)),{n:np.where(UV[n]<0,65535,np.round(UV[n]*65000)).astype(int).tolist() for n in own})

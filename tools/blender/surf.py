@@ -104,7 +104,7 @@ def nozzle(n,at,d,r,l=None,mir=False,log=True,glow=False):
   for s in((1,-1) if mir else(1,)):
     p=V((at[0]*s,at[1],at[2]));q=V((d[0]*s,d[1],d[2])).normalized();R=q.to_track_quat('Y','X').to_matrix();rot=tuple(R.to_euler('XYZ'));o=V(mech.PIVOT.get(n,(0,0,0)));h=seat(n,p-o,q)
     if h is None:print('no seat',n,at);continue
-    a=tuple(h-q*r*.10)
+    a=tuple(h-q*l*.26)
     lath(n,'DDIITTTKKK',[(r*1.30,-l*.9),(r*1.34,0),(r*1.26,l*.06),(r*1.08,l*.06),(r*.92,-l*.10),(r*1.0,l*.42),(r*.93,l*.43),(r*.74,-l*.15),(r*.45,-l*.5),(0,-l*.55)],a,'y',20,rot=rot)
     if glow:lath(n,'LL',[(r*.34,-l*.44),(r*.30,-l*.40),(0,-l*.38)],a,'y',16,rot=rot)
     if log and s>0:VERN.append((n,*[round(c,3) for c in(*(V(a)+q*l*.25),*q)],r,int(mir)))

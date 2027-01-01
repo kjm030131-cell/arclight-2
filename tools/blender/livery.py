@@ -57,18 +57,18 @@ def sheet(O,UV,keys,R=2048,mid=(),words=()):
     if not ok.any():continue
     y,x=np.nonzero(ok);b=b[y,x,None];c=c[y,x,None];y+=lo[1];x+=lo[0];pos[y,x]=T[j,0]*(1-b-c)+T[j,1]*b+T[j,2]*c;nrm[y,x]=fn[j];own[y,x]=j
   ys,xs=np.nonzero(own>=0);P=pos[ys,xs];Nn=nrm[ys,xs];ow=own[ys,xs];B=body[ow];M=len(P);print('sheet fill',round(M/R/R,2),'texel',round(math.sqrt(A.sum()/2/M)*1000,1),'mm, plates',nc)
-  H=np.zeros(M,'f4');C=np.full(M,.5,'f4');D=np.zeros(M,'f4');order=np.argsort(B,kind='stable');cut=np.searchsorted(B[order],np.arange(nc+1));so=np.argsort(SB,kind='stable');scut=np.searchsorted(SB[so],np.arange(nc+1));area=np.bincount(body,A/2,nc);tx=math.sqrt(A.sum()/2/M);ln=max(.0085,tx*.85);name=[keys[k] for k in KI];first=np.zeros(nc,int);first[body[::-1]]=np.arange(len(body))[::-1];gl=[glyph(w) for w in words];wi=0;tri=glyph('▲') if FONT else None
+  H=np.zeros(M,'f4');C=np.full(M,.5,'f4');D=np.zeros(M,'f4');order=np.argsort(B,kind='stable');cut=np.searchsorted(B[order],np.arange(nc+1));so=np.argsort(SB,kind='stable');scut=np.searchsorted(SB[so],np.arange(nc+1));area=np.bincount(body,A/2,nc);tx=math.sqrt(A.sum()/2/M);ln=max(.0085,tx*.72);name=[keys[k] for k in KI];first=np.zeros(nc,int);first[body[::-1]]=np.arange(len(body))[::-1];gl=[glyph(w) for w in words];wi=0;tri=glyph('▲') if FONT else None
   box_=lambda a,b,w,h,ch:np.maximum(np.maximum(np.abs(a)-w,np.abs(b)-h),(np.abs(a)+np.abs(b)-w-h+ch)*.707)
   for c in range(nc):
     q=order[cut[c]:cut[c+1]];s=so[scut[c]:scut[c+1]]
     if len(q)<40 or len(s)<3:continue
     p=P[q];nn=Nn[q];d=cKDTree(SP[s]).query(p)[0].astype('f4');h=np.zeros(len(q),'f4');col=np.zeros(len(q),'f4');dm=d.max();key=name[first[c]];col+=(rng.random()-.5)*.05
     gr=lambda v,w=ln:np.exp(-(v/w)**2)
-    D[q]+=.55*np.exp(-d/.05)
+    D[q]+=.42*np.exp(-d/.030)
     if area[c]>.25 and dm>.14:
       ins=min(.11,dm*.42);kind=rng.random()
       if kind<.62:h-=.9*gr(d-ins)
-      else:h+=.55*np.clip((d-ins)/.018+.5,0,1);D[q]+=.3*np.exp(-np.abs(d-ins)/.03)
+      else:h+=.55*np.clip((d-ins)/.018+.5,0,1);D[q]+=.3*np.exp(-np.abs(d-ins)/.016)
       # screws along the line, as even as the plate allows
       band=np.nonzero(np.abs(d-ins*.52)<.008)[0]
       ctr=p.mean(0);w_,v_=np.linalg.eigh(np.cov((p-ctr).T)+1e-9*np.eye(3));ax=v_[:,2]
@@ -79,12 +79,12 @@ def sheet(O,UV,keys,R=2048,mid=(),words=()):
           k=tuple((x//step).astype(int));
           if any(((x-g)**2).sum()<step*step for i in(-1,0,1) for j in(-1,0,1) for l in(-1,0,1) for g in cell.get((k[0]+i,k[1]+j,k[2]+l),())):continue
           cell.setdefault(k,[]).append(x);got.append(x)
-        r=cKDTree(np.array(got)).query(p)[0];rr=max(.020,tx*1.5);h-=.75*gr(r-rr,ln*.8);h+=.25*(r<rr*.7);D[q]+=.35*np.exp(-r/.04)
+        r=cKDTree(np.array(got)).query(p)[0];rr=max(.020,tx*1.5);h-=.75*gr(r-rr,ln*.8);h+=.25*(r<rr*.7);D[q]+=.35*np.exp(-r/.022)
       # long plates are made of two or three
       e=(p-ctr)@ax;ex=np.percentile(e,[2,98]);span=ex[1]-ex[0];side=np.cross(nn.mean(0)+1e-6,ax);side/=np.linalg.norm(side)+1e-9;z=(p-ctr)@side
       if span>1.15:
         for k in range(1,int(span/.85)+1):
-          e0=ex[0]+span*(k+rng.uniform(-.12,.12))/(int(span/.85)+1);jog=rng.choice([-1,1])*rng.uniform(.05,.10);z0=rng.uniform(-.3,.3)*np.std(z);f=e-e0-jog*np.clip((z-z0)/.07+.5,0,1);ok=d>ins*1.0;h-=.95*gr(f)*ok;col+=(f>0)*(rng.random()-.5)*.07*ok;D[q]+=.30*np.exp(-np.abs(f)/.035)*ok
+          e0=ex[0]+span*(k+rng.uniform(-.12,.12))/(int(span/.85)+1);jog=rng.choice([-1,1])*rng.uniform(.05,.10);z0=rng.uniform(-.3,.3)*np.std(z);f=e-e0-jog*np.clip((z-z0)/.07+.5,0,1);ok=d>ins*1.0;h-=.95*gr(f)*ok;col+=(f>0)*(rng.random()-.5)*.07*ok;D[q]+=.30*np.exp(-np.abs(f)/.016)*ok
       # hatches: where there is most room, square to the plate
       free=d.copy()
       for k in range(1+int(area[c]>1.2)+int(area[c]>3)+int(area[c]>6)):
@@ -92,7 +92,7 @@ def sheet(O,UV,keys,R=2048,mid=(),words=()):
         if room<.17:break
         o=p[i];nv=nn[i];t=ax-nv*(ax@nv);t/=np.linalg.norm(t)+1e-9;b=np.cross(nv,t);v=p-o;a1=v@t;b1=v@b;on=(np.abs(v@nv)<.10)&((nn@nv)>.72);w=min(.34,room*.66)*rng.uniform(.8,1);hh=w*rng.choice([.42,.55,.7]);ty=rng.random();f=box_(a1,b1,w,hh,hh*.35)
         free=np.where(on,np.minimum(free,np.maximum(0,f-.03)),free);near=f<.02;h=np.where(near&on,h*0,h);col=np.where((f<0)&on,col+(-.10 if ty<.22 else .0),col)
-        h-=.95*gr(f)*on;D[q]+=.4*np.exp(-np.abs(f)/.03)*on
+        h-=.95*gr(f)*on;D[q]+=.4*np.exp(-np.abs(f)/.016)*on
         letters=len(gl) and any(key.startswith(m) for m in mid)
         if ty<.22: # a grille
           g=(f<-.035)&on;h-=g*.9*(.5+.5*np.sign(np.sin(b1/max(.030,tx*2.4)*math.pi)));col=np.where(g,-.16,col)
