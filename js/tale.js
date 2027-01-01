@@ -25,7 +25,7 @@ const COACH = [
   ['guard', () => G.enemies.some(e => e.alive && e.kind === 'mang') && P.hp.core < G.PARTS.core[1] * .8, () => `${kn('guard')} 누르고 있기: 막기. ${kn('boost')} 짧게: 회피`],
   ['flare', () => G.combat.nearest < 420, () => `미사일이 다가오면 ${kn('flare')}로 교란탄을 뿌리세요`],
   ['saber', () => G.enemies.some(e => e.alive && e.kind === 'mang' && e.pos.distanceTo(P.pos) < 90), () => `${kn('melee')}로 광선검을 꺼내고 좌클릭으로 베기`],
-  ['multi', () => ft > 5 && P.darts > 0 && G.enemies.filter(e => e.alive).length > 1, () => '우클릭을 누른 채 적을 훑고 놓으면 다중 미사일'],
+  ['multi', () => ft > 5 && P.darts > 0 && G.enemies.filter(e => e.alive).length > 1, () => `${kn('paint')}를 누른 채 적을 훑고 놓으면 다중 미사일`],
   ['heavy', () => ft > 16, () => `${kn('heavy')}를 누르고 있다가 놓으면 차지샷`],
   ['fix', () => P.landed && !Z.fight && P.kits > 0 && Object.keys(P.hp).some(k => P.hp[k] < G.PARTS[k][1] * .45), () => `땅에 멈춰 서서 ${kn('fix')}를 누르면 응급 수리`]
 ];

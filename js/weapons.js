@@ -13,7 +13,8 @@ const W = G.WEAPONS = {
   rail:    { name: '전자기 레일건', kind: 'rail', price: 9000, text: '쏘는 순간 닿는다. Q를 누르면 조준경처럼 확대된다.', dmg: 250, dt: 1.45, v: 4200, life: .4, w: .34, len: 130, c: [2.4, 3.2, 4.6], sp: 0, n: 1, rec: 3.6, mag: 6, rl: 2.8, snd: 'railG', muz: -11.4, zoom: 26, heavy: .94, bars: [10, 1, 10] },
   plasma:  { name: '플라스마 캐논', kind: 'orb', price: 12000, text: '느리게 날아가는 플라스마 덩어리. 적을 따라 휘고 크게 터진다.', dmg: 170, dt: .8, v: 250, life: 3.6, w: 1.9, len: 3.8, c: VIO, sp: 0, n: 1, rec: 2.4, mag: 7, rl: 2.6, snd: 'plasmaG', muz: -6.8, boom: 18, home: 1.5, bars: [8, 3, 5] }
 };
-for (const k in W) W[k].id = k;
+/* spare magazines on the racks. When they are gone the gun is only weight, until somebody brings more */
+const PK = { beam: 5, rifle: 6, carbine: 5, shotgun: 6, gatling: 2, bazooka: 3, rail: 4, plasma: 4 }; for (const k in W) { W[k].id = k; W[k].pk = PK[k]; }
 
 /* ---------- shapes. Barrel along -z, grip at the origin ---------- */
 const grip = A => A.b('D', [[-.2, .2, .13], [.24, .2, .13], [.36, -.72, .12], [.02, -.78, .12]], { det: 0 }).b('I', [[-.45, .1, .05], [-.45, .16, .05], [-.95, .16, .05], [-.95, -.3, .05], [-.5, -.34, .05], [-.5, -.28, .05]], { det: 0, b: .01 });
@@ -24,28 +25,32 @@ X.wield = (rig, id) => { const fid = rig.frame, h = rig.lefty ? rig.p.handL : ri
 
 /* ---------- carrying two ---------- */
 const P = () => G.player, Q = G.guns = { ids: ['beam', 'rifle'], i: 0, am: [], rl: 0, sw: 0, t: 0, spin: 0, hum: 0, gone: new Set() };
-Q.cur = () => W[Q.ids[Q.i]]; Q.mag = w => Math.round(w.mag * (1 + .12 * (P().upMag || 0))); Q.left = () => Q.am[Q.i];
+Q.cur = () => W[Q.ids[Q.i]]; Q.mag = w => Math.round(w.mag * (1 + .12 * (P().upMag || 0))); Q.left = () => Q.am[Q.i]; Q.res = []; Q.room = w => Q.mag(w) * (w.pk || 5); Q.dry = n => Q.am[n] <= 0 && !(Q.res[n] > 0); Q.CELLS = 6; Q.cells = 6; Q.darts = 24; let quiet = 0, feed = 0, noT = -9;
 Q.fit = (a, b) => { Q.ids = [W[a] ? a : 'beam', W[b] && b !== a ? b : a === 'rifle' ? 'beam' : 'rifle']; Q.i = 0; Q.fill(); show(); };
-Q.fill = () => { Q.am = Q.ids.map(k => Q.mag(W[k])); Q.rl = Q.sw = Q.t = 0; Q.next = null; };
+Q.fill = () => { Q.am = Q.ids.map(k => Q.mag(W[k])); Q.res = Q.ids.map(k => Q.room(W[k])); Q.cells = Q.CELLS; Q.darts = (P()?.F?.darts || 12) * 2; Q.rl = Q.sw = Q.t = 0; Q.next = null; };
 const show = Q.show = () => { const m = P().mech; if (m) { X.wield(m, Q.ids[Q.i]); const g = (m.lefty ? m.p.handL : m.p.handR).getObjectByName('gun'); if (g) g.visible = !Q.gone.has(Q.i); } G.gear?.paint?.(); };
 Q.pick = n => { const p = P(); if (p.boot < 4 || G.duel.only() || !p.alive) return; if (Q.gone.has(n)) return G.hud.alert('팔과 함께 잃어버린 무장입니다'); if (p.saber) { G.sword.draw(false); if (n !== Q.i && !Q.sw) { Q.i = n; Q.rl = 0; show(); G.audio.play('swap', { gain: .6 }); } return; } if (n === Q.i && !Q.sw) return Q.reload(); if (Q.sw) return; Q.next = n; Q.sw = .56; Q.rl = 0; G.audio.play('swap', { gain: .8 }); };
-Q.reload = () => { const w = Q.cur(); if (Q.gone.has(Q.i) || Q.rl > 0 || Q.sw || Q.am[Q.i] >= Q.mag(w)) return; Q.rl = w.rl / (1 + .1 * (P().upMag || 0)); G.audio.play('reload', { gain: .8, rate: 2 / Q.rl }); };
+Q.reload = () => { const w = Q.cur(); if (Q.gone.has(Q.i) || Q.rl > 0 || Q.sw || Q.am[Q.i] >= Q.mag(w)) return; if (!(Q.res[Q.i] > 0)) { if (Q.am[Q.i] <= 0) Q.spent(); return; } Q.rl = w.rl / (1 + .1 * (P().upMag || 0)); G.audio.play('reload', { gain: .8, rate: 2 / Q.rl }); };
+/* nothing left in this one: the other gun if it still has something, and after that there is only the sword */
+Q.spent = () => { const p = P(), o = 1 - Q.i; if (G.time - noT < 1.2) return; noT = G.time; if (Q.ids[o] && !Q.gone.has(o) && !Q.dry(o)) { Q.pick(o); G.hud.alert('탄약 소진. 다른 무장으로 교체'); } else if (!p.saber && G.wreck.hands()) { G.sword.draw(true); G.hud.alert('탄약 소진. 광선검 전환'); G.hud.radio?.('최지우 중위', '남은 탄이 없어요! 검으로 싸우거나 보급을 요청하세요!', 4); } else G.hud.alert('탄약 소진. 보급이 필요합니다'); };
+/* away from the fight the reactor fills the empty packs again, one after the other */
+Q.charge = dt => { const p = P(); quiet = G.enemies.some(e => e.alive) ? 0 : quiet + dt; if (quiet < 7 || (feed -= dt) > 0) return; feed = 4; for (let n = 0; n < Q.ids.length; n++) { const w = W[Q.ids[n]]; if (w) Q.res[n] = Math.min(Q.room(w), (Q.res[n] || 0) + Q.mag(w)); } Q.cells = Math.min(Q.CELLS, Q.cells + 1); Q.darts = Math.min(p.F.darts * 2, Q.darts + 4); };
 /* c: { on, fire, mz, pt, spread, aim } worked out by the machine's own arms step */
 Q.update = (dt, c) => {
-  const p = P(), w = Q.cur(), i = p.inp; Q.t -= dt;
+  const p = P(), w = Q.cur(), i = p.inp; Q.t -= dt; Q.charge(dt);
   if (Q.sw > 0) { const o = Q.sw; Q.sw -= dt; if (o > .28 && Q.sw <= .28) { Q.i = Q.next; show(); } if (Q.sw <= 0) { Q.sw = 0; if (!Q.am[Q.i]) Q.reload(); } }
-  if (Q.rl > 0 && (Q.rl -= dt * (G.desk.power === 2 ? 1.4 : 1)) <= 0) { Q.rl = 0; Q.am[Q.i] = Q.mag(Q.cur()); G.audio.play('ready', { gain: .5, rate: 1.3 }); }
+  if (Q.rl > 0 && (Q.rl -= dt * (G.desk.power === 2 ? 1.4 : 1)) <= 0) { Q.rl = 0; { const n = Math.min(Q.mag(Q.cur()) - Q.am[Q.i], Q.res[Q.i]); Q.am[Q.i] += n; Q.res[Q.i] -= n; } G.audio.play('ready', { gain: .5, rate: 1.3 }); }
   const can = c.on && !Q.gone.has(Q.i) && !Q.sw && Q.rl <= 0 && p.charge < .05, want = can && c.fire; if (w.spin) { Q.spin = G.clamp(Q.spin + (want ? dt / w.spin : -dt / 1.1), 0, 1); if (want && Q.spin < .2 && !Q.hum) { Q.hum = 1; G.audio.play('spinUp', { gain: .7 }); } if (!want) Q.hum = 0; } else Q.spin = 0;
   if (p.mech.spin) p.mech.spin.rotation.z += Q.spin * 34 * dt;
   if (!want || p.lower > .35 || w.spin && Q.spin < .95) return; if (Q.am[Q.i] <= 0) return Q.reload(); if (Q.t > 0) return;
-  Q.t = w.dt; const n = Q.am[Q.i]--; p.recoil = Math.max(p.recoil, w.rec); const d = c.pt.clone().sub(c.mz).normalize(), sp = (c.spread + w.sp) * (1 - .55 * (G.weight.kneel || 0)), k = p.gk || 1, col = p.beamC && w.kind === 'beam' ? p.beamC : w.c;
+  Q.t = w.dt; const n = Q.am[Q.i]--; quiet = 0; p.recoil = Math.max(p.recoil, w.rec); const d = c.pt.clone().sub(c.mz).normalize(), sp = (c.spread + w.sp) * (1 - .55 * (G.weight.kneel || 0)), k = p.gk || 1, col = p.beamC && w.kind === 'beam' ? p.beamC : w.c;
   for (let j = 0; j < w.n; j++) { const v = d.clone(); v.x += R(-sp, sp); v.y += R(-sp, sp); v.z += R(-sp, sp); G.combat.bolt({ p: c.mz.clone(), v: v.normalize().multiplyScalar(w.v), own: true, dmg: w.dmg * k, w: w.w, len: w.len, c: col, life: w.life, kind: w.kind, boom: w.boom, fall: w.fall, home: w.home ? p.target : null, turn: w.home, t: 0 }); }
   G.heft.kick(d, w.rec); G.stats.shots += w.n; const big = w.rec, f = w.kind === 'beam' || w.kind === 'orb' ? col.map(q => q * 1.1) : [5, 3, 1.1]; G.fx.flash(c.mz, .9 + big * .5, f, .05, p.vel); G.fx.muzzle(c.mz, d, w.kind, Math.min(big, 2.6) * (G.view === 'cockpit' ? .75 : 1), p.vel); G.fx.light(c.mz, w.kind === 'beam' ? 0xb0d4ff : w.kind === 'orb' ? 0xc9a0ff : 0xffb870, 120 + 90 * big, 18);
   if (w.kind === 'shell') G.fx.fire.add({ x: c.mz.x - d.x * 5, y: c.mz.y - d.y * 5 + .4, z: c.mz.z - d.z * 5, vx: p.vel.x + d.z * -14 + R(-3, 3), vy: p.vel.y + R(8, 13), vz: p.vel.z + d.x * 14 + R(-3, 3), g: -40, life: .7, s0: .16, s1: .12, a: 1, c: [1.5, .9, .3] });
   if (w.kind === 'rail') { G.fx.beam(2, c.mz, c.pt, .32, [1.4, 2.2, 4], .9); for (let j = 0; j < 14; j++) { const q = c.mz.clone().addScaledVector(d, j * 9); G.fx.fire.add({ x: q.x, y: q.y, z: q.z, vx: R(-3, 3), vy: R(-3, 3), vz: R(-3, 3), life: R(.2, .55), s0: .5, s1: 1.7, a: .5, c: [.7, 1.2, 2.4] }); } }
   if (w.kind === 'rocket') { const b = c.mz.clone().addScaledVector(d, -9); for (let j = 0; j < 7; j++) G.fx.dust(b.x + R(-1, 1), b.y + R(-1, 1), b.z + R(-1, 1), 4, [.2, .19, .18]); }
   p.kick(.1 * big); p.sv -= Math.max(0, big - 1) * .8; p.yr -= .08 * big; if ((big > 1.6 || G.orbit.on) && !p.landed) p.vel.addScaledVector(d, -(G.orbit.on ? big > 1.6 ? 4 : 1.1 : 2.6) * big); G.audio.play(w.snd, { gain: .78, rate: (w.rate || 1) * R(.95, 1.05) }); if (big > 2) G.audio.play('dash', { gain: .3, rate: .7 });
-  if (n <= 1) { G.av?.say('Reloading.', 9); Q.reload(); }
+  if (n <= 1) { if (Q.res[Q.i] > 0) G.av?.say('Reloading.', 9); Q.reload(); }
 };
-Q.busy = () => Q.sw > 0 || Q.rl > 0; Q.label = n => { const w = W[Q.ids[n]]; return { w: Q.gone.has(n) ? { ...w, name: '무장 상실' } : w, n: Q.gone.has(n) ? 0 : Q.am[n], rl: n === Q.i && Q.rl > 0 ? 1 - Q.rl / w.rl : 0, on: n === (Q.sw && Q.next !== null ? Q.next : Q.i) }; };
+Q.busy = () => Q.sw > 0 || Q.rl > 0; Q.label = n => { const w = W[Q.ids[n]]; return { w: Q.gone.has(n) ? { ...w, name: '무장 상실' } : w, n: Q.gone.has(n) ? 0 : Q.am[n], res: Q.gone.has(n) ? 0 : Math.max(0, Q.res[n] || 0), rl: n === Q.i && Q.rl > 0 ? 1 - Q.rl / w.rl : 0, on: n === (Q.sw && Q.next !== null ? Q.next : Q.i) }; };
 })();

@@ -25,7 +25,7 @@ const DEF = [
   { s: 1, a: 1.33, n: '무장', it: [
     { k: 'guard', n: '무장 안전', st: () => D.arm ? '해제됨' : '잠김', on: () => D.arm, col: RED, go: () => { D.master(); } },
     { k: 'key', n: '주무장', st: () => G.guns.cur().name, go: () => { if (live()) G.guns.pick(1 - G.guns.i); } },
-    { k: 'key', n: '재장전', st: () => { const g = G.guns.label(G.guns.i); return g.rl ? '장전 중' : `${g.n}발`; }, col: AMB, on: () => !!G.guns.label(G.guns.i).rl, go: () => { if (live()) G.guns.reload(); } },
+    { k: 'key', n: '재장전', st: () => { const g = G.guns.label(G.guns.i); return g.rl ? '장전 중' : `${g.n}/${g.res}`; }, col: AMB, on: () => !!G.guns.label(G.guns.i).rl, go: () => { if (live()) G.guns.reload(); } },
     { k: 'key', n: '자동 요격', st: () => D.pd ? '켜짐' : '꺼짐', on: () => D.pd, go: () => { D.pd = !D.pd; } },
     { k: 'key', n: '교란탄', st: () => `${P.flares}발`, go: () => { if (live()) P.inp.flare = true; } },
     { k: 'key', n: '보조 무장', st: () => G.arms.OPT[G.arms.id].n ? `${G.arms.n}발` : '없음', go: () => { if (live() && D.safe()) P.inp.opt = true; } },
