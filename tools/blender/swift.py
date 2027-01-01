@@ -6,7 +6,7 @@ import mech;from mech import *
 from swiftmech import ball,hub,gear,boltring,boltring_,bearing,motor
 HIP=1.2;TH=3.45;SN=3.65;SH=(2.85,3.95,.1);UA=2.2;FA=2.35;HEAD=(0,5.2,-.15) # as drawn; lean() below draws the whole machine finer and moves these with it
 PIV={'pelvis.skf':(.92,.62,-.82),'pelvis.sks':(1.78,.55,.05),'pelvis.skb':(.80,.55,.78),'pad.top':(.05,1.18,0),'shin.knee':(0,.05,-.25),'shin.flap':(.80,-.85,.35),'shin.back':(0,-.70,1.02),'foot.toe':(0,-.42,-.72),
- 'wa.tip':(4.3,.02,.35),'wa.slat':(.9,0,-1.55),'nose.fore':(0,.05,-1.3),'head.fin':(.40,.36,.18),'chest.hatch':(0,3.72,-1.62),'farm.fin':(.62,-.55,.30),
+ 'wa.tip':(3.87,.02,.35),'wa.slat':(.9,0,-1.55),'nose.fore':(0,.05,-1.3),'head.fin':(.40,.36,.18),'chest.hatch':(0,3.72,-1.62),'farm.fin':(.62,-.55,.30),
  'pad.duct':(0,1.0,0),'nose.jaw':(0,-.30,0),'nose.spine':(0,.0,1.25)}
 def pelvis():
   n='pelvis'
@@ -94,7 +94,7 @@ def pad():
   # the great pauldron
   solid(n,'A',[(-.28,.72,-.95),(-.28,1.30,-.55),(-.28,1.30,.60),(-.28,.72,1.0),(1.25,1.42,-.80),(1.25,1.42,.85),(2.05,.72,-1.06),(2.05,.72,1.10),(1.98,-.42,-1.02),(1.98,-.42,1.05),(1.60,-1.15,-.72),(1.60,-1.15,.75),(1.15,-.60,-1.02),(1.15,-.60,1.05),(.55,.35,-1.18),(.55,.35,1.2)],.06,[((1.62,0,0),(1,.30,0),.06),((0,-.12,0),(-.22,1,0),.055)],'BABA',hole=[[(.40,-2,-.66),(1.38,-2,-.66),(1.38,.45,-.66),(.40,.45,-.66),(.40,-2,.66),(1.38,-2,.66),(1.38,.45,.66),(.40,.45,.66),(-1,-.5,-.6),(-1,.3,-.6),(-1,-.5,.6),(-1,.3,.6)]],ins=[((0,0,-1),.16,.07,'C',2),((0,0,1),.16,.07,'C',2)])
   solid(n,'C',[(2.02,.48,-.72),(2.02,.48,.76),(1.96,-.62,-.66),(1.96,-.62,.7),(2.24,.34,-.52),(2.24,.34,.56),(2.18,-.44,-.46),(2.18,-.44,.5)],.045,[((0,-.02,0),(0,1,.5),.05)],'CB',ins=[((1,0,0),.11,.05,'K',0)]);lamp(n,(2.25,.22,-.28),(2.25,.22,.32),.09,(1,.1,0))
-  for s in(1,-1):lath(n,'IITTKK',[(.20,-.06),(.20,.04),(.17,.07),(.14,.07),(.10,-.02),(0,-.02)],(1.18,.18,s*1.15),'z',20,rot=(PI if s<0 else 0,0,0));solid(n,'S',[(.62,.90,s*1.06),(1.28,1.05,s*1.02),(1.32,.95,s*1.06),(.60,.80,s*1.12),(.62,.90,s*.9),(1.28,1.05,s*.88),(1.32,.95,s*.9),(.60,.80,s*.95)],.012)
+  for s in(1,-1):solid(n,'S',[(.62,.90,s*1.06),(1.28,1.05,s*1.02),(1.32,.95,s*1.06),(.60,.80,s*1.12),(.62,.90,s*.9),(1.28,1.05,s*.88),(1.32,.95,s*.9),(.60,.80,s*.95)],.012)
   bolts(n,[(.10,.72,-1.03),(1.45,-.62,-.96)],.055);bolts(n,[(2.05,-.25,.88),(2.05,.55,.95),(2.04,.55,-.92)],.05,(1,0,0))
   n='pad.top' # lid over the shoulder jet, hinged at the neck side
   solid(n,'B',[(-.16,.0,-.42),(-.16,.0,.52),(1.05,.16,-.62),(1.05,.16,.70),(1.34,-.05,-.66),(1.34,-.05,.74),(.05,.26,-.28),(.05,.26,.36),(.92,.44,-.36),(.92,.44,.50)],.045,[((.52,0,0),(1,0,.28),.05)],'BA',ins=[((0,1,0),.11,.045,'C')]);cyl(n,'I',.085,.8,(-.12,.0,.04),'z',14);lamp(n,(.98,.33,-.22),(.98,.33,.34),.07,(1,.9,0))
@@ -132,16 +132,16 @@ def hand():
   n='palm' # the fist points ahead, thumb up; right hand
   lath(n,'IITTID',[(.20,.90),(.30,.86),(.34,.74),(.30,.70),(.30,.52),(.24,.45)],ax='z',k=22);solid(n,'D',[(x,y,z) for x in(-.20,.20) for y,z in((-.50,-.42),(.48,-.46),(.44,.44),(-.40,.48))],.05)
   solid(n,'C',[(.16,.50,-.44),(.16,-.54,-.40),(.16,-.40,.46),(.16,.44,.42),(.30,.44,-.36),(.30,-.48,-.32),(.28,-.34,.38),(.28,.36,.34)],.03)
-  solid(n,'A',[(.24,.38,-.24),(.24,-.40,-.20),(.24,-.26,.34),(.24,.28,.30),(.395,.26,-.14),(.395,-.28,-.10),(.355,-.16,.24),(.355,.18,.20)],.025,[((0,0,.06),(0,.25,1),.014)],'AA')
-  for i in range(4):y=.39-i*.26;solid(n,'A',[(x,y+e,z) for e in(-.105,.105) for x,z in((.16,-.56),(.30,-.54),(.385,-.40),(.36,-.27),(.2,-.28))],.02) # a guard over every knuckle
+  solid(n,'C',[(.24,.38,-.24),(.24,-.40,-.20),(.24,-.26,.34),(.24,.28,.30),(.395,.26,-.14),(.395,-.28,-.10),(.355,-.16,.24),(.355,.18,.20)],.025,[((0,0,.06),(0,.25,1),.014)],'AA')
+  for i in range(4):y=.39-i*.26;solid(n,'C',[(x,y+e,z) for e in(-.105,.105) for x,z in((.16,-.56),(.30,-.54),(.385,-.40),(.36,-.27),(.2,-.28))],.02) # a guard over every knuckle
   for l,w,nm in((.60,.25,'fa'),(.54,.27,'th')): # links run down -z from their own pin: a bare core, a plate over its back, a pad under it
     cyl(nm,'I',w*.44,w*.98,(0,0,0),'x',18,.015);box(nm,'D',(w*.66,w*.62,l*.92),(0,-w*.02,-l*.50),b=.02)
     for q in(1,-1):cyl(nm,'T',w*.20,.018,(q*w*.50,0,0),'x',12,.004)
-    solid(nm,'A',[(s*x*w,y*w,z) for s in(1,-1) for x,y,z in((.50,.06,-l*.17),(.50,.06,-l*.82),(.50,.30,-l*.13),(.47,.27,-l*.84),(.27,.60,-l*.20),(.24,.52,-l*.80))],.018)
+    solid(nm,'C',[(s*x*w,y*w,z) for s in(1,-1) for x,y,z in((.50,.06,-l*.17),(.50,.06,-l*.82),(.50,.30,-l*.13),(.47,.27,-l*.84),(.27,.60,-l*.20),(.24,.52,-l*.80))],.018)
     solid(nm,'C',[(s*x*w,y*w,z) for s in(1,-1) for x,y,z in((.40,-.20,-l*.20),(.40,-.20,-l*.80),(.30,-.50,-l*.28),(.30,-.46,-l*.74))],.02)
     t=nm+'.tip';cyl(t,'I',w*.42,w*.94,(0,0,0),'x',18,.015);box(t,'D',(w*.60,w*.56,l*.5),(0,-w*.02,-l*.26),b=.02)
     for q in(1,-1):cyl(t,'T',w*.18,.016,(q*w*.48,0,0),'x',12,.004)
-    solid(t,'A',[(s*x*w,y*w,z) for s in(1,-1) for x,y,z in((.47,.04,-l*.16),(.44,.02,-l*.56),(.46,.26,-l*.13),(.25,.54,-l*.18),(.21,.42,-l*.54),(.42,.20,-l*.58))],.016)
+    solid(t,'C',[(s*x*w,y*w,z) for s in(1,-1) for x,y,z in((.47,.04,-l*.16),(.44,.02,-l*.56),(.46,.26,-l*.13),(.25,.54,-l*.18),(.21,.42,-l*.54),(.42,.20,-l*.58))],.016)
     solid(t,'C',[(s*x*w,y*w,z) for s in(1,-1) for x,y,z in((.38,-.42,-l*.18),(.42,.0,-l*.54),(.38,.26,-l*.58),(.30,.14,-l*.86),(.30,-.16,-l*.90),(.34,-.42,-l*.66))],.03)
 def thigh():
   n='thigh';ball(n,.66,40);solid(n,'D',ring([(-.3,.48,.50,.48),(-1.8,.46,.50,.48),(-TH+.25,.38,.42,.40)]),.05)
@@ -315,7 +315,7 @@ def lean():
     N[n]=[(m,[go(*c) for c in t],k) for m,t,k in T]
   for n in PIV:PIV[n]=tuple(LEAN[n.split('.')[0]](*PIV[n]))
   globals().update(HIP=1.0,SH=(2.16,1+(3.95-1)*.90+.12,.08),UA=UA1,FA=FA1,HEAD=(0,1+4.2*.90+.02,-.12))
-  s=SH;HU.update(head=(*HEAD,0,0,0),pad=(*s,0,0,.06),uarm=(*s,.06,0,.10),farm=(s[0]+.21,s[1]-2.08,-.13,.28,0,.03),palm=(s[0]+.28,s[1]-4.20,-.74,-.5,0,0),thigh=(HIP,-.3,0,.06,0,.06),shin=(1.20,-3.72,-.18,-.06,0,.03),foot=(1.30,-7.35,.05,0,-.05,0),wa=(1.50,3.55,1.15,*stand(*eval(os.environ.get('WA','((.45,-.78,.42),(.10,.40,.90))')))),wb=(1.22,3.30,2.05,1.40,.16,0),nose=(0,2.45,1.95,-1.45,0,0))
+  s=SH;HU.update(head=(*HEAD,0,0,0),pad=(*s,0,0,.06),uarm=(*s,.06,0,.10),farm=(s[0]+.21,s[1]-2.08,-.13,.28,0,.03),palm=(s[0]+.28,s[1]-4.20,-.74,-.5,0,0),thigh=(HIP,-.3,0,.06,0,.06),shin=(1.20,-3.72,-.18,-.06,0,.03),foot=(1.30,-7.35,.05,0,-.05,0),wa=(1.42,3.72,1.25,*stand((.50,-.85,.12),(.62,.27,.73))),wb=(1.20,3.85,1.75,*stand((1,.14,.10),(-.14,-.97,.18))),nose=(0,2.45,1.95,-1.45,0,0))
   FL.update(head=(0,.06,-2.65,-.10,0,0),pad=(1.72,.0,-1.5,-1.50,0,-.22),thigh=(.92,.05,1.35,-1.56,0,0),shin=(.96,.02,4.80,-1.56,0,0),foot=(.96,.0,8.42,-2.95,0,0),wa=(1.06,1.00,-.10,0,0,-.05),wb=(.48,1.12,2.2,.02,0,0),nose=(0,1.28,-3.0,.03,0,0))
 KEEP=('hilt','palm','fa','th','fa.tip','th.tip')
 DRAFT='DRAFT' in os.environ;FRAME='FRAME' in os.environ
@@ -324,11 +324,11 @@ def look(mode,out,cam,res=(1100,1000),lens=50,names=None,samples=24,spot=None):
   if DRAFT:res=(res[0]*2//3,res[1]*2//3);samples=8
   import time;t0=time.time()
   for o in list(SC.objects):bpy.data.objects.remove(o)
-  C={'A':((.66,.66,.65),.15,.28),'B':((.36,.008,.012),.45,.24),'C':((.016,.017,.020),.35,.22),'D':((.045,.052,.062),.5,.6),'I':((.19,.21,.24),.75,.42),'T':((.62,.64,.66),1,.22),'S':((.62,.63,.65),1,.2),'L':((.1,.75,1),0,.3),'K':((.008,.008,.009),.2,.6),'G':((.02,.05,.07),.9,.05),'R':((.5,.03,.015),.2,.4),'H':((.012,.013,.015),0,.55),'O':((.50,.20,.065),1,.30),'Y':((.55,.30,.02),.05,.5),'E':((.05,.10,.16),.05,.5)}
+  C={'A':((.66,.66,.65),.15,.28),'B':((.60,.27,.035),.75,.30),'C':((.016,.017,.020),.35,.22),'D':((.045,.052,.062),.5,.6),'I':((.19,.21,.24),.75,.42),'T':((.62,.64,.66),1,.22),'S':((.62,.63,.65),1,.2),'L':((1,.45,.08),0,.3),'K':((.008,.008,.009),.2,.6),'G':((.02,.05,.07),.9,.05),'R':((.5,.03,.015),.2,.4),'H':((.012,.013,.015),0,.55),'O':((.50,.20,.065),1,.30),'Y':((.55,.30,.02),.05,.5),'E':((.05,.10,.16),.05,.5)}
   MT={}
   for k,(c,me,r) in C.items():
     x=bpy.data.materials.new(k);x.use_nodes=True;t=x.node_tree;b=t.nodes['Principled BSDF'];b.inputs['Metallic'].default_value=me;b.inputs['Roughness'].default_value=r;a=t.nodes.new('ShaderNodeVertexColor');a.layer_name='C';mx=t.nodes.new('ShaderNodeVectorMath');mx.operation='MULTIPLY';mx.inputs[1].default_value=c;t.links.new(a.outputs[0],mx.inputs[0]);t.links.new(mx.outputs[0],b.inputs['Base Color'])
-    if k=='L':b.inputs['Emission Color'].default_value=(*c,1);b.inputs['Emission Strength'].default_value=5
+    if k=='L':b.inputs['Emission Color'].default_value=(*c,1);b.inputs['Emission Strength'].default_value=2.5
     MT[k]=x
   def mesh(n,L):
     P=[];I=[];Q=[];CO=[];mi=[]
@@ -356,7 +356,7 @@ def look(mode,out,cam,res=(1100,1000),lens=50,names=None,samples=24,spot=None):
     M=TR(PK[b])
     if n in PIV:
       M=M@Matrix.Translation(PIV[n]);r=SUBF.get(n) if mode=='flight' else None
-      if n=='wa.tip' and mode!='flight':M=M@Matrix.Rotation(-2.75,4,'Z')
+      if n=='wa.tip' and mode!='flight':M=M@Matrix.Rotation(-.10,4,'Z')
       if n=='nose.jaw' and mode!='flight':M=M@Matrix.Diagonal((1,.20,1,1))
       if n=='nose.spine' and mode!='flight':M=M@Matrix.Translation((0,-.72,-4.6))@Matrix.Diagonal((1,.5,1,1))
       if n=='pad.duct' and mode!='flight':M=M@Matrix.Diagonal((1,.06,1,1))
@@ -364,7 +364,7 @@ def look(mode,out,cam,res=(1100,1000),lens=50,names=None,samples=24,spot=None):
       if r:M=M@TR((0,0,0,*r))
     puto(n,M)
     if b not in('pelvis','chest','head','nose') or n in('pelvis.skf','pelvis.sks','pelvis.skb','head.fin'):puto(n,MX@M)
-  if mode!='flight' and not names:bpy.ops.mesh.primitive_plane_add(size=300,location=(0,-8.35,0),rotation=(PI/2,0,0));g=bpy.data.materials.new('g');g.use_nodes=True;g.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(.16,.17,.18,1);bpy.context.object.data.materials.append(g)
+  if mode!='flight' and not names:bpy.ops.mesh.primitive_plane_add(size=300,location=(0,-.35-TH-SN-1.02,0),rotation=(PI/2,0,0));g=bpy.data.materials.new('g');g.use_nodes=True;g.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(.16,.17,.18,1);bpy.context.object.data.materials.append(g)
   w=bpy.data.worlds.new('w');SC.world=w;w.use_nodes=True;t=w.node_tree;bg=t.nodes['Background'];tc=t.nodes.new('ShaderNodeTexCoord');sp=t.nodes.new('ShaderNodeSeparateXYZ');rp=t.nodes.new('ShaderNodeValToRGB');t.links.new(tc.outputs['Generated'],sp.inputs[0]);ma=t.nodes.new('ShaderNodeMath');ma.operation='MULTIPLY_ADD';ma.inputs[1].default_value=.5;ma.inputs[2].default_value=.5;t.links.new(sp.outputs[1],ma.inputs[0]);t.links.new(ma.outputs[0],rp.inputs[0]);e=rp.color_ramp.elements;e[0].color=(.10,.10,.10,1);e[1].color=(.25,.40,.70,1);q=e.new(.49);q.color=(.20,.20,.20,1);q=e.new(.53);q.color=(.75,.80,.85,1);t.links.new(rp.outputs[0],bg.inputs[0]);bg.inputs[1].default_value=.8
   for d,s,a in(((-.5,-.9,.75),3.6,.03),((.9,-.1,-.6),.8,.3)):
     l=bpy.data.lights.new('s','SUN');l.energy=s;l.angle=a;o=bpy.data.objects.new('s',l);o.rotation_euler=V(d).to_track_quat('-Z','Y').to_euler();SC.collection.objects.link(o)
@@ -373,7 +373,7 @@ def look(mode,out,cam,res=(1100,1000),lens=50,names=None,samples=24,spot=None):
     k=bpy.data.cameras.new('c');k.lens=lens;o=bpy.data.objects.new('c',k);SC.collection.objects.link(o);f=(V(a)-V(c)).normalized();r=f.cross(V((0,1,0))).normalized();u=r.cross(f);o.matrix_world=Matrix.Translation(c)@Matrix((r,u,-f)).transposed().to_4x4();SC.camera=o;SC.render.filepath=f'{out}{i}.jpg';bpy.ops.render.render(write_still=True)
   print('look',round(time.time()-t0,1))
 # the last say on size: everything is drawn at one size and leaves here broader in the body, a little taller all round
-BIG=dict(pelvis=(1.22,1.05,1.18),chest=(1.14,1.06,1.14),head=(1.05,1.05,1.05),pad=(1.10,1.10,1.10),uarm=(1.10,1.05,1.10),farm=(1.10,1.05,1.10),palm=(1.05,1.05,1.05),thigh=(1.30,1.035,1.30),shin=(1.32,1.035,1.30),foot=(1.32,1.10,1.28),wa=(1.05,1.05,1.05),wb=(1.08,1.08,1.05),nose=(1.10,1.10,1.05))
+BIG=dict(pelvis=(1.20,1.0,1.12),chest=(1.14,1.0,1.14),head=(.98,.98,.98),pad=(1.02,1.18,1.12),uarm=(1.04,1.05,1.04),farm=(1.06,1.05,1.06),palm=(.96,.96,.96),thigh=(1.26,1.14,1.24),shin=(1.28,1.15,1.26),foot=(1.16,1.08,1.20),wa=(1.05,1.05,1.05),wb=(1.08,1.08,1.05),nose=(1.05,1.05,1.05))
 def big(bell,vern):
   m=lambda p,k:tuple(a*b for a,b in zip(p,k))
   for n in N:
@@ -384,10 +384,10 @@ def big(bell,vern):
     for i,(n,x,y,z,a,b,c,r,mir) in enumerate(L):
       k=BIG.get(n.split('.')[0])
       if k:L[i]=(n,*[round(q,3) for q in m((x,y,z),k)],a,b,c,round(r*(k[0]+k[2])/2,3),mir)
-  K=BIG['chest'];g=globals();s=m(SH,K);g.update(HIP=HIP*1.24,TH=TH*1.035,SN=SN*1.035,SH=tuple(round(c,4) for c in s),UA=UA*1.05,FA=FA*1.05,HEAD=tuple(round(c,4) for c in m(HEAD,K)))
+  K=BIG['chest'];g=globals();s=m(SH,K);g.update(HIP=HIP*1.20,TH=TH*1.14,SN=SN*1.15,SH=tuple(round(c,4) for c in s),UA=UA*1.05,FA=FA*1.05,HEAD=tuple(round(c,4) for c in m(HEAD,K)))
   for D in(HU,FL):
     for n in D:k=K if D is HU and n in('head','pad','uarm','wa','wb','nose') else (1.06,1.04,1.04) if D is HU else (1.08,1.06,1.045);D[n]=(*m(D[n][:3],k),*D[n][3:])
-  y=-.3;HU['thigh']=(HIP,-.3,0,.06,0,.06);HU['shin']=(HIP+.20,-.3-TH,-.20,-.06,0,.03);HU['foot']=(HIP+.30,-.35-TH-SN,.05,0,-.05,0);FL['thigh']=(1.18,*FL['thigh'][1:]);FL['shin']=(1.22,*FL['shin'][1:]);FL['foot']=(1.22,*FL['foot'][1:]);HU['farm']=(SH[0]+.21,SH[1]-UA*.99,-.13,.28,0,.03);HU['palm']=(SH[0]+.28,SH[1]-UA-FA*.96,-.74,-.5,0,0)
+  y=-.3;HU['thigh']=(HIP,-.3,0,.10,-.12,.10);HU['shin']=(HIP+.40,-.3-TH*.99,-.40,-.08,-.16,.05);HU['foot']=(HIP+.62,-.35-(TH+SN)*.99,-.06,0,-.26,0);z=FL['thigh'][2];FL['thigh']=(1.10,*FL['thigh'][1:]);FL['shin']=(1.13,FL['shin'][1],z+TH,*FL['shin'][3:]);FL['foot']=(1.13,FL['foot'][1],z+TH+SN*.99,*FL['foot'][3:]);HU['farm']=(SH[0]+.21,SH[1]-UA*.99,-.13,.28,0,.03);HU['palm']=(SH[0]+.28,SH[1]-UA-FA*.96,-.74,-.5,0,0)
 def loose(gap=.03):
   """every separate body of a part must touch something else of it. Lists what hangs in the air"""
   W={}
@@ -420,7 +420,7 @@ def loose(gap=.03):
     R=sorted(G.values(),key=lambda a:-sum(len(L[i]) for i in a))
     for a in R[1:]:lo=np.min([bb[i][0] for i in a],0);hi=np.max([bb[i][1] for i in a],0);t0=T[L[a[0]][0]];print('LOOSE',part,t0[0],t0[1],'tris',sum(len(L[i]) for i in a),'at',((lo+hi)/2).round(2),'size',(hi-lo).round(2))
 if __name__=='__main__':
-  A=sys.argv[1:];want=A[2].split(',') if len(A)>2 and A[1]!='human' else None
+  A=sys.argv[1:];want=A[2].split(',') if len(A)>2 and A[1]!='human' and A[2]!='all' else None
   bolts0=mech.bolts;solid0=mech.solid;box0=mech.box;bell0=mech.bell;g=globals();still=lambda f,K=KEEP:(lambda n,*a,**k:f(n,*a,**k) if n in K else None);g.update(bolts=still(bolts0),solid=lambda n,m,*a,**k:solid0(n,m,*a,**k) if n in KEEP or n in('gun','gun2') and m not in 'ABC' else None,box=still(box0),bell=still(bell0),slats=still(mech.slats),lamp=still(mech.lamp)) # of the first drawing only the joints, rams and hoses are used
   for n,f in ALL.items():
     if not want or n in want or n=='hand' and 'palm' in want:f()

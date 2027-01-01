@@ -1,0 +1,8 @@
+// falcon/motion.js : the HALCYON. A boxer between rounds: knees soft, weight on the balls of its feet, never quite still, and a quick, springy step
+(() => { const G = window.G; if (!G.motion) return; const mix = (a, b, w) => a + (b - a) * w, sin = Math.sin, cos = Math.cos;
+const rest = (r, c) => r.rest = mix(r.rest || 0, c.still * (1 - c.bw), Math.min(1, c.dt * 3)), own = c => c.act && !c.air && !c.o.slide ? (1 - c.cw) * (1 - c.bw) : 0, free = (r, c) => c.o.raise || c.o.guard > .01 || r.lefty ? 0 : 1 - Math.max(r.two || 0, r.under || 0);
+G.motion('falcon', { pace: .93, gait: G.walk({ lift: 1.12, bob: 1.35, sink: .10, yaw: 1.3, roll: 1.1, turn: 1.5, toe: 1.15, duty: .58, run: { lift: 1.1, bob: 1.2, turn: 1.25 } }),
+  trunk(r, c) { const p = r.p, q = rest(r, c), b = sin(c.t * 2.1), s = sin(c.t * 1.05), gd = 1 - c.calm; c.my = -q * (.30 + .28 * gd + .06 * b); c.mx = q * .16 * s; c.mz = -q * .10; p.pelvis.rotation.y -= q * (.20 + .12 * gd); p.chest.rotation.y += q * .10; p.chest.rotation.x -= q * (.085 + .012 * b); p.chest.rotation.z -= q * .030 * s; p.head.rotation.x += q * .07; const W = c.wg * own(c); p.chest.rotation.x -= W * .035; p.head.rotation.x += W * .03; },
+  foot(r, i, f, c) { if (c.air) { if (c.act) f.x += (i ? 1 : -1) * .15 * (1 - Math.min(1, c.F)); return; } const sd = i ? 1 : -1, q = r.rest || 0; f.x += sd * q * .44; f.z += q * (i ? .78 : -.62); c.out = q * (i ? .42 : .10); c.knee = q * .22; if (i) { f.y += q * .10; c.toe -= q * .11; } },
+  hand(r, sd, at, c) { const q = (r.rest || 0) * (sd < 0 ? free(r, c) : r.lefty ? 0 : c.calm * .6), b = sin(c.t * 2.1 - .5); if (sd < 0) { at.x += .35 * q; at.y += (1.05 + .07 * b) * q; at.z -= 1.05 * q; } else { at.y += (.30 + .05 * b) * q; at.z -= .25 * q; } } });
+})();

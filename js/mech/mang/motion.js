@@ -1,0 +1,8 @@
+// mang/motion.js : the line machine of Argos. A beast on two legs: head low, knees never straight, arms hanging ahead of it, and a lurching, stalking gait
+(() => { const G = window.G; if (!G.motion) return; const mix = (a, b, w) => a + (b - a) * w, sin = Math.sin, cos = Math.cos;
+const rest = (r, c) => r.rest = mix(r.rest || 0, c.still * (1 - c.bw), Math.min(1, c.dt * 3)), own = c => c.act && !c.air && !c.o.slide ? (1 - c.cw) * (1 - c.bw) : 0, free = (r, c) => c.o.raise || c.o.guard > .01 || r.lefty ? 0 : 1 - Math.max(r.two || 0, r.under || 0);
+G.motion('mang', { pace: 1, tall: .6, gait: G.walk({ lift: 1.25, bob: 1.15, sink: .34, yaw: 1.5, roll: 1.3, turn: 1.3, toe: 1.25, duty: .57, run: { lift: 1.2, sink: .25, turn: 1.3 } }),
+  trunk(r, c) { const p = r.p, q = rest(r, c), gd = 1 - c.calm, b = sin(c.t * 1.5), s = sin(c.t * .6); c.my = -q * (.62 + .12 * gd + .05 * b); c.mz = q * .18; c.mx = q * .18 * s; p.pelvis.rotation.x -= q * .08; p.pelvis.rotation.z -= q * .03 * s; p.chest.rotation.x -= q * (.17 + .02 * b); p.chest.rotation.y += q * .08 * s; p.head.rotation.x += q * .14; p.head.rotation.y -= q * .10 * s; const W = c.wg * own(c); p.chest.rotation.x -= W * .11 * (1 - .5 * c.rn); p.head.rotation.x += W * .10; },
+  foot(r, i, f, c) { if (c.air) { if (c.act) { const h = 1 - Math.min(1, c.F + c.Bk); f.y += .45 * h; f.z += .35 * h; } return; } const sd = i ? 1 : -1, q = r.rest || 0; f.x += sd * q * .40; f.z += q * (i ? .55 : -.45); c.out = q * .24; c.knee = q * .30; },
+  hand(r, sd, at, c) { const q = own(c) * (sd < 0 ? free(r, c) : r.lefty ? 0 : c.calm); at.x += sd * .20 * q; at.z -= .65 * q; at.y += .12 * q; } });
+})();
