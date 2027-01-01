@@ -6,10 +6,10 @@ def turned(p,a,ax):
   x,y,z=p;c,s=math.cos(a),math.sin(a);return V((x,y*c-z*s,y*s+z*c)) if ax=='x' else V((x*c-y*s,x*s+y*c,z))
 # finished size, right side: letter, part with the barrel, pin, part with the rod, pin, joint seen from the first part, from, to, axis, thickness, which way the lugs reach for the bone
 def table(TH,SN,UA,HIP,SH,HEAD):
-  return [('A','thigh',(.25,-2.0,.52),'shin',(.25,-.92,.60),(0,-TH,0),-1.95,0,'x',1.0),('A','thigh',(-.25,-2.0,.52),'shin',(-.25,-.92,.60),(0,-TH,0),-1.95,0,'x',1.0),
-   ('B','shin',(.22,-2.95,.46),'foot',(.20,-.36,.80),(0,-SN,0),-.7,.6,'x',.85),('B','shin',(-.22,-2.95,.46),'foot',(-.20,-.36,.80),(0,-SN,0),-.7,.6,'x',.85),
-   ('C','uarm',(0,-.66,-.44),'farm',(0,-.62,-.46),(0,-UA,0),0,2.2,'x',.80),('D','pelvis',(.52,.46,-.60),'thigh',(-.18,-1.02,-.54),(HIP,-.3,0),-.9,1.3,'x',.90),
-   ('E','chest',(1.02,3.62,.66),'pad',(.10,-.30,.52),tuple(SH),-.35,.9,'z',.62),('F','chest',(.26,3.66,.40),'head',(.16,-.14,.30),tuple(HEAD),-.35,.35,'x',.42)]
+  return [('A','thigh',(.25,-1.72,.46),'shin',(.25,-.92,.60),(0,-TH,0),-1.95,0,'x',1.0),('A','thigh',(-.25,-1.72,.46),'shin',(-.25,-.92,.60),(0,-TH,0),-1.95,0,'x',1.0),
+   ('B','shin',(.22,-3.36,.46),'foot',(.20,-.36,.80),(0,-SN,0),-.9,.8,'x',.85),('B','shin',(-.22,-3.36,.46),'foot',(-.20,-.36,.80),(0,-SN,0),-.9,.8,'x',.85),
+   ('C','uarm',(0,-.98,-.36),'farm',(0,-.72,-.44),(0,-UA,0),0,2.2,'x',.80),('D','pelvis',(.52,.46,-.60),'thigh',(-.18,-1.02,-.54),(HIP,-.3,0),-.9,1.3,'x',.90),
+   ('E','chest',(1.02,3.62,.66),'pad',(.10,-.30,.52),tuple(SH),-.45,1.1,'z',.62),('F','chest',(.26,3.66,.40),'head',(.16,-.14,.30),tuple(HEAD),-.5,.5,'x',.42)]
 def span(A,B,o,lo,hi,ax):
   L=[(turned(B,lo+(hi-lo)*t/48,ax)+V(o)-V(A)).length for t in range(49)];return min(L),max(L)
 def one(c,lo,hi,k):

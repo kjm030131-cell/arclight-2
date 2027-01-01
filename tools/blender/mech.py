@@ -6,9 +6,17 @@ from mathutils.bvhtree import BVHTree
 PI=math.pi;bpy.ops.wm.read_factory_settings(use_empty=True);SC=bpy.context.scene
 PIVOT={};LAYER=[''];MAT='ABCDITSLKGRHOYE';N={};rnd=random.Random(9);FLIP=[False]
 def E3(r):return Euler(r,'XYZ').to_matrix()
+SOFT=[0] # degrees: faces that meet at less than this run into one another like a panel pressed over a buck; 0 keeps every face flat
 def emit(n,bm,soft=None,tone=1,M=None):
   """corners of a finished solid go to its joint. layer m = stuff, k = 0 face 1 milled edge 2 sunk face"""
   lm=bm.faces.layers.int['m'];lk=bm.faces.layers.int['k'];bm.normal_update();out=N.setdefault(n+LAYER[0],[]);tn=tone*(.95+rnd.random()*.10);cs=math.cos(math.radians(soft or 50))
+  cf=math.cos(math.radians(SOFT[0]));ar={f:max(f.calc_area(),1e-6) for f in bm.faces} if SOFT[0] else None
+  def flow(v,f):
+    if not SOFT[0]:return f.normal
+    s=V()
+    for g in v.link_faces:
+      if g is f or g[lk]==f[lk] and g[lm]==f[lm] and g.normal.dot(f.normal)>cf:s+=g.normal*ar[g]
+    return s
   for f in bm.faces:
     k=f[lk];vs=[]
     for v in f.verts:
@@ -16,10 +24,10 @@ def emit(n,bm,soft=None,tone=1,M=None):
         s=V()
         for g in v.link_faces:
           if g.normal.dot(f.normal)>cs:s+=g.normal*max(g.calc_area(),1e-6)
-      elif k!=1:s=f.normal
+      elif k!=1:s=flow(v,f)
       else:
         P=[g for g in v.link_faces if g[lk]!=1 and g.normal.dot(f.normal)>.3]
-        if P:s=max(P,key=lambda g:g.calc_area()).normal
+        if P:s=flow(v,max(P,key=lambda g:g.calc_area()))
         else:
           s=V()
           for g in v.link_faces:s+=g.normal

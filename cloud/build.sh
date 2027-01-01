@@ -6,7 +6,7 @@ rm -rf public .own; mkdir -p public/js/mech/swift .own
 python3 "$B" $SRC public --public; python3 "$B" $SRC .own
 npx esbuild public/js/game.js --minify --legal-comments=none --charset=utf8 --allow-overwrite --outfile=public/js/game.js --log-level=warning
 npx esbuild .own/js/game.js --minify --legal-comments=none --charset=utf8 --outfile=public/js/game-owner.js --log-level=warning
-rm -rf .own; cp -r $SRC/geo $SRC/skin public/; cp $SRC/js/mech/swift/gutpack.js public/js/mech/swift/; cp me.js public/me.js
+rm -rf .own; cp -r $SRC/geo $SRC/skin public/; cp $SRC/js/mech/swift/gutpack.js $SRC/js/mech/swift/sheet.js public/js/mech/swift/; cp me.js public/me.js
 python3 - <<'P'
 p='public/index.html'; h=open(p).read(); a='<script type="module">\n'; assert h.count(a)==1
 h=h.replace(a,'<script src="me.js"></script>\n'+a); b="window.THREE = {"; assert h.count(b)==1

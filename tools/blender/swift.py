@@ -390,7 +390,7 @@ def big(bell,vern):
     for i,(n,x,y,z,a,b,c,r,mir) in enumerate(L):
       k=BIG.get(n.split('.')[0])
       if k:L[i]=(n,*[round(q,3) for q in m((x,y,z),k)],a,b,c,round(r*(k[0]+k[2])/2,3),mir)
-  K=BIG['chest'];g=globals();s=m(SH,K);g.update(HIP=HIP*1.20,TH=TH*1.14,SN=SN*1.15,SH=tuple(round(c,4) for c in s),UA=UA*1.05,FA=FA*1.05,HEAD=tuple(round(c,4) for c in m(HEAD,K)))
+  K=BIG['chest'];g=globals();s=m(SH,K);g.update(HIP=HIP*1.20,TH=TH*1.0,SN=SN*1.27,SH=tuple(round(c,4) for c in s),UA=UA*1.05,FA=FA*1.05,HEAD=tuple(round(c,4) for c in m(HEAD,K)))
   for D in(HU,FL):
     for n in D:k=K if D is HU and n in('head','pad','uarm','wa','wb','nose') else (1.06,1.04,1.04) if D is HU else (1.08,1.06,1.045);D[n]=(*m(D[n][:3],k),*D[n][3:])
   y=-.3;HU['thigh']=(HIP,-.3,0,.10,-.20,.17);HU['shin']=(HIP+.66,-.3-TH*.98,-.40,-.08,-.26,.20);HU['foot']=(HIP+1.50,-.35-(TH+SN)*.975,-.06,0,-.38,0);z=FL['thigh'][2];FL['thigh']=(1.10,*FL['thigh'][1:]);FL['shin']=(1.13,FL['shin'][1],z+TH,*FL['shin'][3:]);FL['foot']=(1.13,FL['foot'][1],z+TH+SN*.99,*FL['foot'][3:]);HU['farm']=(SH[0]+.21,SH[1]-UA*.99,-.13,.28,0,.03);HU['palm']=(SH[0]+.28,SH[1]-UA-FA*.96,-.74,-.5,0,0)
@@ -426,7 +426,7 @@ def loose(gap=.03):
     R=sorted(G.values(),key=lambda a:-sum(len(L[i]) for i in a))
     for a in R[1:]:lo=np.min([bb[i][0] for i in a],0);hi=np.max([bb[i][1] for i in a],0);t0=T[L[a[0]][0]];print('LOOSE',part,t0[0],t0[1],'tris',sum(len(L[i]) for i in a),'at',((lo+hi)/2).round(2),'size',(hi-lo).round(2))
 if __name__=='__main__':
-  A=sys.argv[1:];want=A[2].split(',') if len(A)>2 and A[1]!='human' and A[2]!='all' else None
+  A=sys.argv[1:];want=os.environ['ONLY'].split(',') if 'ONLY' in os.environ else A[2].split(',') if len(A)>2 and A[1]!='human' and A[2]!='all' else None
   bolts0=mech.bolts;solid0=mech.solid;box0=mech.box;bell0=mech.bell;g=globals();still=lambda f,K=KEEP:(lambda n,*a,**k:f(n,*a,**k) if n in K else None);g.update(rod=strut,bolts=still(bolts0),solid=lambda n,m,*a,**k:solid0(n,m,*a,**k) if n in KEEP or n in('gun','gun2') and m not in 'ABC' else None,box=still(box0),bell=still(bell0),slats=still(mech.slats),lamp=still(mech.lamp)) # of the first drawing only the joints, rams and hoses are used
   for n,f in ALL.items():
     if not want or n in want or n=='hand' and 'palm' in want:f()
@@ -442,8 +442,22 @@ if __name__=='__main__':
     if not want or f.__name__ in want:f()
   print({n:len(L) for n,L in N.items()},sum(len(L) for L in N.values()))
   big(swiftskin.BELL,swiftskin.VERN)
-  mech.LAYER[0]='';import swiftram;RAMS=swiftram.build((TH,SN,UA,HIP,SH,HEAD),want);globals()['RAMS']=RAMS
-  if A[0]=='c':loose();sys.exit()
+  mech.LAYER[0]='';import swiftram;RAMS=swiftram.build((TH,SN,UA,HIP,SH,HEAD),want);globals()['RAMS']=RAMS;import swiftclash;swiftclash.tuck(N,PIV,tell=A[0]=='t')
+  if A[0]=='t':sys.exit()
+  if A[0]=='j':import swiftclash;swiftclash.jets(N,PIV,A[1],swiftskin.BELL,swiftskin.VERN);sys.exit()
+  if A[0]=='x':import swiftclash;swiftclash.run(N,PIV,A[1],os.environ['PAIR'].split(',') if 'PAIR' in os.environ else None);sys.exit()
+  if A[0]=='c':
+    if 'SEEK' in os.environ:
+      q=eval(os.environ['SEEK'])
+      for n,T in N.items():
+        o=V(PIV.get(n.rstrip('!?'),(0,0,0)));c={}
+        for m_,t,_ in T:
+          for p in t:
+            w=p[0]+o
+            if all(abs(w[i])>=q[2*i] and abs(w[i])<=q[2*i+1] for i in range(3)):c.setdefault(m_,[]).append(tuple(round(x,2) for x in w))
+        for m_ in c:print('SEEK',n,m_,len(c[m_]),c[m_][:4])
+      sys.exit()
+    loose();sys.exit()
   if A[0]=='b': # how much room the frame takes, slice by slice
     for n,T in N.items():
       if n[-1] in '!?':continue
@@ -454,13 +468,13 @@ if __name__=='__main__':
         if len(q):print(n,'xyz'[a],round(float(t),1),' '.join('xyz'[i]+' %.2f..%.2f'%(q[:,i].min(),q[:,i].max()) for i in o))
     sys.exit()
   if A[0]=='p':
-    if A[1]=='human':look('human','/tmp/w/h',eval(A[2]) if len(A)>2 else [((-10,1.5,-24),(0,-1.2,0)),((11,4,23),(0,-1.2,0))],(900,1100),45)
+    if A[1]=='human':look('human','/tmp/w/h',eval(A[2]) if len(A)>2 else [((-10,1.5,-24),(0,-1.2,0)),((11,4,23),(0,-1.2,0))],(900,1100),float(os.environ.get('LENS',45)),want)
     elif A[1]=='flight':look('flight','/tmp/w/f',eval(A[3]) if len(A)>3 else [((-15,9,-20),(0,0,0)),((14,8,22),(0,0,1)),((0,30,.1),(0,0,0)),((-20,-6,-9),(0,0,0))],(1000,700),45,want if len(A)>3 else None,16)
     else:
       c=eval(A[3]) if len(A)>3 else [((-5,2,-9),(0,0,0))];look('parts','/tmp/w/p',c,(1000,900),50,want,24,True)
   else:
     import livery;O=bake(56 if A[0]=='w' else 4);own=[n for n in O if n[-1]=='!' and O[n]];UV=livery.unfold(O,own)
-    im=livery.sheet(O,UV,own,int(os.environ.get('SHEET','3072')),('chest!','chest.hatch','nose','gun','shield','o_'),(),True);here=os.path.dirname(os.path.abspath(__file__));[i.save(f'/tmp/w/sheet{k}.png') for k,i in enumerate(im) if os.path.isdir('/tmp/w')]
+    ao=livery.shade(O,UV,own,2048);im=livery.sheet(O,UV,own,int(os.environ.get('SHEET','4096')),('chest!','chest.hatch','nose','gun','shield','o_'),(),True,ao);here=os.path.dirname(os.path.abspath(__file__));[i.save(f'/tmp/w/sheet{k}.png') for k,i in enumerate(im) if os.path.isdir('/tmp/w')]
     if A[0]=='w':
       livery.write(im,os.path.join(here,'../../js/mech/swift/sheet.js'),'SWIFTSHEET')
       save({n:L for n,L in O.items() if n[-1]=='?'},os.path.join(here,'../../js/mech/swift/gutpack.js'),'SWIFTGUT',{});O={n:L for n,L in O.items() if n[-1]!='?'}
