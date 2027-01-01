@@ -74,7 +74,7 @@ Z.hud = (x, W, h, txt, k, prj, cx, cy, fp, look) => {
   if (P.boot < 4) return; if (Z.world) G.saga.hud(x, W, h, txt, k, prj, cx, cy, look); if (look || Z.fight || G.saga.seq) return; if (Z.world && (S_card() || G.saga.foe)) return; const Y = 80 * k; txt(place[0], W / 2, Y, 18 * k, '#fff', 'center', 700); if (place[1]) txt(place[1], W / 2, Y + 19 * k, 15 * k, C);
   if (!fp && !G.orbit.on) { if (!G.touch) txt(`해발 ${Math.round(P.pos.y - 8).toLocaleString()} m`, W / 2 + 146 * k, h * .845 + 37 * k, 14 * k, C, 'left'); else txt(`해발 ${Math.round(P.pos.y - 8).toLocaleString()} m`, cx + 214 * k, cy + 122 * k, 16 * k, C, 'center', 700); }
   if (Z.world && P.rush > .05 && !Z.fight && Z.brake) txt('목적지 접근. 자동 감속', low ? W / 2 : cx, by(38, 122), 17 * k, C, 'center', 700); if (Z.cruise) txt(Z.auto ? '자동 비행' : `순항 ${Z.gear + 1}단`, low ? W / 2 : cx, by(38, 122), 17 * k, C, 'center', 700); if (Z.pull && Math.floor(G.time * 6) % 2) txt('지형 접근. 기수를 드세요', cx, cy - 92 * k, 20 * k, '#ff4d3b', 'center', 700);
-  if (Z.dest && !fp) txt(`${Z.dest.n}  ${km(far(Z.dest))} km  ${eta(far(Z.dest))}`, G.touch ? W / 2 : 18, G.touch ? by(60, 144) : 52, 16 * k, A, G.touch ? 'center' : 'left', 700);
+  if (Z.dest && !fp) txt(`${Z.dest.n}  ${km(far(Z.dest))} km  ${eta(far(Z.dest))}`, G.touch ? W / 2 : 22, G.touch ? by(60, 144) : 60, 16 * k, A, G.touch ? 'center' : 'left', 700);
 };
 
 /* ---------- cockpit displays ---------- */
