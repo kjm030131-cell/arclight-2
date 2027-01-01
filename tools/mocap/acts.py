@@ -5,7 +5,7 @@ import bpy,sys,os,json,base64,math,numpy as np
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from bvh import fk
 from mathutils import Matrix,Quaternion,Vector
-SRC,OUT=sys.argv[1],sys.argv[2];PRE=sys.argv[3] if len(sys.argv)>3 else None
+SRC,OUT=(sys.argv[1:3]+['',''])[:2];PRE=sys.argv[3] if len(sys.argv)>3 else None
 HIP=np.array([1.173,-.3,.1]);SH=np.array([2.142,2.48,.151]);TH,SN,UA,FA=2.743,4.303,1.9,2.2;ANK=1.077;LEG=TH+SN;ARM=UA+FA;HEAD=np.array([0,2.862,.151])
 # what touches the ground: [part, point, radius], in the part's own space
 TOUCH=[('chest',(x,y,z),.25) for x in(-1.5,1.5) for y in(.2,2.6) for z in(-1.35,2.0)]+[('pelvis',(x,-.8,z),.3) for x in(-1.1,1.1) for z in(-.9,.9)]+[('head',(0,.9,-.3),.5),('head',(0,.6,.4),.5)]+[(f'shin{s}',(0,0,-.25),.62) for s in'LR']+[(f'farm{s}',(0,0,.1),.5) for s in'LR']+[(f'hand{s}',(0,0,-.3),.45) for s in'LR']+[(f'foot{s}',(0,-ANK,z),0.) for s in'LR' for z in(-1.45,.95)]+[(f'pad{s}',(0,.1,0),.95) for s in'LR']
@@ -143,5 +143,6 @@ def write(C):
                 q=c['q'][p][i];a+=[q.x*30000,q.y*30000,q.z*30000,q.w*30000]
         o[k]=dict(n=c['n'],d=base64.b64encode(np.clip(np.round(a),-32767,32767).astype('<i2').tobytes()).decode())
     s='// actdata.js : falling, getting up, kneeling, being knocked about. Recorded from people (CMU Motion Capture Database, mocap.cs.cmu.edu) or keyed by hand, fitted to the machine in Blender by tools/mocap/acts.py\nwindow.ACTS='+json.dumps(dict(parts=PARTS,**o),separators=(',',':'))+';\n';open(OUT,'w').write(s);print(len(s),{k:c['n'] for k,c in C.items()})
-C=made();write(C)
-if PRE:preview(C,PRE)
+if __name__=='__main__':
+    C=made();write(C)
+    if PRE:preview(C,PRE)

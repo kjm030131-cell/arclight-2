@@ -3,7 +3,7 @@
 (() => {
 const T = window.THREE, G = window.G, X = G.models, C = G.coat = {}, touch = !!(navigator.maxTouchPoints && innerWidth < 1100), V3 = () => new T.Vector3();
 /* regions of a shape: A body, B accent, C black, S bright trim, K lining, D dark iron, I iron, T steel, H hose, L light, G glass, R warning red, O copper and brass, Y and E marked cable */
-const REG = C.REG = 'ABCSKDITHLGROYE', BASE = C.BASE = { A: '#dfe0df', B: '#e0a01c', C: '#141a2a', S: '#c3c9cf', K: '#0d0e10', D: '#1f2329', I: '#4a515a', T: '#c2c9ce', H: '#1b1c1e', O: '#a8683a', Y: '#b98a1e', E: '#33485c', L: '#ffa23a', G: '#05080a', R: '#7a1610' };
+const REG = C.REG = 'ABCSKDITHLGROYE', BASE = C.BASE = { A: '#d3d5d6', B: '#e0a01c', C: '#141a2a', S: '#c3c9cf', K: '#0d0e10', D: '#1f2329', I: '#4a515a', T: '#c2c9ce', H: '#1b1c1e', O: '#a8683a', Y: '#b98a1e', E: '#33485c', L: '#ffa23a', G: '#05080a', R: '#7a1610' };
 /* finish: metal, roughness, clear coat, flake */
 const FIN = C.FIN = { g: [.02, .34, 1, .0], p: [.10, .36, 1, .35], m: [.58, .36, 1, 1], s: [.08, .62, 0, 0], c: [1, .17, 0, 0] }, FN = { A: 'g', B: 'g', C: 'g' }, BARE = { S: [1, .24, 0, 0], K: [.3, .66, 0, 0], D: [.55, .56, 0, 0], I: [.72, .44, 0, 0], T: [1, .22, 0, 0], H: [.05, .62, 0, 0], L: [0, .5, 0, 0], G: [.9, .07, 0, 0], R: [.3, .45, 0, 0], O: [1, .36, 0, 0], Y: [.05, .5, 0, 0], E: [.05, .55, 0, 0] };
 const HEAD = `varying float vR; varying vec2 vT; varying vec3 vL, vM; uniform sampler2D uSheet; uniform vec3 uC[15], uP; uniform vec4 uF[15]; uniform float uOn; uniform sampler2D uFine, uFineN, uGr; uniform float uWear, uPat, uAge; uniform vec4 uSoil;
