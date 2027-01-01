@@ -2,6 +2,7 @@
 # Drawn straight at the finished size: hip 1.0, thigh 3.45, shin 3.65, shoulder (2.36,3.77,.08), upper arm 2.1, forearm 2.2
 # A pearl body, B candy red, C gloss black, S bright trim, L light, K black
 from surf import *
+from swiftmech import turn,boltring
 HF=lambda f,b,o,i,e=7,fe=6,sh=.62,ro=.0:[(-i*.38,-f,fe),(o*.44,-f*1.02,fe),(o,-f*.30+ro,e),(o*.92,b*.62,3.5),(o*.42,b,3.5),(-i*.42,b,3.5),(-i*.92,b*.6,3),(-i,-f*.2,4)] # limb section: a flat front between two creases, a hard line down the outside
 def thigh():
   n='thigh'
@@ -90,7 +91,7 @@ def chest():
     solid(n,'K',[(s*x,y,z) for x,y in((.60,3.05),(1.50,3.12),(1.44,2.66),(.64,2.26)) for z in(-.66,-.50)],0)
     for x0,y0,x1,y1 in((.70,2.98,1.40,3.06),(1.40,3.06,1.34,2.72),(1.34,2.72,.74,2.36),(.74,2.36,.70,2.98)):
       zf=lambda x,y:-1.46+.52*(x-.44)**1.25+.10*abs(y-2.7);solid(n,'C',[(s*x+dx,y+dy,zf(x,y)+dz) for x,y in((x0,y0),(x1,y1)) for dx in(-.022,.022) for dy in(-.022,.022) for dz in(-.03,.55)],.008)
-  for i in range(4):y=2.60+i*.125;box(n,'C',(.78,.028,.34),(1.05,y+.02,-.88),(.42,-.52,.12),.008,True)
+  for i in range(4):y=2.60+i*.125;box(n,'C',(.62,.028,.30),(1.03,y+.02,-.86),(.42,-.52,.12),.008,True)
   for x in(.90,1.16):box(n,'D',(.035,.66,.10),(x,2.72,-.72),None,.006,True)
   # the keel: a prow with a hatch in it. Bright edges only where hands would hold on
   h='chest.hatch';KL=lambda w,f,s,e=6:SY((0,-f,3),(w*.50,-f+.05,4),(w,-s,e),(w*.96,.10,2))
@@ -146,7 +147,7 @@ def pelvis():
   skin(f,'K',F,grow=-.03,ends=False,ease=0);skin(f,'A',F,[v,neg(w)],tone=.62);skin(f,'C',F,[w]);skin(f,'C',F,[neg(v)]);ft=(0,0,-.66),(0,0,1)
   skin(f,'A',F,[neg(u),((0,.50,0),(0,1,0)),((.22,0,0),(-1,0,0)),((1.06,0,0),(1,0,0)),ft],grow=.055,ease=.03);skin(f,'B',F,[u,neg(v),ft,((.22,0,0),(-1,0,0)),((1.08,0,0),(1,0,0))],grow=.040,ease=.025)
   skin(f,'A',F,[((0,-.72,0),(-.50,-1,0)),((0,.30,0),(.15,1,0)),((.40,0,0),(-1,0,0)),((.86,0,0),(1,-.08,0)),ft],grow=.085,ease=.025,tone=.62)
-  solid(f,'D',[(x,y,z) for x in(.30,.92) for y in(.50,.66) for z in(-.80,-.56)],.03);nozzle(f,(.66,-1.02,-1.20),(0,-.15,-1),.07)
+  o=PIVOT[f];solid(f,'D',[(x-o[0],y-o[1],z-o[2]) for x in(.30,1.0) for y in(.50,.66) for z in(-.84,-.60)],.03);nozzle(f,(.66,-1.02,-1.20),(0,-.15,-1),.07)
   # side skirts: a deep box that holds an engine, with a wing of armour on the outside
   f='pelvis.sks';Pd=lambda x0,x1,f,b:[(x0,-f*.84,4),(x1-.16,-f,5),(x1,-f*.42,6),(x1+.02,b*.34,6),(x1-.14,b,5),(x0,b*.84,4)]
   G=[(-2.25,Pd(1.22,1.46,.20,.40)),(-1.62,Pd(1.18,1.72,.44,.70)),(-.66,Pd(1.14,1.88,.66,.82)),(.10,Pd(1.14,1.78,.62,.70)),(.74,Pd(1.16,1.46,.38,.42))]
@@ -272,6 +273,13 @@ def shield():
   strip(n,'L',[(.515,1.3,0),(.545,.3,0),(.52,-.8,0)],.05,(1,0,0),.02)
   for q in(1,-1):strip(n,'S',[(.03,1.7,q*.93),(.02,1.05,q*1.13),(.02,-.2,q*1.0),(.04,-1.9,q*.60)],.02,(.3,0,q),.02);nozzle(n,(-.02,1.6,q*.45),(-1,.3,0),.10,log=False)
   frame(cyl,n,'I',.26,.30,(.0,.1,0),'x',26);frame(solid,n,'D',[(x,y,z) for x in(-.16,.08) for y in(-.7,.8) for z in(-.14,.14)],.03)
+  for y,w in((1.55,.62),(.85,.86),(-.55,.84),(-1.35,.66),(-2.15,.46)):frame(solid,n,'D',[(x,y+e,q*w) for e in(-.05,.05) for x in(-.13,.02) for q in(1,-1)]+[(-.20,y,0)],.02);frame(boltring,n,(-.19,y,0),(-1,0,0),.06,3,.02)
+  for q in(1,-1):frame(tube,n,'H',[(-.16,1.5,q*.30),(-.19,.7,q*.34),(-.17,-.6,q*.34),(-.14,-2.0,q*.20)],.03,6,4);frame(solid,n,'I',[(x,y,q*z) for x,z in((-.20,.06),(-.06,.12)) for y in(-3.0,1.9)],.02)
+  # the mount: a saddle that grips the forearm in two claws, and a pair of rams that hold the plate off it
+  frame(solid,n,'I',[(x,y,z) for x in(-.44,-.30) for y in(-.52,.66) for z in(-.24,.24)],.03);frame(turn,n,'IITTID',[(.10,-.34),(.20,-.32),(.20,-.20),(.16,-.18),(.16,.0),(.20,.02)],(.0,.1,0),(1,0,0),20)
+  for y in(-.36,.50):
+    for q in(1,-1):frame(solid,n,'D',[(x,y+e,q*z) for e in(-.06,.06) for x,z in((-.30,.16),(-.34,.40),(-.80,.48),(-.84,.38),(-.46,.28))],.02);frame(rod,n,(-.40,y,q*.12),(-.06,y*1.25,q*.10),.032)
+  frame(boltring,n,(-.30,.07,0),(1,0,0),.20,8,.02)
 def stores():
   # hung on the left hip, working end ahead: a sleek pod of its own for each
   P=lambda w,h:GS(w,-h,h)

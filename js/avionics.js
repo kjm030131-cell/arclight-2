@@ -49,7 +49,7 @@ A.update = dt => {
 A.bootVoice = n => A.say(['', 'Reactor online.', 'Hydraulics online.', 'Displays online. Welcome back, pilot.', 'Weapons online. All systems nominal.'][n], 0, true);
 
 A.count = COUNT; A.zm = 0; A.zoom = d => { const o = [3, 0, 1, 2], i = cl(o.indexOf(A.zm) + d, 0, 3); A.zm = o[i]; G.hud.alert('표적 카메라 ' + ['기본 배율', '2배', '4배', '넓게'][A.zm]); };
-K.mode = () => P.mel >= 0 ? '베기' : P.stun > 0 ? '충격 흡수' : P.form > 0 && P.form < 1 ? '변형 중' : P.formOn ? '고속 형태' : P.guard > .5 ? '방어' : P.saber ? '근접전' : P.slide ? '활주' : P.landed ? (Math.abs(P.stride) > .1 ? '걷기' : '정지') : P.rush > .05 ? '초고속 비행' : G.skiff.on ? '탑승 비행' : P.boosting ? '급가속' : P.vel.y > 4 ? '상승' : '공중 정지';
+K.mode = () => P.mel >= 0 ? '베기' : P.stun > 0 ? '충격 흡수' : P.form > 0 && P.form < 1 ? '변형 중' : P.whl && P.landed ? '지상 활주' : P.formOn ? '고속 형태' : P.guard > .5 ? '방어' : P.saber ? '근접전' : P.slide ? '활주' : P.landed ? (Math.abs(P.stride) > .1 ? '걷기' : '정지') : P.rush > .05 ? '초고속 비행' : G.skiff.on ? '탑승 비행' : P.boosting ? '급가속' : P.vel.y > 4 ? '상승' : '공중 정지';
 
 /* ---------- start-up ---------- */
 /* ---------- main display: engine figures, tactical picture, warning receiver, power split ---------- */

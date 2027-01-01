@@ -3,6 +3,7 @@
 # sided parts are built for the right (+x) and mirrored in the game. 'part.sub' is a piece that moves on its own; PIV holds where it is hinged
 import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import mech;from mech import *
+from swiftmech import ball,hub,gear,boltring,boltring_,bearing,motor
 HIP=1.2;TH=3.45;SN=3.65;SH=(2.85,3.95,.1);UA=2.2;FA=2.35;HEAD=(0,5.2,-.15) # as drawn; lean() below draws the whole machine finer and moves these with it
 PIV={'pelvis.skf':(.92,.62,-.82),'pelvis.sks':(1.78,.55,.05),'pelvis.skb':(.80,.55,.78),'pad.top':(.05,1.18,0),'shin.knee':(0,.05,-.25),'shin.flap':(.80,-.85,.35),'shin.back':(0,-.70,1.02),'foot.toe':(0,-.42,-.72),
  'wa.tip':(4.3,.02,.35),'wa.slat':(.9,0,-1.55),'nose.fore':(0,.05,-1.3),'head.fin':(.40,.36,.18),'chest.hatch':(0,3.72,-1.62),'farm.fin':(.62,-.55,.30),
@@ -69,6 +70,10 @@ def chest():
   # back: engine block, two bells under it, sockets for the wings
   solid(n,'D',side([(.80,4.30,1.20),(1.35,4.25,1.10),(1.62,3.6,1.0),(1.60,2.5,.95),(1.15,2.0,.9),(.7,2.0,1.0)]),.06);solid(n,'B',[(.50,4.42,.95),(1.52,4.36,.80),(1.74,3.50,1.10),(1.45,2.45,1.05),(.50,2.3,1.2),(.50,4.30,1.45),(1.30,4.25,1.35),(1.48,3.5,1.55),(1.25,2.55,1.45),(.50,2.45,1.55)],.05,[((0,3.35,0),(.2,1,0),.055)],'BA',mir=True,ins=[((.1,0,1),.13,.06,'C',1)])
   bell(n,(.78,1.95,1.50),(1.02,0,0),.46,.9,True);hose(n,[(.25,2.3,1.5),(.35,2.0,1.45),(.55,2.05,1.2)],.07,mir=True)
+  mech.LAYER[0]='?'
+  for x,y,z,r,h in((1.0,3.86,1.35,.44,.55),(.95,2.78,1.45,.34,.50)):gear(n,(x,y,z+.17),(0,0,1),r*1.07,.07,34,'O',.8,True);boltring(n,(x,y,z+h-.14),(0,0,1),r*.77,10,.026,0,True);bearing(n,(x,y,z+h),(0,0,1),r*.66,.10,14,True);[boltring_(n,(q*x,y,z+.07),(0,0,1),r,12,.022) for q in(1,-1)]
+  for q in(1,-1):gear(n,(q*2.10,SH[1],SH[2]),(1,0,0),.72,.07,48,'O',.85);boltring(n,(q*2.34,SH[1],SH[2]),(q,0,0),.52,14,.03);bearing(n,(q*2.40,SH[1],SH[2]),(q,0,0),.42,.10,16);[boltring_(n,(q*x,SH[1],SH[2]),(1,0,0),.50,14,.026) for x in(1.45,1.72,1.95)]
+  mech.LAYER[0]=''
   lath(n,'IITTID',[(.44,0),(.44,.22),(.38,.26),(.38,.40),(.30,.42),(.30,.55)],(1.0,3.86,1.35),'z',28,mir=True);lath(n,'IITTID',[(.34,0),(.34,.22),(.30,.26),(.30,.38),(.22,.40),(.22,.5)],(.95,2.78,1.45),'z',24,mir=True)
 def head():
   n='head';lath(n,'IID',[(.30,-.55),(.30,-.25),(.36,-.2),(.36,-.05)],k=22);solid(n,'D',ring([(-.38,.34,.40,.42),(.10,.44,.50,.50),(.40,.34,.36,.44)]),.03)
@@ -85,7 +90,7 @@ def head():
   n='head.fin' # swept blades, flat to the skull in flight
   solid(n,'A',[(-.03,-.10,-.24),(.05,-.10,-.24),(-.03,.14,-.16),(.06,.12,-.14),(.10,.86,1.30),(.13,.84,1.32),(.04,.50,.70),(.02,-.06,.46),(.07,-.06,.44),(.14,.62,1.25)],.014,[((0,0,.62),(0,.35,1),.025)],'AB');cyl(n,'I',.10,.12,(.03,0,0),'x',18)
 def pad():
-  n='pad';lath(n,'IITTIIDD',[(.0,-.60),(.34,-.52),(.50,-.34),(.56,-.10),(.56,.10),(.50,.34),(.34,.52),(.0,.60)],k=30);cyl(n,'D',.30,1.3,(.30,0,0),'x',20);solid(n,'D',[(.0,.20,-.72),(.0,.95,-.72),(1.2,.9,-.72),(1.35,-.2,-.72),(.0,.20,.72),(.0,.95,.72),(1.2,.9,.72),(1.35,-.2,.72)],.05)
+  n='pad';ball(n,.56,34);cyl(n,'D',.30,1.3,(.30,0,0),'x',20);solid(n,'D',[(.0,.20,-.72),(.0,.95,-.72),(1.2,.9,-.72),(1.35,-.2,-.72),(.0,.20,.72),(.0,.95,.72),(1.2,.9,.72),(1.35,-.2,.72)],.05)
   # the great pauldron
   solid(n,'A',[(-.28,.72,-.95),(-.28,1.30,-.55),(-.28,1.30,.60),(-.28,.72,1.0),(1.25,1.42,-.80),(1.25,1.42,.85),(2.05,.72,-1.06),(2.05,.72,1.10),(1.98,-.42,-1.02),(1.98,-.42,1.05),(1.60,-1.15,-.72),(1.60,-1.15,.75),(1.15,-.60,-1.02),(1.15,-.60,1.05),(.55,.35,-1.18),(.55,.35,1.2)],.06,[((1.62,0,0),(1,.30,0),.06),((0,-.12,0),(-.22,1,0),.055)],'BABA',hole=[[(.40,-2,-.66),(1.38,-2,-.66),(1.38,.45,-.66),(.40,.45,-.66),(.40,-2,.66),(1.38,-2,.66),(1.38,.45,.66),(.40,.45,.66),(-1,-.5,-.6),(-1,.3,-.6),(-1,-.5,.6),(-1,.3,.6)]],ins=[((0,0,-1),.16,.07,'C',2),((0,0,1),.16,.07,'C',2)])
   solid(n,'C',[(2.02,.48,-.72),(2.02,.48,.76),(1.96,-.62,-.66),(1.96,-.62,.7),(2.24,.34,-.52),(2.24,.34,.56),(2.18,-.44,-.46),(2.18,-.44,.5)],.045,[((0,-.02,0),(0,1,.5),.05)],'CB',ins=[((1,0,0),.11,.05,'K',0)]);lamp(n,(2.25,.22,-.28),(2.25,.22,.32),.09,(1,.1,0))
@@ -139,7 +144,7 @@ def hand():
     solid(t,'A',[(s*x*w,y*w,z) for s in(1,-1) for x,y,z in((.47,.04,-l*.16),(.44,.02,-l*.56),(.46,.26,-l*.13),(.25,.54,-l*.18),(.21,.42,-l*.54),(.42,.20,-l*.58))],.016)
     solid(t,'C',[(s*x*w,y*w,z) for s in(1,-1) for x,y,z in((.38,-.42,-l*.18),(.42,.0,-l*.54),(.38,.26,-l*.58),(.30,.14,-l*.86),(.30,-.16,-l*.90),(.34,-.42,-l*.66))],.03)
 def thigh():
-  n='thigh';lath(n,'DIITTIIDD',[(.0,-.62),(.38,-.56),(.58,-.36),(.66,-.10),(.66,.10),(.58,.36),(.38,.56),(.0,.62),(0,.63)],k=32);solid(n,'D',ring([(-.3,.48,.50,.48),(-1.8,.46,.50,.48),(-TH+.25,.38,.42,.40)]),.05)
+  n='thigh';ball(n,.66,40);solid(n,'D',ring([(-.3,.48,.50,.48),(-1.8,.46,.50,.48),(-TH+.25,.38,.42,.40)]),.05)
   # big muscle: shell in four cuts, a raised spine, flank plate
   solid(n,'A',ring([(-.28,.60,.62,.58),(-.72,.84,.90,.78),(-1.62,.90,1.0,.84),(-2.42,.72,.84,.66),(-2.78,.58,.66,.52)],.50),.06,[((0,-.92,0),(.22,1,-.25),.055),((0,-2.28,0),(0,1,-.35),.055),((0,0,.22),(0,0,1),.05)],'BBACACA',ins=[((1,0,0),.14,.06,None),((0,0,1),.15,.06,'K')])
   solid(n,'A',[(-.24,-.62,-.86),(.24,-.62,-.86),(.34,-1.25,-.94),(-.34,-1.25,-.94),(.20,-2.35,-.84),(-.20,-2.35,-.84),(-.14,-.74,-1.0),(.14,-.74,-1.0),(.18,-1.25,-1.16),(-.18,-1.25,-1.16),(.10,-2.2,-.98),(-.10,-2.2,-.98)],.04,[((0,-1.38,0),(0,1,.3),.045)],'BA',ins=[((0,0,-1),.07,.03,None,1)])
@@ -296,7 +301,7 @@ OWN={'pelvis.skf':f_skf,'pelvis.sks':f_sks,'pelvis.skb':f_skb,'pad.duct':lambda 
 def lean():
   """carry every corner, and turn its normal with the skin"""
   for n,T in N.items():
-    b=n.split('.')[0];f=LEAN.get(b)
+    b=n.rstrip('!?').split('.')[0];f=LEAN.get(b)
     if not f:continue
     if n in OWN:g=OWN[n];W=lambda p,g=g:V(g(*p))
     elif n in PIV:o=V(PIV[n]);a=V(f(*o));W=lambda p,f=f,o=o,a=a:V(f(*(p+o)))-a
@@ -319,7 +324,7 @@ def look(mode,out,cam,res=(1100,1000),lens=50,names=None,samples=24,spot=None):
   if DRAFT:res=(res[0]*2//3,res[1]*2//3);samples=8
   import time;t0=time.time()
   for o in list(SC.objects):bpy.data.objects.remove(o)
-  C={'A':((.66,.66,.65),.15,.28),'B':((.36,.008,.012),.45,.24),'C':((.016,.017,.020),.35,.22),'D':((.018,.020,.022),.5,.6),'I':((.06,.065,.07),.75,.42),'T':((.62,.64,.66),1,.22),'S':((.62,.63,.65),1,.2),'L':((.1,.75,1),0,.3),'K':((.008,.008,.009),.2,.6),'G':((.02,.05,.07),.9,.05),'R':((.5,.03,.015),.2,.4),'H':((.02,.02,.021),0,.7)}
+  C={'A':((.66,.66,.65),.15,.28),'B':((.36,.008,.012),.45,.24),'C':((.016,.017,.020),.35,.22),'D':((.045,.052,.062),.5,.6),'I':((.19,.21,.24),.75,.42),'T':((.62,.64,.66),1,.22),'S':((.62,.63,.65),1,.2),'L':((.1,.75,1),0,.3),'K':((.008,.008,.009),.2,.6),'G':((.02,.05,.07),.9,.05),'R':((.5,.03,.015),.2,.4),'H':((.012,.013,.015),0,.55),'O':((.50,.20,.065),1,.30),'Y':((.55,.30,.02),.05,.5),'E':((.05,.10,.16),.05,.5)}
   MT={}
   for k,(c,me,r) in C.items():
     x=bpy.data.materials.new(k);x.use_nodes=True;t=x.node_tree;b=t.nodes['Principled BSDF'];b.inputs['Metallic'].default_value=me;b.inputs['Roughness'].default_value=r;a=t.nodes.new('ShaderNodeVertexColor');a.layer_name='C';mx=t.nodes.new('ShaderNodeVectorMath');mx.operation='MULTIPLY';mx.inputs[1].default_value=c;t.links.new(a.outputs[0],mx.inputs[0]);t.links.new(mx.outputs[0],b.inputs['Base Color'])
@@ -336,8 +341,8 @@ def look(mode,out,cam,res=(1100,1000),lens=50,names=None,samples=24,spot=None):
   def puto(n,M):o=bpy.data.objects.new(key,ME[key]);o.matrix_world=M;SC.collection.objects.link(o)
   MX=Matrix.Scale(-1,4,(1,0,0))
   for n in ME:
-    key=n;n=n.rstrip('!');b=n.split('.')[0]
-    if names and b not in names or FRAME and key[-1]=='!':continue
+    key=n;n=n.rstrip('!?');b=n.split('.')[0]
+    if names and b not in names or FRAME and key[-1]=='!' or not FRAME and key[-1]=='?':continue
     if n in('fa','th','fa.tip','th.tip'):
       b0=TR(PK['palm'])
       for i in range(4 if n[0]=='f' else 1):
@@ -372,7 +377,7 @@ BIG=dict(pelvis=(1.22,1.05,1.18),chest=(1.14,1.06,1.14),head=(1.05,1.05,1.05),pa
 def big(bell,vern):
   m=lambda p,k:tuple(a*b for a,b in zip(p,k))
   for n in N:
-    k=BIG.get(n.rstrip('!').split('.')[0].rstrip('2') if not n.startswith('gun') else n)
+    k=BIG.get(n.rstrip('!?').split('.')[0].rstrip('2') if not n.startswith('gun') else n)
     if k:i=V([1/c for c in k]);N[n]=[(q,[(V(m(p,k)),V(m(w,i)).normalized()) for p,w in t],c) for q,t,c in N[n]]
   for n in PIV:PIV[n]=m(PIV[n],BIG.get(n.split('.')[0],(1,1,1)))
   for L in(bell,vern):
@@ -387,7 +392,7 @@ def loose(gap=.03):
   """every separate body of a part must touch something else of it. Lists what hangs in the air"""
   W={}
   for n,T in N.items():
-    k=n.rstrip('!');alt=k.endswith('2') and k!='gun2';b=k.rstrip('2') if alt else k;o=V(PIV.get(b,(0,0,0)));W.setdefault(b.split('.')[0]+('2' if alt else ''),[]).extend([(n,m,[q[0]+o for q in t]) for m,t,_ in T])
+    k=n.rstrip('!?');alt=k.endswith('2') and k!='gun2';b=k.rstrip('2') if alt else k;o=V(PIV.get(b,(0,0,0)));W.setdefault(b.split('.')[0]+('2' if alt else ''),[]).extend([(n,m,[q[0]+o for q in t]) for m,t,_ in T])
   for part,T in W.items():
     P={};F=[]
     def f(x):
@@ -420,9 +425,11 @@ if __name__=='__main__':
   for n,f in ALL.items():
     if not want or n in want or n=='hand' and 'palm' in want:f()
   for n in N:N[n]=[t for t in N[n] if t[0] not in 'ABCSLKGR'] if n not in KEEP+('gun','gun2') else N[n] # the frame stays, the old armour goes
-  lean();mech.PIVOT.update(PIV);import swiftskin,swiftframe
-  for f in swiftframe.ALL:
-    if not want or f.__name__ in want:f()
+  lean();mech.PIVOT.update(PIV);import swiftskin,swiftframe,swiftgut,swiftgear
+  for L_,F_ in(('',swiftframe.ALL),('?',swiftgut.ALL),('',swiftgear.ALL)): # '?' the small machinery: only looked at when the armour is off
+    mech.LAYER[0]=L_
+    for f in F_:
+      if not want or f.__name__ in want:f()
   mech.LAYER[0]='!' # from here on it is armour: a layer of its own, that can be taken off
   for f in swiftskin.ALL+swiftskin.ARMS:
     if not want or f.__name__ in want:f()
@@ -439,4 +446,5 @@ if __name__=='__main__':
     im=livery.sheet(O,UV,own,int(os.environ.get('SHEET','3072')),('chest!','chest.hatch','pelvis!','nose','gun','shield','o_'),('TA-09','SWIFT','NO STEP','09','RESCUE','HI-VOLT','LIFT','GND'));here=os.path.dirname(os.path.abspath(__file__));[i.save(f'/tmp/w/sheet{k}.png') for k,i in enumerate(im) if os.path.isdir('/tmp/w')]
     if A[0]=='w':
       livery.write(im,os.path.join(here,'../../js/swiftsheet.js'),'SWIFTSHEET')
+      save({n:L for n,L in O.items() if n[-1]=='?'},os.path.join(here,'../../js/swiftgutpack.js'),'SWIFTGUT',{});O={n:L for n,L in O.items() if n[-1]!='?'}
       save(O,os.path.join(here,'../../js/swiftpack.js'),'SWIFTPACK',dict(piv=PIV,fl=FL,sub=SUBF,hu={k:[round(c,4) for c in v] for k,v in HU.items()},bell=swiftskin.BELL,vern=swiftskin.VERN,dim=dict(hip=HIP,th=TH,sn=SN,sh=SH,ua=UA,fa=FA,head=HEAD)),{n:np.where(UV[n]<0,65535,np.round(UV[n]*65000)).astype(int).tolist() for n in own})

@@ -2,11 +2,11 @@
 // on it: chipped edges, hairline scratches down to the metal, soot, dust that settles on what faces the sky. Colour and finish of every region can be changed in the garage
 (() => {
 const T = window.THREE, G = window.G, X = G.models, C = G.coat = {}, touch = !!(navigator.maxTouchPoints && innerWidth < 1100), V3 = () => new T.Vector3();
-/* regions of a shape: A body, B accent, C black, S bright trim, K lining, D dark iron, I iron, T steel, H hose, L light, G glass, R warning red */
-const REG = C.REG = 'ABCSKDITHLGR', BASE = C.BASE = { A: '#d2d0c8', B: '#a80b16', C: '#0b0c0f', S: '#c3c9cf', K: '#0d0e10', D: '#31373e', I: '#6b747d', T: '#c2c9ce', H: '#5a2810', L: '#4fd2ff', G: '#05080a', R: '#7a1610' };
+/* regions of a shape: A body, B accent, C black, S bright trim, K lining, D dark iron, I iron, T steel, H hose, L light, G glass, R warning red, O copper and brass, Y and E marked cable */
+const REG = C.REG = 'ABCSKDITHLGROYE', BASE = C.BASE = { A: '#d2d0c8', B: '#a80b16', C: '#0b0c0f', S: '#c3c9cf', K: '#0d0e10', D: '#31373e', I: '#6b747d', T: '#c2c9ce', H: '#1b1c1e', O: '#a8683a', Y: '#b98a1e', E: '#33485c', L: '#4fd2ff', G: '#05080a', R: '#7a1610' };
 /* finish: metal, roughness, clear coat, flake */
-const FIN = C.FIN = { g: [.02, .34, 1, .0], p: [.10, .36, 1, .35], m: [.58, .36, 1, 1], s: [.08, .62, 0, 0], c: [1, .17, 0, 0] }, FN = { A: 'p', B: 'm', C: 'g' }, BARE = { S: [1, .24, 0, 0], K: [.3, .66, 0, 0], D: [.55, .56, 0, 0], I: [.72, .44, 0, 0], T: [1, .22, 0, 0], H: [.05, .62, 0, 0], L: [0, .5, 0, 0], G: [.9, .07, 0, 0], R: [.3, .45, 0, 0] };
-const HEAD = `varying float vR; varying vec2 vT; varying vec3 vL, vM; uniform sampler2D uSheet; uniform vec3 uC[12], uP; uniform vec4 uF[12]; uniform float uOn; uniform sampler2D uFine, uFineN, uGr; uniform float uWear, uPat, uAge; uniform vec4 uSoil;
+const FIN = C.FIN = { g: [.02, .34, 1, .0], p: [.10, .36, 1, .35], m: [.58, .36, 1, 1], s: [.08, .62, 0, 0], c: [1, .17, 0, 0] }, FN = { A: 'p', B: 'm', C: 'g' }, BARE = { S: [1, .24, 0, 0], K: [.3, .66, 0, 0], D: [.55, .56, 0, 0], I: [.72, .44, 0, 0], T: [1, .22, 0, 0], H: [.05, .62, 0, 0], L: [0, .5, 0, 0], G: [.9, .07, 0, 0], R: [.3, .45, 0, 0], O: [1, .36, 0, 0], Y: [.05, .5, 0, 0], E: [.05, .55, 0, 0] };
+const HEAD = `varying float vR; varying vec2 vT; varying vec3 vL, vM; uniform sampler2D uSheet; uniform vec3 uC[15], uP; uniform vec4 uF[15]; uniform float uOn; uniform sampler2D uFine, uFineN, uGr; uniform float uWear, uPat, uAge; uniform vec4 uSoil;
 vec2 bx(vec3 p, vec3 n) { n = abs(n); return n.x > n.y && n.x > n.z ? p.zy : n.y > n.z ? p.xz : p.xy; }
 float h2(vec2 p) { vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 float patn(vec2 q, float y) { if (uPat < .5) return 0.;

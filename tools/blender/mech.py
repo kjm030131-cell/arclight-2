@@ -4,7 +4,7 @@ import bpy,bmesh,math,json,base64,zlib,random,numpy as np
 from mathutils import Vector as V,Matrix,Euler
 from mathutils.bvhtree import BVHTree
 PI=math.pi;bpy.ops.wm.read_factory_settings(use_empty=True);SC=bpy.context.scene
-PIVOT={};LAYER=[''];MAT='ABCDITSLKGRH';N={};rnd=random.Random(9);FLIP=[False]
+PIVOT={};LAYER=[''];MAT='ABCDITSLKGRHOYE';N={};rnd=random.Random(9);FLIP=[False]
 def E3(r):return Euler(r,'XYZ').to_matrix()
 def emit(n,bm,soft=None,tone=1,M=None):
   """corners of a finished solid go to its joint. layer m = stuff, k = 0 face 1 milled edge 2 sunk face"""
@@ -199,17 +199,17 @@ def bake(rays=40,dist=1.1):
   for i in range(rays):z=math.sqrt((i+.5)/rays);r=math.sqrt(1-z*z);a=2*PI*i/g;H.append(V((r*math.cos(a),r*math.sin(a),z)))
   O={}
   for n,T in N.items():
-    P=[tuple(q[0]) for a in(n,n[:-1] if n[-1]=='!' else n+'!') for _,t,_ in N.get(a,[]) for q in t];bv=BVHTree.FromPolygons(P,[(i,i+1,i+2) for i in range(0,len(P),3)]);memo={};L=[]
+    P=[tuple(q[0]) for a in((n,n[:-1]) if n[-1]=='?' else(n,n[:-1] if n[-1]=='!' else n+'!')) for _,t,_ in N.get(a,[]) for q in t];bv=BVHTree.FromPolygons(P,[(i,i+1,i+2) for i in range(0,len(P),3)]);memo={};L=[];H_=H[::4] if n[-1]=='?' and len(H)>24 else H
     for m,t,k in T:
       o=[]
       for p,q in t:
         key=(round(p.x,2),round(p.y,2),round(p.z,2),round(q.x,1),round(q.y,1),round(q.z,1));a=memo.get(key)
         if a is None:
           M=q.to_track_quat('Z','Y').to_matrix();s=0;b=p+q*.02
-          for h in H:
+          for h in H_:
             r=bv.ray_cast(b,M@h,dist)
             if r[0] is not None:s+=(1-r[3]/dist)**1.3
-          a=memo[key]=1-s/rays
+          a=memo[key]=1-s/len(H_)
         o.append((p,q,min(1.99,k*(.30+.70*a))))
       L.append((m,o))
     O[n]=L
