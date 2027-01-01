@@ -32,7 +32,7 @@ D.Ace = class {
     }
     if (this.burst > 0) { this.threat = 3; if ((this.bT -= dt) <= 0) { this.burst--; this.bT = Math.max(.13, F.dt * 1.25); this.shoot(K.err, d); } return; }
     if (this.mel >= 0 || this.lunge > 0 || !see) return;
-    if (this.melT < 0 && d < F.lun * 1.1) { this.lunge = 2.2; this.melT = R(6, 11) * (this.id === 'breakwater' ? .55 : 1); this.dir = G.pick(['h', 'r', 'v']); G.audio.play('talon', { pos: this.pos, gain: 1.2, rate: .8 }); G.hud.alert(G.sword.warn()); return; }
+    if (this.melT < 0 && d < F.lun * 1.1) { this.lunge = 2.2; this.melT = R(6, 11) * (this.id === 'breakwater' ? .55 : 1); this.dir = G.pick(G.sword.book(this.id)); G.audio.play('talon', { pos: this.pos, gain: 1.2, rate: .8 }); G.hud.alert(G.sword.warn()); return; }
     if (this.hvT < 0 && d < F.hr * .9 && d > 40) { this.warn = Math.max(.95, F.ht * .95); this.bd.copy(to).normalize(); G.audio.play('chargeUp', { pos: this.pos, gain: .9 }); G.hud.alert('차지샷 조준 감지. 회피'); return; }
     if (this.msT < 0 && d > 60) { this.msT = R(8, 13); const n = Math.round(F.darts / 3); for (let i = 0; i < n; i++) C.missile(this.mid(), V(R(-50, 50), R(30, 70), R(-50, 50)), 135); G.audio.play('missile', { pos: this.pos, gain: 1.1 }); return; }
     if (this.gunT < 0 && d < F.bv * F.blife * .8) { this.burst = F.dt > .6 ? (F.n > 1 ? 2 : 1) : G.pick([3, 4, 5]); this.bT = .28; this.gunT = R(1.1, 2.2); G.fx.flash(this.muz(), 2, BLUE, .25, this.vel); }
@@ -69,7 +69,7 @@ D.Ace = class {
   }
   fight(dt, d3, to3, wish) {
     this.threat = 3; wish.copy(to3).normalize(); if (this.mel < 0) { this.lunge -= dt; if (d3 < 32) { this.mel = .1; this.cut = false; this.lunge = 0; G.audio.play('brand', { pos: this.pos, gain: 1.2, rate: .85 }); } return; }
-    this.mel += dt / 1.3; if (this.mel > .42 && !this.cut) { this.cut = true; if (d3 < 20 + this.F.rch) { const at = this.mid().lerp(P.pos, .55); if (P.dashT > .5) G.hud.alert('회피'); else if (P.mel >= .1 && P.mel < .66) { D.clashes++; C.clash(this, at); } else { P.hurt(this.F.cut * .1 * this.K.dmg, to3.clone().normalize(), 'blade'); G.audio.play('cut', { gain: 1 }); G.hitstop = .09; } } } if (this.mel >= 1) { this.mel = -1; this.dash(V(-to3.z, 0, to3.x).normalize()); }
+    this.mel += dt / 1.3 * G.sword.pace(this.dir); if (this.mel > .42 && !this.cut) { this.cut = true; if (d3 < 20 + this.F.rch) { const at = this.mid().lerp(P.pos, .55); if (P.dashT > .5) G.hud.alert('회피'); else if (P.mel >= .1 && P.mel < .66) { D.clashes++; C.clash(this, at); } else { P.hurt(this.F.cut * .1 * this.K.dmg, to3.clone().normalize(), 'blade'); G.audio.play('cut', { gain: 1 }); G.hitstop = .09; } } } if (this.mel >= 1) { this.mel = -1; this.dash(V(-to3.z, 0, to3.x).normalize()); }
   }
 };
 })();

@@ -160,8 +160,8 @@ P.pose = dt => {
 };
 P.camera = (cam, dt) => {
   const s = P.trauma * P.trauma, t = G.time * 31, n = k => Math.sin(t * k) * .6 + Math.sin(t * k * 2.3 + k) * .4, buzz = P.boosting ? .0016 : 0;
-  const mq = P.mel >= 0 ? G.smooth(.32, .56, P.mel) * (1 - G.smooth(.62, 1, P.mel)) : 0, mw = P.mel >= 0 ? G.smooth(0, .24, P.mel) * (1 - G.smooth(.32, .46, P.mel)) : 0, md = P.cutDir === 'r' ? -1 : P.cutDir === 'v' || P.cutDir === 's' ? 0 : 1, mz = (mq - mw * .6) * md; if (P.mel < 0) P.swr = 0; else P.swr = mz;
-  E.set((P.cutDir === 'v' && P.mel >= 0 ? (mw * .5 - mq) * .055 : 0) + P.aimPitch + n(1.1) * .04 * s + n(3.1) * buzz + P.spring * .012, P.aimYaw + mz * .04 + n(1.37) * .04 * s + n(2.7) * buzz, P.camRoll + G.cockpit.seat.r.z + mz * .075 + n(.9) * .05 * s); cam.quaternion.setFromEuler(E);
+  const mq = P.mel >= 0 ? G.smooth(.32, .56, P.mel) * (1 - G.smooth(.62, 1, P.mel)) : 0, mw = P.mel >= 0 ? G.smooth(0, .24, P.mel) * (1 - G.smooth(.32, .46, P.mel)) : 0, md = P.cutDir === 'r' || P.cutDir === 'd' ? -1 : 'vsobc'.includes(P.cutDir) ? 0 : 1, mz = (mq - mw * .6) * md; if (P.mel < 0) P.swr = 0; else P.swr = mz;
+  E.set((G.sword.two(P.cutDir) && P.mel >= 0 ? (mw * .5 - mq) * .055 : 0) + P.aimPitch + n(1.1) * .04 * s + n(3.1) * buzz + P.spring * .012, P.aimYaw + mz * .04 + n(1.37) * .04 * s + n(2.7) * buzz, P.camRoll + G.cockpit.seat.r.z + mz * .075 + n(.9) * .05 * s); cam.quaternion.setFromEuler(E);
   cam.position.copy(EYE).applyQuaternion(P.q).add(P.pos); cam.position.y += P.spring - .55 * (P.imp || 0) - .4 * (P.load || 0) - 1.1 * P.cruise * (1 - P.form) - 3.6 * P.form + n(1.9) * .2 * s; cam.position.addScaledVector(a1.set(Math.cos(P.aimYaw), 0, -Math.sin(P.aimYaw)), (P.side || 0) * .1); if (G.view === 'cockpit') { a1.copy(G.cockpit.seat.p).multiplyScalar(2.4).applyQuaternion(P.q); cam.position.add(a1); }
   cam.fov = G.damp(cam.fov, G.baseFov + (P.boosting ? 6 : 0) + 7 * P.cruise + 9 * P.form - P.charge * Math.max(P.F.zoom, G.guns.cur().zoom || 0) + 16 * (P.rush || 0) - (G.desk.hov?.o ? 26 : G.desk.hov?.z ? 14 : 0) - (G.desk.zoom && !P.inp.look ? 30 : 0), 5, dt || .0001); cam.updateProjectionMatrix();
 };

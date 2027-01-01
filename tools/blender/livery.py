@@ -76,20 +76,20 @@ def sheet(O,UV,keys,R=2048,mid=(),words=(),calm=False,ao=None):
   ys,xs=np.nonzero(own>=0);P=pos[ys,xs];Nn=nrm[ys,xs];ow=own[ys,xs];B=body[ow];M=len(P);print('sheet fill',round(M/R/R,2),'texel',round(math.sqrt(A.sum()/2/M)*1000,1),'mm, plates',nc)
   H=np.zeros(M,'f4');C=np.full(M,.5,'f4');D=np.zeros(M,'f4');order=np.argsort(B,kind='stable');cut=np.searchsorted(B[order],np.arange(nc+1));so=np.argsort(SB,kind='stable');scut=np.searchsorted(SB[so],np.arange(nc+1));area=np.bincount(body,A/2,nc);tx=math.sqrt(A.sum()/2/M);ln=max(.0095,tx*1.15);name=[keys[k] for k in KI];first=np.zeros(nc,int);first[body[::-1]]=np.arange(len(body))[::-1];gl=[glyph(w) for w in words];wi=0;tri=glyph('▲') if FONT else None
   box_=lambda a,b,w,h,ch:np.maximum(np.maximum(np.abs(a)-w,np.abs(b)-h),(np.abs(a)+np.abs(b)-w-h+ch)*.707)
-  EX=np.full(M,9.,'f4')
+  EX=np.full(M,9.,'f4');LN=np.full(M,9.,'f4');GV=np.full(M,.5,'f4');SK=np.zeros(M,'f4')
   for c in range(nc):
     q=order[cut[c]:cut[c+1]];s=so[scut[c]:scut[c+1]]
     if len(q)<40 or len(s)<3:continue
-    p=P[q];nn=Nn[q];d=cKDTree(SP[s]).query(p,workers=-1)[0].astype('f4');EX[q]=d;h=np.zeros(len(q),'f4');col=np.full(len(q),(rng.random()-.5)*.05,'f4');dm=d.max()
+    p=P[q];nn=Nn[q];d=cKDTree(SP[s]).query(p,workers=-1)[0].astype('f4');EX[q]=d;h=np.zeros(len(q),'f4');col=np.full(len(q),(rng.random()-.5)*.11,'f4');dm=d.max();y_=p[:,1];lo_,hi_=np.percentile(y_,[1,99]);GV[q]=np.clip((y_-lo_)/max(.5,hi_-lo_),0,1)
     gr=lambda v,w=ln:np.exp(-(v/w)**2)
     def line(f,ok=1,k=.95):
       """a real panel joint: a narrow groove with one lip a shade higher than the other"""
       nonlocal h
-      h-=k*gr(f)*ok;h+=.16*np.clip(f/ln,0,1)*np.exp(-np.maximum(f,0)/.05)*ok;D[q]+=.34*np.exp(-np.abs(f)/.014)*ok
+      h-=k*gr(f,ln*(.72+.28*k))*ok;h+=.16*k*np.clip(f/ln,0,1)*np.exp(-np.maximum(f,0)/.05)*ok;D[q]+=.34*np.exp(-np.abs(f)/.014)*ok;LN[q]=np.minimum(LN[q],np.where(ok,np.abs(f)+(.95-k)*.05,9))
     if area[c]<.16 or dm<.09:H[q]=h;C[q]+=col;continue
     ins=min(.095,dm*.40);ctr=p.mean(0);w_,v_=np.linalg.eigh(np.cov((p-ctr).T)+1e-9*np.eye(3));ax=v_[:,2];e=(p-ctr)@ax;ex=np.percentile(e,[2,98]);span=ex[1]-ex[0];side=np.cross(nn.mean(0)+1e-6,ax);side/=np.linalg.norm(side)+1e-9;z=(p-ctr)@side;sz=np.std(z)+1e-6;inner=d>ins*.35
-    if area[c]>.9 and dm>.20: # a border joint, open on one stretch so that it does not read as a frame drawn round the plate
-      a0=rng.uniform(ex[0],ex[1]);op=np.abs(e-a0)<span*rng.uniform(.14,.24);_,fi=np.unique(np.round(nn*9).astype(int)@np.array([1,40,1600]),return_inverse=True);fm=np.zeros(fi.max()+1,'f4');np.maximum.at(fm,fi,d);line(d-ins,~op&(fm[fi]>max(.17,ins*1.7)))
+    if area[c]>1.6 and dm>.24: # a border joint, open on one stretch so that it does not read as a frame drawn round the plate
+      a0=rng.uniform(ex[0],ex[1]);op=np.abs(e-a0)<span*rng.uniform(.14,.24);_,fi=np.unique(np.round(nn*9).astype(int)@np.array([1,40,1600]),return_inverse=True);fm=np.zeros(fi.max()+1,'f4');np.maximum.at(fm,fi,d);line(d-ins,~op&(fm[fi]>max(.17,ins*1.7)),.42)
       band=np.nonzero(np.abs(d-ins*.50)<tx*1.2)[0]
       if len(band)>6: # flush screws, far apart
         bp=p[band];bp=bp[np.argsort((bp-ctr)@ax,kind='stable')];got=[];step=.46
@@ -101,9 +101,12 @@ def sheet(O,UV,keys,R=2048,mid=(),words=(),calm=False,ao=None):
     if span>.95:
       m_=int(span/1.05)+1
       for k in range(1,m_+(m_<2)):
-        e0=ex[0]+span*(k+rng.uniform(-.14,.14))/max(2,m_+(m_<2));jog=rng.choice([-1,1])*rng.uniform(.07,.16);z0=rng.uniform(-.5,.5)*sz;sl=rng.uniform(-.22,.22);f=e-e0-sl*z-jog*np.clip((z-z0)/.10+.5,0,1);line(f,inner);cuts.append(f);col+=(f>0)*(rng.random()-.5)*.055
+        e0=ex[0]+span*(k+rng.uniform(-.14,.14))/max(2,m_+(m_<2));jog=rng.choice([-1,1])*rng.uniform(.07,.16);z0=rng.uniform(-.5,.5)*sz;sl=rng.uniform(-.22,.22);f=e-e0-sl*z-jog*np.clip((z-z0)/.10+.5,0,1);line(f,inner,rng.choice([.95,.95,.5]));cuts.append(f);col+=(f>0)*rng.choice([-1,1])*rng.uniform(.04,.085)
       for f in cuts[:1]:
-        if rng.random()<.75:z1=rng.uniform(-.8,.8)*sz;u=rng.choice([-1,1]);line(z-z1-u*.25*f,inner*(f*u>0)*(f*u<rng.uniform(.35,.8)))
+        if rng.random()<.75:z1=rng.uniform(-.8,.8)*sz;u=rng.choice([-1,1]);line(z-z1-u*.25*f,inner*(f*u>0)*(f*u<rng.uniform(.35,.8)),.45)
+    # where two sheets were welded the bead stands proud, a row of small scales
+    if cuts and rng.random()<.45:
+      f=cuts[-1];s_=(p-ctr)@side+(p-ctr)@nn.mean(0)*.3;bead=np.exp(-((f-ln*2.2)/(ln*1.1))**2)*inner;h+=.62*bead*(.62+.38*np.abs(np.sin(s_*PI/max(.030,tx*3.2))));col-=.05*bead
     # one door where there is real room: square to the plate, corners cut, four screws and a latch
     free=np.minimum(d,.9)
     for f in cuts:free=np.minimum(free,np.abs(f)*.9)
@@ -114,9 +117,14 @@ def sheet(O,UV,keys,R=2048,mid=(),words=(),calm=False,ao=None):
       if ty<.34: # three slots, pressed in
         for j in(-1,0,1):g=box_(a1-j*w*.55,b1,w*.14,hh*.85,.02);h-=.95*np.clip(.5-g/(tx*1.5),0,1)*on;col-=.20*np.clip(.5-g/(tx*1.5),0,1)*on;D[q]+=.3*np.exp(-np.abs(g)/.014)*on
       else:
-        h-=.95*gr(f)*on;D[q]+=.30*np.exp(-np.abs(f)/.014)*on;col+=(f<0)*on*rng.choice([-.05,.03])
+        h-=.95*gr(f)*on;D[q]+=.30*np.exp(-np.abs(f)/.014)*on;col+=(f<0)*on*rng.choice([-.11,-.07,.05]);LN[q]=np.minimum(LN[q],np.where(on,np.abs(f),9))
         for x,y in((1,1),(1,-1),(-1,1),(-1,-1)):r=np.hypot(a1-x*(w-.042),b1-y*(hh-.040));h-=.7*gr(r-max(.013,tx*1.3),ln*.65)*on
         g=box_(a1,b1,w*.24,max(.012,tx*1.3),.003);h-=.7*np.clip(.5-g/tx,0,1)*on
+    if area[c]>.5:
+      got=[];cand=np.nonzero((d>.085)&(d<.17)&(free>.05))[0];rng.shuffle(cand)
+      for i in cand[:400]:
+        if len(got)<2+int(area[c]*.9) and all(((p[i]-g)**2).sum()>.55**2 for g in got):got.append(p[i])
+      if got:r=cKDTree(np.array(got)).query(p)[0];rs_=max(.022,tx*2.2);k=np.clip((rs_-r)/tx+.5,0,1);h=h*(1-k)-1.15*k;SK[q]=np.maximum(k,.30*np.exp(-np.maximum(r-rs_,0)/.022));h+=.22*np.exp(-((r-rs_-tx*1.5)/(tx*1.2))**2)
     H[q]=h;C[q]+=col
   A1=A2=np.ones(M,'f4')
   if ao is not None:k=ao[0].shape[0]/R;yx=[(ys+.5)*k-.5,(xs+.5)*k-.5];A1,A2=[ND.map_coordinates(a,yx,order=1,mode='nearest').clip(0,1) for a in ao]
@@ -126,9 +134,12 @@ def sheet(O,UV,keys,R=2048,mid=(),words=(),calm=False,ao=None):
   # wear: paint goes first where a corner sticks out, in flakes, with a few nicks further in
   # what is kept is not the bare metal itself but how soon each spot gives way, 0 never .. 1 first: the game draws the line lower the longer the machine has been in the fight
   cv=np.clip((A1-.62)*3.4,0,1);rag=.5*fbm(P+2.9,19.)+.5*fbm(P+7.7,43.);long_=np.clip((fbm(P+4.4,1.5)-.36)*3.2,0,1);edge=np.exp(-EX/(.030+.055*long_));W=edge*(.30+.70*long_)*np.clip(.30+1.45*rag,0,1.3)
-  nick=np.clip((fbm(P+11.,15.)-.66)*5,0,1)*np.clip((n3-.42)*4,0,1);W=np.clip(np.maximum(W,nick*.72)*cv,0,1);H-=.30*np.clip((W-.62)*6,0,1)
+  nick=np.clip((fbm(P+11.,15.)-.66)*5,0,1)*np.clip((n3-.42)*4,0,1);W=np.clip(np.maximum(W,nick*.72)*cv,0,1);H-=.30*np.clip((W-.62)*6,0,1);H+=.085*(fbm(P+1.1,46.)-.5)+.07*(fbm(P+3.3,21.)-.5)
   # paint: hand-sprayed, so the tone drifts; deeper in the hollows, paler where hands and wind have been
-  C=.75*np.clip((1+C-.5)*(1+.10*(n2-.5)+.07*(n1-.5)+.05*(n3-.5)+.06*(run-.5)*wall)*(.34+.66*np.clip(A1*1.06,0,1)**1.25)*(.62+.38*np.clip(A2*1.1,0,1)),0,1.3)+.035*np.exp(-EX/.03)*cv
+  # the shade a painter lays in: dark along every joint and inside every border, each plate darker toward its foot and under its belly, a pale line where an edge catches the light
+  n4=fbm(P+6.1,5.);gn=fbm(P+8.8,70.);edge_=np.exp(-np.maximum(EX-.018,0)/(.055+.07*n1))*(.35+1.1*n1)
+  lay=(1-.27*np.exp(-LN/.030)-.13*np.exp(-LN/.11)*(.4+1.2*n4))*(1-.27*np.clip(edge_,0,1))*(.84+.20*GV)*(1+.06*np.clip(Nn[:,1],-1,1)-.10*np.clip(-Nn[:,1],0,1))*(1-.78*SK)
+  C=.75*np.clip((1+C-.5)*lay*(1+.20*(n2-.5)+.16*(n1-.5)+.12*(n3-.5)+.10*(gn-.5)+.20*(run-.5)*wall+.10*(rs-.5)*wall)*(.24+.76*np.clip(A1*1.06,0,1)**1.35)*(.48+.52*np.clip(A2*1.1,0,1)),0,1.3)+.085*np.exp(-(EX/.016)**2)*cv
   D=np.where(W>.22,.5-.5*(W-.22)/.78,.5+.5*D)
   out=[];full=np.zeros((R,R),bool);full[ys,xs]=True;gd,ix=ND.distance_transform_edt(~full,return_distances=True,return_indices=True)
   for v,f in((H,lambda v:128+95*np.clip(v,-1.3,1.3)),(C,lambda v:255*np.clip(v,0,1)),(D,lambda v:255*v)):

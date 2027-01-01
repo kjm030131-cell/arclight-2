@@ -15,11 +15,11 @@ class Rival {
   hurt(d, at) {
     if (!this.alive || !D.live) return; const into = P.pos.clone().sub(this.pos).setY(0).normalize().dot(G.fwd(this.yaw, 0)) > .2;
     if (this.guard > .5 && into && this.stun <= 0) { D.block(at, .7); this.pw -= 34; if (this.pw <= 0) { this.stagger(1.5); G.hud.alert('상대 가드 붕괴'); } else { P.vel.addScaledVector(P.pos.clone().sub(this.pos).setY(0).normalize(), 26); if (Math.random() < .55) { this.st = 'wind'; this.t = K.wind * .7; this.pick(); } } return; }
-    const n = (this.stun > 0 ? 20 : 12) * (P.cutDir === 'v' ? 1.2 : 1); this.hp -= n; G.hud.hit(this.hp <= 0); G.stats.hits++; G.stats.score += 60; this.sv -= 5; this.stag = 1; this.vel.addScaledVector(this.pos.clone().sub(P.pos).setY(0).normalize(), 34); burst(at || this.mid(), 0); G.blade.cut(at || this.mid(), G.blade.dirOf(P.cutDir), 6, this); G.hud.note('명중', 1); G.audio.play('cut', { pos: this.pos, gain: 1.1 }); if (this.st !== 'stun') { this.st = 'space'; this.t = R(.3, .7); this.mel = -1; } if (this.hp <= 0) this.die();
+    const n = (this.stun > 0 ? 20 : 12) * (G.sword.two(P.cutDir) ? 1.2 : 1); this.hp -= n; G.hud.hit(this.hp <= 0); G.stats.hits++; G.stats.score += 60; this.sv -= 5; this.stag = 1; this.vel.addScaledVector(this.pos.clone().sub(P.pos).setY(0).normalize(), 34); burst(at || this.mid(), 0); G.blade.cut(at || this.mid(), G.blade.dirOf(P.cutDir), 6, this); G.hud.note('명중', 1); G.audio.play('cut', { pos: this.pos, gain: 1.1 }); if (this.st !== 'stun') { this.st = 'space'; this.t = R(.3, .7); this.mel = -1; } if (this.hp <= 0) this.die();
   }
   stagger(t) { this.st = 'stun'; this.t = this.stun = t; this.mel = -1; this.guard = 0; this.stag = 1; this.sv -= 5; this.pw = Math.max(this.pw, 40); }
   die() { this.hp = 0; this.over = true; this.mel = -1; this.guard = 0; this.st = 'down'; G.fx.boom(this.mid(), 1.2); G.audio.play('bigboom', { pos: this.pos, gain: 1 }); D.finish(0); }
-  pick() { this.dir = G.pick(['h', 'r', 'v', 's']); this.left = Math.random() < K.chain ? G.pick([1, 2]) : 0; }
+  pick() { this.dir = G.pick([...G.sword.book(this.id), 's']); this.left = Math.random() < K.chain ? G.pick([1, 2]) : 0; }
   update(dt) {
     const to = P.pos.clone().sub(this.pos), y = to.y; to.y = 0; const d = to.length() || 1; to.divideScalar(d); const sd = V(-to.z, 0, to.x), fl = Math.max(-7, G.world.floor(this.pos.x, this.pos.z, this.pos.y - FEET)); this.t -= dt; this.stag = Math.max(0, this.stag - dt * 1.6); this.stun = Math.max(0, this.stun - dt); this.pw = Math.min(100, this.pw + (this.guard > .5 ? 6 : 16) * dt); this.sv += (-this.spring * 95 - this.sv * 10) * dt; this.spring = G.clamp(this.spring + this.sv * dt, -1.9, .6);
     let wish = V(), sp = 0, want = 0; const threat = P.mel >= 0 && P.mel < .55 && d < 70;
@@ -30,8 +30,8 @@ class Rival {
         if (this.t < 0 && d < 95) { this.st = 'wind'; this.t = K.wind; this.pick(); G.audio.play('talon', { pos: this.pos, gain: 1, rate: .8 }); }
       } else if (this.st === 'wind') { this.threat = 3; wish.copy(to); sp = d > 30 ? 86 : 0; this.mel = .02 + .2 * G.clamp(1 - this.t / K.wind, 0, 1); if (this.t < 0 && (d < 34 || (this.t < -1.4))) { this.st = 'cut'; this.cut = false; G.audio.play('brand', { pos: this.pos, gain: 1.2, rate: .85 }); } }
       else if (this.st === 'cut') {
-        this.threat = 3; this.mel += dt / .82; wish.copy(to); sp = d > 14 && this.mel < .5 ? 88 : 0; if (this.mel > .42 && !this.cut) { this.cut = true; if (d < 21 && Math.abs(y) < 14) this.land(to); }
-        if (this.mel > .72 && this.left > 0 && !this.over) { this.left--; const o = this.dir; while (this.dir === o) this.dir = G.pick(['h', 'r', 'v', 's']); this.mel = .16; this.cut = false; G.audio.play('brand', { pos: this.pos, gain: 1.1, rate: .92 }); } else if (this.mel >= 1) { this.mel = -1; this.st = 'rest'; this.t = R(.35, .7); }
+        this.threat = 3; this.mel += dt / .82 * G.sword.pace(this.dir); wish.copy(to); sp = d > 14 && this.mel < .5 ? 88 : 0; if (this.mel > .42 && !this.cut) { this.cut = true; if (d < 21 && Math.abs(y) < 14) this.land(to); }
+        if (this.mel > .72 && this.left > 0 && !this.over) { this.left--; const o = this.dir; while (this.dir === o) this.dir = G.pick([...G.sword.book(this.id), 's']); this.mel = .16; this.cut = false; G.audio.play('brand', { pos: this.pos, gain: 1.1, rate: .92 }); } else if (this.mel >= 1) { this.mel = -1; this.st = 'rest'; this.t = R(.35, .7); }
       } else if (this.st === 'rest') { this.threat = 1; wish.copy(to).negate(); sp = 22; if (this.t < 0) { this.st = 'space'; this.t = R(.4, 1.3) * K.wait; } }
       else if (this.st === 'stun' && this.t < 0) { this.st = 'space'; this.t = R(.3, .8); }
     }
@@ -47,7 +47,7 @@ class Rival {
   land(to) {
     if (!P.alive || !D.live) return; const face = to.clone().negate().dot(G.fwd(P.aimYaw, 0)) > .25, at = this.mid().lerp(P.pos, .55);
     if (P.dashT > .5) { G.hud.alert('회피'); return; }
-    if (P.mel >= .12 && P.mel < .62 && face) { D.clashes++; C.clash(this, at); this.left = 0; this.mel = .75; D.pw = Math.max(0, D.pw - 14); return; }
+    if (P.mel >= .12 && P.mel < .62 && face) { D.clashes++; C.clash(this, at); this.left = 0; D.pw = Math.max(0, D.pw - 14); return; }
     if (D.gOn && face) { const age = G.time - D.gAt; if (age < .24) { D.parries++; G.stats.score += 150; D.block(at, 1.2); G.audio.play('parry', { gain: 1.2 }); G.hitstop = .16; this.stagger(1.35); D.pw = Math.min(100, D.pw + 25); G.hud.alert('패링 성공. 지금 베어라'); this.vel.addScaledVector(to, -40); } else { D.block(at, .8); D.pw -= 27; P.kick(.45); P.sv -= 2; P.vel.addScaledVector(to, 22); if (D.pw <= 0) { D.pw = 0; D.gOn = false; P.stun = 1.1; G.hud.alert('출력 고갈. 가드 붕괴'); P.kick(.9); } } return; }
     const n = R(11, 16) * K.dmg * (this.dir === 'v' ? 1.15 : 1); D.me -= n; G.stats.taken += n; P.hitT = 0; P.hitDir = G.yawTo(-to.x, -to.z); P.kick(.95); P.sv -= 3; P.vel.addScaledVector(to, 30); P.mel = -1; G.hitstop = .09; const l = to.clone().applyQuaternion(P.qi); G.cockpit.jolt(l, n * 1.6); G.audio.play('cut', { gain: 1 }); G.audio.play('hullhit', { gain: 1 }); burst(at, 1); if (D.me <= 0) { D.me = 0; D.finish(1); }
   }
@@ -77,7 +77,7 @@ const up = P.update; let held = false; P.update = dt => {
   } else if (G.op === 'duel' && G.state === 'play') {
     const f = i.fire || i.melee, g = i.paint || i.heavy || i.guard; i.fire = i.heavy = i.paint = i.opt = i.under = i.flare = i.morph = i.ciws = false; i.melee = false; if (!D.live) { i.mx = i.mz = 0; i.boost = i.up = i.dash = false; }
     const on = D.live && P.stun <= 0; if (on && g && P.mel < 0 && D.pw > 4) { if (!D.gOn) { D.gOn = true; D.gAt = G.time; G.audio.play('talon', { gain: .7, rate: 1.3 }); } } else D.gOn = false;
-    if (on && f && !held && !D.gOn && (P.mel < 0 || P.mel > .63)) { if (D.pw < 12) G.hud.alert('출력 부족'); else { D.pw -= 13; P.cutDir = i.mz > .4 ? 's' : i.mz < -.4 ? 'v' : i.mx > .3 ? 'r' : i.mx < -.3 ? 'h' : ['h', 'r', 'v'][P.melN % 3]; i.melee = true; G.stats.shots++; } } held = f;
+    if (on && f && !held && !D.gOn && (P.mel < 0 || P.mel > .63)) { if (D.pw < 12) G.hud.alert('출력 부족'); else { D.pw -= 13; { const L = G.sword.book(P.F.id); P.cutDir = i.mz > .4 ? (P.melN % 2 && window.BLADES ? 'd' : 's') : i.mz < -.4 ? (P.melN % 2 && window.BLADES ? 'o' : 'v') : i.mx > .3 ? 'r' : i.mx < -.3 ? 'h' : L[P.melN % L.length]; } i.melee = true; G.stats.shots++; } } held = f;
     if (i.dash && P.dashT <= 0) D.pw = Math.max(0, D.pw - 8); D.pw = Math.min(100, D.pw + (D.gOn ? 5 : P.mel >= 0 ? 7 : 24) * dt); P.prop = Math.max(P.prop, 30);
     if (D.e && P.alive) { const t = D.e.pos.clone().sub(P.pos), k = 1 - Math.exp(-(P.mel >= 0 || D.gOn ? 7 : 4.5) * dt), r = Math.hypot(t.x, t.z); if (r > 4) { P.aimYaw += G.wrap(G.yawTo(t.x, t.z) - P.aimYaw) * k; P.aimPitch += (G.clamp(Math.atan2(t.y + 1, r), -.4, .5) - P.aimPitch) * k; } }
     const q = PLACE[D.place].p, dx = P.pos.x - q[0], dz = P.pos.z - (q[2] - 37), r = Math.hypot(dx, dz); const tp = Math.max(0, G.world.floor(P.pos.x, P.pos.z, P.pos.y - FEET)) + FEET + 42; if (P.pos.y > tp) { i.up = false; P.vel.y -= (P.pos.y - tp) * 6 * dt + 20 * dt; }
