@@ -3,7 +3,7 @@
 (() => {
 const T = window.THREE, G = window.G, X = G.models, C = G.coat = {}, touch = !!(navigator.maxTouchPoints && innerWidth < 1100), V3 = () => new T.Vector3();
 /* regions of a shape: A body, B accent, C black, S bright trim, K lining, D dark iron, I iron, T steel, H hose, L light, G glass, R warning red */
-const REG = C.REG = 'ABCSKDITHLGR', BASE = C.BASE = { A: '#dfddd7', B: '#a80b16', C: '#0b0c0f', S: '#c3c9cf', K: '#0d0e10', D: '#24282d', I: '#4b525a', T: '#aab2b8', H: '#15171a', L: '#4fd2ff', G: '#05080a', R: '#7a1610' };
+const REG = C.REG = 'ABCSKDITHLGR', BASE = C.BASE = { A: '#dfddd7', B: '#a80b16', C: '#0b0c0f', S: '#c3c9cf', K: '#0d0e10', D: '#31373e', I: '#6b747d', T: '#c2c9ce', H: '#5a2810', L: '#4fd2ff', G: '#05080a', R: '#7a1610' };
 /* finish: metal, roughness, clear coat, flake */
 const FIN = C.FIN = { g: [.02, .34, 1, .0], p: [.10, .36, 1, .35], m: [.58, .36, 1, 1], s: [.08, .62, 0, 0], c: [1, .17, 0, 0] }, FN = { A: 'p', B: 'm', C: 'g' }, BARE = { S: [1, .24, 0, 0], K: [.3, .66, 0, 0], D: [.55, .56, 0, 0], I: [.72, .44, 0, 0], T: [1, .22, 0, 0], H: [.05, .62, 0, 0], L: [0, .5, 0, 0], G: [.9, .07, 0, 0], R: [.3, .45, 0, 0] };
 const HEAD = `varying float vR; varying vec3 vL, vM; uniform vec3 uC[12], uP; uniform vec4 uF[12]; uniform sampler2D uFine, uFineN, uGr; uniform float uWear, uPat, uAge; uniform vec4 uSoil;
@@ -29,7 +29,7 @@ const SKIN = `int ri = int(vR + .5); vec3 cc = uC[ri]; vec4 ff = uF[ri]; float a
     if (hurt > .01) { float eg = .90 - hurt * .30, sc = smoothstep(eg, eg + .09, gr), rim = smoothstep(eg - .035, eg, gr) * (1. - sc); cc = mix(cc, cc * .10 + vec3(.012, .011, .01), sc * .9); cc = mix(cc, vec3(.4, .39, .37), rim * .5 * pnt); ff = mix(ff, vec4(.25, .78, 0., 0.), sc); } }
   vec3 wn = inverseTransformDirection(nv, viewMatrix); float low = clamp(1.15 - ao, 0., 1.);
   if (uSoil.y > .01 && lite < .5) { float st = texture2D(uGr, vec2(fq.x * .55, fq.y * .11) + .07).r, so = uSoil.y * clamp(smoothstep(.72 - .42 * uSoil.y, 1.05 - .30 * uSoil.y, st + .30 * g2) + low * .8, 0., 1.); cc *= 1. - .84 * so; ff = mix(ff, vec4(ff.x * .5, .80, 0., 0.), so * .9); }
-  if (uSoil.x > .01 && lite < .5) { float up = clamp(wn.y * .75 + .25, 0., 1.), du = clamp(uSoil.x * (.16 + .80 * up * up + .5 * low) * (.45 + .95 * gr), 0., .88); cc = mix(cc, vec3(.245, .205, .155) * (.75 + .5 * g2), du); ff = mix(ff, vec4(0., .94, 0., 0.), du); }
+  if (uSoil.x > .01 && lite < .5) { float up = clamp(wn.y * .75 + .25, 0., 1.), du = clamp(uSoil.x * (.34 + .66 * up * up + .5 * low) * (.45 + .95 * gr), 0., .88); cc = mix(cc, vec3(.245, .205, .155) * (.75 + .5 * g2), du); ff = mix(ff, vec4(0., .94, 0., 0.), du); }
   if (uSoil.w > .01) { float ht = uSoil.w * smoothstep(-.2, .9, -wn.y) * (.5 + .8 * g2); cc = mix(cc, cc * vec3(.30, .20, .16), clamp(ht, 0., .8)); ff.z *= 1. - clamp(ht, 0., 1.); }
   if (!gl_FrontFacing) cc *= .25; diffuseColor.rgb = lite > .5 ? vec3(0.) : cc * ao;`;
 const lin = c => new T.Color(c), u0 = () => ({ uC: { value: [...REG].map(k => lin(BASE[k])) }, uF: { value: [...REG].map(k => new T.Vector4(...(BARE[k] || FIN[FN[k]]))) }, uP: { value: lin('#5d6a72') }, uFine: { value: G.mat.gold.map }, uFineN: { value: G.fineN }, uGr: { value: G.noiseTex }, uWear: { value: 0 }, uPat: { value: 0 }, uAge: { value: 0 }, uSoil: { value: new T.Vector4() } });
