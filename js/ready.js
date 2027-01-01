@@ -8,8 +8,8 @@ Z.hook = R => { const f = R.render; R.render = function (s, c) { const a = now, 
 /* asked before every piece that is drawn: true = not yet, leave it out of this picture */
 Z.wait = (R, s, m, o) => {
   if (!can || !Z.on || busy || !now || deep > 1 || s !== null && s !== now || !m || m.userData.now) return false; const a = o.geometry?.attributes, k = (s === null ? 3 : m.side) | (o.isInstancedMesh ? o.instanceColor ? 12 : 4 : 0) | (o.isSkinnedMesh ? 16 : 0) | (a?.color?.itemSize === 4 ? 32 : 0) | (a?.tangent ? 64 : 0); /* everything about a piece that changes the shader of what it wears */
-  let L = seen.get(m); if (!L) seen.set(m, L = []); let r = L[k]; if (r) { if (r.ok) return false; } else { /* a stand-in for the piece that wears just this surface: its shader is ordered, not waited for */
-    r = L[k] = { ok: false, p: null }; const q = Object.create(o, { material: { value: m } }), one = { traverse: f => f(q), traverseVisible() {} }; busy = true;
+  let L = seen.get(m); if (!L) seen.set(m, L = []); let r = L[k]; if (r && r.ok && r.v !== m.version && !m.transparent) r = null; /* changed since: asked anew */ if (r) { if (r.ok) return false; } else { /* a stand-in for the piece that wears just this surface: its shader is ordered, not waited for */
+    r = L[k] = { ok: false, p: null, v: m.version }; const q = Object.create(o, { material: { value: m } }), one = { traverse: f => f(q), traverseVisible() {} }; busy = true;
     try { const far = R.properties.get(m); R.compile(one, cam, now); r.p = far.currentProgram; Z.asked++; if (r.p && !r.p.isReady()) due.add(r.p); } catch (e) { console.warn('ready', e); } busy = false; if (!r.p) { r.ok = true; return false; } }
   if (r.p.isReady()) { due.delete(r.p); r.ok = true; r.p = null; return false; } Z.skip++; return true; };
 /* behind the loading screen: one picture orders everything that is in sight, the next one is drawn when all of it has come. Two or three do */
