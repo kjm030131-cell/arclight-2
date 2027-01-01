@@ -15,7 +15,7 @@ const DEF = [
     { k: 'guard', n: '변형', st: () => !P.F.morph ? '없음' : P.formOn ? '고속 형태' : '인간형', on: () => P.formOn, go: () => { if (!P.F.morph) say('이 기체는 변형할 수 없습니다'); else if (live()) P.inp.morph = true; } },
     { k: 'key', n: '응급 수리', st: () => P.fix > 0 ? '수리 중' : `키트 ${P.kits}`, on: () => P.fix > 0, col: AMB, go: () => G.av.repair() },
     { k: 'key', n: '좌석 완충', st: () => G.cockpit.seat.k > 0 ? '켜짐' : '고정', on: () => G.cockpit.seat.k > 0, go: () => { const s = G.cockpit.seat; if (s.k > 0) { D.k0 = s.k; s.k = 0; } else s.k = D.k0 || 1; } },
-    { k: 'key', n: '탑승기', st: () => G.skiff.on ? '내리기' : '부르기', on: () => !!G.skiff.on, go: () => sim('ride') },
+    { k: 'key', n: '탑승기', st: () => G.swift.me() && !G.skiff.on ? P.formOn ? '비행형' : '변형 비행' : G.skiff.on ? '내리기' : '부르기', on: () => !!G.skiff.on || G.swift.air(), go: () => sim('ride') },
     { k: 'key', n: '모함 호출', st: () => '이클립스', go: () => { if (P.boot < 1) say('전원이 꺼져 있습니다'); else report(); } },
     { k: 'key', n: '음성 경고', st: () => G.av.voiceOn ? '켜짐' : '꺼짐', on: () => G.av.voiceOn, go: () => { const v = document.getElementById('voice'); v.checked = !G.av.voiceOn; v.onchange({ target: v }); if (!v.checked) G.av.hush(); } }] },
   { s: -1, a: 1.80, n: '조명', it: [

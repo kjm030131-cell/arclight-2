@@ -60,4 +60,13 @@ open(); const M = window.SKINS.arms; for (const k in SRC) { const q = muz(SRC[k]
 G.sword.SHIELDS.vane = { name: '칼날 쉴드', only: 'nightjar', price: 0, w: .01, hp: 300, back: 34, text: '스위프트 전용. 팔 바깥에 붙는 화살촉 모양 방패. 가볍고 단단하다.', bars: [6, 7, 9], from: 'nightjar' };
 const us = G.sword.usual; G.sword.usual = id => id === 'nightjar' ? 'vane' : us(id);
 S.piece = piece;
+/* coming home it lies on the air belly first, nose held high, and drops the nose again as the fire dies */
+let tilt = 0; const place0 = G.player.place; G.player.place = () => { place0(); const q = G.saga.seq, w = q && q.k === 'down' && q.sw ? .62 * sm(2, 7, q.t) : 0; tilt += (w - tilt) * .04; if (tilt > .002 && S.me() && G.view !== 'cockpit') G.player.mech.root.rotateX(tilt * G.player.form); };
+/* ---------- its own carrier: folded, it does what the others need a flying deck for ---------- */
+const P = G.player, gv = new T.Vector3(); S.me = () => P.F?.id === 'nightjar'; S.air = () => S.me() && P.formOn && P.form > .6 && !P.landed;
+let low = 0; S.fly = (dt, i, old) => {
+  const O = G.orbit, Z = G.simu, mx = i.mx || 0, mz = i.mz || 0, any = Math.abs(mx) + Math.abs(mz) > .05, y = P.aimYaw, c = Math.cos(P.aimPitch), top = (Z.fight ? 240 : 360) * (1 + .08 * (P.upEng || 0)) * (P.boosting ? 1.4 : 1) * (.55 + .45 * P.frac('wing')), k = 1 - Math.exp(-(any ? 2.1 : .8) * dt), zz = any ? mz : O.on ? 0 : .42; // wings need air over them: it never simply stops
+  gv.set(-Math.sin(y) * c * zz + Math.cos(y) * mx * .6, Math.sin(P.aimPitch) * zz, -Math.cos(y) * c * zz - Math.sin(y) * mx * .6); if (gv.lengthSq() > 1) gv.normalize(); gv.multiplyScalar(top); P.vel.x = old.x + (gv.x - old.x) * k; P.vel.z = old.z + (gv.z - old.z) * k; if (!i.up && !i.down) P.vel.y = old.y + (gv.y - old.y) * k;
+  if (!O.on) { if (i.down && P.alt < 16) low += dt; else { low = 0; if (P.alt < 13) P.vel.y = Math.max(P.vel.y, (13 - P.alt) * 3.2); } }
+};
 })();

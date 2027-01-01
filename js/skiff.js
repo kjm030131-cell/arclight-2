@@ -13,7 +13,7 @@ X.call = f => { if (X.st === 'come' || X.on) { if (f) then = f; return true; } i
 const start = () => { body().visible = true; X.st = 'come'; t = 0; P.formOn = false; from.set(26, P.landed ? 30 : -34, 210); G.audio.play('dash', { gain: .8, rate: .6 }); };
 const board = () => { X.st = 'on'; X.on = true; t = 0; low = 0; if (P.landed) { P.landed = false; P.airT = 0; } P.vel.y = Math.max(P.vel.y, P.alt < 12 ? 24 : 0); P.sv -= 3; P.kick(.35); G.audio.play('clang', { gain: .9 }); G.audio.play('servoUp', { gain: .6 }); if (!G.saga.seq) G.hud.alert('탑승 완료'); };
 X.leave = quiet => { then = null; if (X.st === 'off' || X.st === 'leave') return; const was = X.on; X.on = false; X.st = 'leave'; t = 0; P.rush = 0; if (g) { home.x = g.position.x + K.ox; home.y = g.position.y; home.z = g.position.z + K.oz; } vel.copy(P.vel); if (was && !quiet) { G.audio.play('hatch', { gain: .6 }); G.hud.alert('탑승기에서 내림'); } };
-X.toggle = () => { if (X.on || X.st === 'come') { if (X.on && !P.landed) P.vel.y = Math.max(P.vel.y, 16); X.leave(); } else if (!X.call()) G.audio.play('liftFail', { gain: .4 }); };
+X.toggle = () => { if (G.swift.me() && X.st === 'off') { P.inp.morph = true; return; } /* this one is its own carrier */ if (X.on || X.st === 'come') { if (X.on && !P.landed) P.vel.y = Math.max(P.vel.y, 16); X.leave(); } else if (!X.call()) G.audio.play('liftFail', { gain: .4 }); };
 X.reset = () => { X.st = 'off'; X.on = false; X.open = 0; X.rush = 0; then = null; solo = 0; if (g) { g.visible = false; O.open(g, 0); g.parent?.remove(g); } };
 /* the dive: no asking, it is simply there */
 X.dive = () => { if (!X.on && X.st !== 'come') start(); };
@@ -37,7 +37,7 @@ X.sit = () => {
 X.update = dt => {
   if (!G.sim || !Z.world) { if (X.st !== 'off') X.reset(); return; }
   if (!P.alive && X.st !== 'off') X.reset(); const s = G.saga.seq;
-  if (P.boosting && !P.landed && !X.on && !Z.fight && !s && !G.saga.act && X.st === 'off') { solo += dt; if (solo > 3 && G.time > hint) { hint = G.time + 180; G.hud.alert(`${G.touch ? '탑승기 버튼' : G.keys.name('ride')}로 탑승기를 부르면 훨씬 빨라집니다`); } } else solo = 0;
+  if (P.boosting && !P.landed && !X.on && !Z.fight && !s && !G.saga.act && X.st === 'off') { solo += dt; if (solo > 3 && G.time > hint) { hint = G.time + 180; if (!P.formOn) G.hud.alert(G.swift.me() ? `${G.touch ? '탑승기 버튼' : G.keys.name('ride')}로 변형하면 탑승기 없이 고속으로 비행합니다` : `${G.touch ? '탑승기 버튼' : G.keys.name('ride')}로 탑승기를 부르면 훨씬 빨라집니다`); } } else solo = 0;
   if (X.st === 'off') return; body(); t += dt;
   const wide = s && s.k === 'down' && !s.shed ? G.smooth(1.9, 3.4, s.t) : 0; if (s && s.shed) X.open = 0; X.open = G.damp(X.open, X.st === 'park' ? (G.saga.data().shield ? 1 : 0) : wide, 5, dt); O.open(g, X.open);
   if (X.st === 'park') { g.quaternion.setFromEuler(new T.Euler(0, P.yaw, 0)); g.position.set(-13, 0, -2).applyQuaternion(g.quaternion).add(P.pos); g.position.y = P.pos.y - 5.4; jets(0, dt); return; }
