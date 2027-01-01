@@ -101,18 +101,19 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { pau
 
 /* ---------- step ---------- */
 const tmp = new T.Vector3(); 
+let seen = 0; /* what is only looked at moves once a picture, however many steps the picture takes: two steps of smoke look like one, and cost twice */
 G.step = dt => { G.audio.tick(dt);
   if (G.state === 'play' && G.dev && (G.dev.open || G.dev.hold) && !(G.sim && G.simu.busy())) return G.dev.still(dt, cam);
   if (G.state === 'play') { G.brawl.update(dt); dt *= G.brawl.scale(dt); } if (G.hitstop > .04) G.hitstop = .04; if (G.hitstop > 0 && G.state === 'play') { G.hitstop -= dt; dt *= .12; } G.time += dt; const P = G.player;
   if (G.state === 'play' && G.sim && G.simu.busy()) { if (!G.simu.hold) { G.korea.stream(); G.simu.drawMap(); } G.saga.still(dt); return; }
   if (G.state === 'play') {
-    input(dt); if (G.sim) G.simu.pre(dt); const f = I.fire, p = I.paint; I.fire = I.fireNow; I.paint = I.paintNow; P.camera(cam, dt); cam.updateMatrixWorld(); P.update(dt); I.fire = f; I.paint = p; G.combat.update(dt); G.mission.update(dt);
+    input(dt); if (G.sim) G.simu.pre(dt); const f = I.fire, p = I.paint; I.fire = I.fireNow; I.paint = I.paintNow; P.camera(cam, dt); cam.updateMatrixWorld(); P.update(dt); I.fire = f; I.paint = p; G.combat.update(dt); G.mass.solid(dt); G.mission.update(dt);
     if (G.state !== 'play') return; if (document.body.dataset.view !== (G.view === 'cockpit' ? 'in' : 'out')) document.body.dataset.view = G.view === 'cockpit' ? 'in' : 'out'; if (G.view === 'cockpit') { P.camera(cam, 0); P.glance(cam, dt); } else G.chase.update(cam, dt); cam.updateMatrixWorld();
     G.cockpit.update(dt, cam); G.rwr.update(dt);
     if (G.sim && !G.sub) G.korea.stream(); /* the country is built once a picture, however many steps the picture takes */
   } else if (G.state === 'board') { G.board.update(dt, cam); if (G.state === 'play') return; } else if (G.state === 'menu' || G.state === 'load') G.hangar.update(dt, cam);
-  if (G.state === 'play' || G.state === 'result') { G.world.update(dt, cam, G.state === 'play' ? P.vel : null); G.fx.update(dt, cam); G.blade.update(dt); }
-  G.hud.draw(dt);
+  if (G.state === 'play' || G.state === 'result') { G.world.update(dt, cam, G.state === 'play' ? P.vel : null); G.blade.update(dt); }
+  seen = Math.min(.06, seen + dt); if (G.sub) return; const d = seen; seen = 0; if (G.state === 'play' || G.state === 'result') G.fx.update(d, cam); G.hud.draw(d);
 };
 /* ---------- hangar: choose a frame ---------- */
 const pick = id => { const P = G.player; if (P.F && P.F.id !== id && G.front) G.front.dip = 1; P.setFrame(id); const F = P.F; store.set('im-pick', F.id); $('frameId').textContent = F.name; $('frameRole').textContent = F.role; $('frameText').textContent = F.text; $('frameBars').innerHTML = ['장갑', '기동', '사거리', '격투'].map((n, i) => `<div><dt>${n}</dt><dd><i style="width:${F.bars[i] * 10}%"></i></dd></div>`).join(''); document.body.dataset.under = F.under ? 1 : ''; document.querySelectorAll('[data-frame]').forEach(b => b.classList.toggle('sel', b.dataset.frame === F.id)); arm(F.id); };
@@ -140,7 +141,7 @@ G.cockpit.update(.016, cam); G.state = 'play'; if (G.ready && G.veil) await G.re
 if (!window.__TEST || window.__TITLE) G.front.begin();
 if (window.__TEST) return;
 const fq = []; let last = performance.now(); const loop = now => {
-  requestAnimationFrame(loop); const raw = (now - last) / 1000; const lim = +G.gfx.v.cap; if (raw < (lim ? 1 / lim - .0012 : .0072)) return; last = now; if (G.gfx.v.fps === '1' && (fq.push(raw), fq.length >= 24)) { let s = 0; for (const x of fq) s += x; $('fpsB').textContent = `${Math.round(fq.length / s)} FPS${G.gov.label()}`; fq.length = 0; } if (G.state === 'pause' || G.ready?.hold) return; let dt = Math.min(.05, raw); if (G.state === 'result') dt *= .3; const c0 = performance.now(), k = Math.ceil(dt / .0175); G.pace.frame(raw); G.clear?.tick(); for (let i = 0; i < k; i++) { G.sub = k - 1 - i; G.step(dt / k); } G.sub = 0; G.render(dt); G.pace.rest();
+  requestAnimationFrame(loop); const raw = (now - last) / 1000; const lim = +G.gfx.v.cap; if (raw < (lim ? 1 / lim - .0012 : .0072)) return; last = now; if (G.gfx.v.fps === '1' && (fq.push(raw), fq.length >= 24)) { let s = 0; for (const x of fq) s += x; $('fpsB').textContent = `${Math.round(fq.length / s)} FPS${G.gov.label()}`; fq.length = 0; } if (G.state === 'pause' || G.ready?.hold) return; let dt = Math.min(.05, raw); if (G.state === 'result') dt *= .3; const c0 = performance.now(), k = Math.ceil(dt / .021); G.pace.frame(raw); G.clear?.tick(); G.fuse?.mine(); for (let i = 0; i < k; i++) { G.sub = k - 1 - i; G.step(dt / k); } G.sub = 0; G.render(dt); G.pace.rest();
   G.gov.step(raw, (performance.now() - c0) / 1000);
 }; requestAnimationFrame(loop);
 })();
