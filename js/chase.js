@@ -1,7 +1,7 @@
 // chase.js : the outside camera. Follows close and steady in a fight, orbits freely on request, and frames the climb to space and the fall back
 (() => {
 const T = window.THREE, G = window.G, P = G.player, cl = G.clamp, H = G.chase = { dist: 27, k: 1 }, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), E = new T.Euler(0, 0, 0, 'YXZ'), q = new T.Quaternion(), p = V(), to = V(), lag = V(), rt = V();
-let side = 5.5, dist = 27, up = 4.6, yaw = 0, pit = 0, fresh = true, cine = 0, C = null, pad = null, near = 0, foe = null; H.cut = () => { fresh = true; C = null; cine = 0; };
+let side = 5.5, dist = 27, up = 4.6, yaw = 0, pit = 0, fresh = true, cine = 0, C = null, pad = null, near = 0, low = 0, foe = null; H.cut = () => { fresh = true; C = null; cine = 0; };
 /* shots by phase: [az round the machine from dead astern, height angle, distance, field of view] */
 const shot = s => {
   if (s.k === 'cat') return s.g >= 0 ? [.95 - s.g * .12, .10, 26 + s.g * 15, 70] : s.st === 0 ? [2.3 - s.t * .07, .42, 11.6, 84] : s.st === 1 ? [2.35 - s.t * .03, -.04, 25, 46] : [.98, .02, 25, 56];
@@ -29,7 +29,8 @@ H.update = (cam, dt) => {
   if (cine > 0) cine = Math.max(0, cine - dt / 1.6); const c = cine * cine * (3 - 2 * cine), form = P.form || 0, sp = P.vel.length();
   yaw = P.aimYaw + P.hx; pit = cl(P.aimPitch + P.hy, -1.3, 1.3);
   const bl = blades(dt, orbit); H.blades = bl;
-  const wantD = ((P.landed || G.skiff.on ? 24 : 27) + 9 * (P.rush || 0) + 4 * form + (G.simu.world && !G.orbit.on && G.saga.data()?.boost ? 9 : 0) + (G.skiff.on ? 10 : P.landed ? 0 : 2) + 3 * Math.min(1, sp / 170)) * (1 + (H.zoom ? H.zoom - 1 : 0) * orbit) + 5 * orbit + 2 * bl, aim = P.target && P.target.alive ? 1 : 0, wantS = (7.6 + 1.8 * aim) * (1 - orbit) * (1 - .7 * (P.rush || 0)) * (P.charge > .2 ? 1.25 : 1); dist = fresh ? wantD : damp(dist, wantD, 3.2, dt); side = fresh ? wantS : damp(side, wantS, 5, dt); up = damp(up, 8.2 + 1.5 * aim - (3 + 1.5 * aim) * orbit - 3.2 * bl, 4, dt);
+  /* standing on its wheels the body lies far lower than one that stands on its feet: the camera sinks with it and steps back, so the tail stays in the picture */ { const on = P.whl && P.landed ? 1 - orbit : 0; low = fresh ? on : damp(low, on, 2.2, dt); }
+  const wantD = ((P.landed || G.skiff.on ? 24 : 27) + 9 * (P.rush || 0) + 4 * form + (G.simu.world && !G.orbit.on && G.saga.data()?.boost ? 9 : 0) + (G.skiff.on ? 10 : P.landed ? 0 : 2) + 3 * Math.min(1, sp / 170)) * (1 + (H.zoom ? H.zoom - 1 : 0) * orbit) + 5 * orbit + 2 * bl + 6 * low, aim = P.target && P.target.alive ? 1 : 0, wantS = (7.6 + 1.8 * aim) * (1 - orbit) * (1 - .7 * (P.rush || 0)) * (P.charge > .2 ? 1.25 : 1); dist = fresh ? wantD : damp(dist, wantD, 3.2, dt); side = fresh ? wantS : damp(side, wantS, 5, dt); up = damp(up, 8.2 + 1.5 * aim - (3 + 1.5 * aim) * orbit - 3.2 * bl - 3.6 * low, 4, dt);
   E.set(pit * .92 + n(1.1) * .03, yaw + .62 * bl + n(1.37) * .03, (P.camRoll || 0) * .35 + n(.9) * .03); q.setFromEuler(E); p.set(side + lag.x * (1 - orbit), up + lag.y * .6, dist + lag.z).applyQuaternion(q);
   // never behind a wall or under the ground: shorten the arm to whatever is clear
   const L = p.length(); rt.copy(p).divideScalar(L); to.copy(P.pos); to.y += 4.5; if (!G.orbit.on) { const h = G.world.ray(to, rt, L + 3, 3); if (h && !h.ground && h.t < L + 2) p.multiplyScalar(cl((h.t - 2.5) / L, .3, 1)); } cam.position.copy(P.pos).add(p); if (!G.orbit.on) { const f = G.sim ? Math.max(G.korea.land(cam.position.x, cam.position.z), G.korea.floor(cam.position.x, cam.position.z, cam.position.y) || -1e5) + 2.5 : 3; if (cam.position.y < f && f < 1e5) cam.position.y = f; }
