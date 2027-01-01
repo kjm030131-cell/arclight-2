@@ -4,11 +4,11 @@ import bpy,bmesh,math,json,base64,zlib,random,numpy as np
 from mathutils import Vector as V,Matrix,Euler
 from mathutils.bvhtree import BVHTree
 PI=math.pi;bpy.ops.wm.read_factory_settings(use_empty=True);SC=bpy.context.scene
-MAT='ABCDITSLKGRH';N={};rnd=random.Random(9);FLIP=[False]
+PIVOT={};LAYER=[''];MAT='ABCDITSLKGRH';N={};rnd=random.Random(9);FLIP=[False]
 def E3(r):return Euler(r,'XYZ').to_matrix()
 def emit(n,bm,soft=None,tone=1,M=None):
   """corners of a finished solid go to its joint. layer m = stuff, k = 0 face 1 milled edge 2 sunk face"""
-  lm=bm.faces.layers.int['m'];lk=bm.faces.layers.int['k'];bm.normal_update();out=N.setdefault(n,[]);tn=tone*(.95+rnd.random()*.10);cs=math.cos(math.radians(soft or 50))
+  lm=bm.faces.layers.int['m'];lk=bm.faces.layers.int['k'];bm.normal_update();out=N.setdefault(n+LAYER[0],[]);tn=tone*(.95+rnd.random()*.10);cs=math.cos(math.radians(soft or 50))
   for f in bm.faces:
     k=f[lk];vs=[]
     for v in f.verts:
@@ -49,9 +49,21 @@ def half(bm,p,n): # keep what lies behind the plane, close the cut
   r=bmesh.ops.bisect_plane(bm,geom=bm.verts[:]+bm.edges[:]+bm.faces[:],dist=1e-5,plane_co=p,plane_no=n,clear_outer=True);e=[x for x in r['geom_cut'] if isinstance(x,bmesh.types.BMEdge)]
   if e:bmesh.ops.contextual_create(bm,geom=e)
 def carve(bm,cut):
-  """take one solid out of another"""
-  a=bpy.data.meshes.new('a');b=bpy.data.meshes.new('b');lm=bm.faces.layers.int['m'];m0=bm.faces[:][0][lm] if len(bm.faces) else 0;bm.to_mesh(a);bm.free();cut.to_mesh(b);cut.free();o=bpy.data.objects.new('a',a);c=bpy.data.objects.new('b',b);SC.collection.objects.link(o);SC.collection.objects.link(c)
-  q=o.modifiers.new('x','BOOLEAN');q.operation='DIFFERENCE';q.object=c;q.solver='EXACT';e=o.evaluated_get(bpy.context.evaluated_depsgraph_get());me=e.to_mesh();r=new();r.from_mesh(me);lm=r.faces.layers.int['m'];e.to_mesh_clear();bpy.data.objects.remove(o);bpy.data.objects.remove(c)
+  """take one solid out of another. A cut that comes back larger than the work is thrown away"""
+  for x in(bm,cut):
+    bmesh.ops.recalc_face_normals(x,faces=x.faces)
+    if x.calc_volume(signed=True)<0:bmesh.ops.reverse_faces(x,faces=x.faces)
+  box=lambda vs:[f(v[i] for v in vs) for i in range(3) for f in(min,max)];B0=box([v.co for v in bm.verts]);v0=bm.calc_volume();a=bpy.data.meshes.new('a');b=bpy.data.meshes.new('b');lm=bm.faces.layers.int['m'];m0=bm.faces[:][0][lm] if len(bm.faces) else 0
+  bm.to_mesh(a);keep=bm;cut.to_mesh(b);cut.free();o=bpy.data.objects.new('a',a);c=bpy.data.objects.new('b',b);SC.collection.objects.link(o);SC.collection.objects.link(c);q=o.modifiers.new('x','BOOLEAN');q.operation='DIFFERENCE';q.object=c;r=None
+  for solver,own in(('EXACT',False),('EXACT',True),('MANIFOLD',False),('FLOAT',False)):
+    try:q.solver=solver;q.use_self=own
+    except TypeError:continue
+    e=o.evaluated_get(bpy.context.evaluated_depsgraph_get());me=e.to_mesh();r=new();r.from_mesh(me);e.to_mesh_clear();B1=box([v.co for v in r.verts]) if len(r.verts) else None
+    if B1 and abs(r.calc_volume())<=v0*1.002 and all((B1[i]>B0[i]-.01) if i%2==0 else (B1[i]<B0[i]+.01) for i in range(6)):break
+    r.free();r=None
+  bpy.data.objects.remove(o);bpy.data.objects.remove(c)
+  if r is None:print('carve kept whole',[round(x,2) for x in B0]);return keep
+  keep.free();lm=r.faces.layers.int['m']
   for f in r.faces:f[lm]=m0
   bmesh.ops.remove_doubles(r,verts=r.verts,dist=1e-4);bmesh.ops.dissolve_limit(r,angle_limit=math.radians(.8),verts=r.verts,edges=r.edges);return r
 def mill(bm,b,seg=2,ang=18):
@@ -187,7 +199,7 @@ def bake(rays=40,dist=1.1):
   for i in range(rays):z=math.sqrt((i+.5)/rays);r=math.sqrt(1-z*z);a=2*PI*i/g;H.append(V((r*math.cos(a),r*math.sin(a),z)))
   O={}
   for n,T in N.items():
-    P=[tuple(q[0]) for _,t,_ in T for q in t];bv=BVHTree.FromPolygons(P,[(i,i+1,i+2) for i in range(0,len(P),3)]);memo={};L=[]
+    P=[tuple(q[0]) for a in(n,n[:-1] if n[-1]=='!' else n+'!') for _,t,_ in N.get(a,[]) for q in t];bv=BVHTree.FromPolygons(P,[(i,i+1,i+2) for i in range(0,len(P),3)]);memo={};L=[]
     for m,t,k in T:
       o=[]
       for p,q in t:
