@@ -1,10 +1,10 @@
 // fuse.js : a machine is a hundred and fifty plates hung on moving joints. The graphics card would rather have one shape per material, so the plates
 // are poured into a few skinned shapes that follow the same joints. A plate that is scarred, cut or taken off steps out and is drawn by itself again
 (() => {
-const T = window.THREE, G = window.G, C = G.combat, F = G.fuse = { tick: 0, n: 0 }, cache = new Map(), ZERO = new Float32Array(16), inv = new T.Matrix4(), mm = new T.Matrix4();
+const T = window.THREE, G = window.G, C = G.combat, F = G.fuse = { n: 0 }, cache = new Map(), ZERO = new Float32Array(16), inv = new T.Matrix4(), mm = new T.Matrix4();
 class Frame extends T.Skeleton {
   constructor(root, list) { super(list.map(l => l.o), list.map(() => new T.Matrix4())); this.root = root; this.list = list; this.stamp = -1; }
-  update() { if (this.stamp === F.tick) return; this.stamp = F.tick; const A = this.boneMatrices, r = this.root; inv.copy(r.matrixWorld).invert();
+  update() { /* once per step of the game, whichever way the page was loaded: the picture is drawn in several passes */ const now = G.state === 'play' && !G.dev?.open ? G.time : -1 - G.renderer.info.render.frame; if (this.stamp === now) return; this.stamp = now; const A = this.boneMatrices, r = this.root; inv.copy(r.matrixWorld).invert();
     for (let i = 0; i < this.list.length; i++) { const l = this.list[i], o = l.o; let on = o.material === l.m, q = o; if (on !== l.on) { l.on = on; o.layers.mask = on ? 0 : 1; } while (on && q !== r) { if (!q || !q.visible) on = false; else q = q.parent; } if (on) mm.multiplyMatrices(inv, o.matrixWorld).toArray(A, i * 16); else A.set(ZERO, i * 16); }
     if (this.boneTexture) this.boneTexture.needsUpdate = true; }
 }
@@ -34,5 +34,4 @@ F.rehearse = async () => { if (F.done || !G.sim) return; F.done = true; const P 
     /* lamps that are out stay out: their number is part of every shader */ S.traverse(o => { if (!o.isLight || !o.visible) return; let q = o.parent; while (q && q.visible) q = q.parent; if (q) { undo.push(() => { o.visible = true; }); o.visible = false; } }); S.traverse(o => { if (o.isLight) return; if (!o.visible) { undo.push(() => { o.visible = false; }); o.visible = true; } if (!(o.isMesh || o.isLine || o.isPoints || o.isSprite)) return; if (o.frustumCulled) { undo.push(() => { o.frustumCulled = true; }); o.frustumCulled = false; } if (o.isInstancedMesh && o.count === 0) { undo.push(() => { o.count = 0; }); o.count = 1; } else if (o.geometry?.isInstancedBufferGeometry && o.geometry.instanceCount === 0) { undo.push(() => { o.geometry.instanceCount = 0; }); o.geometry.instanceCount = 1; } });
     G.player.camera(G.camera, 0); G.camera.updateMatrixWorld(); { const A = G.av, k = [P.boot, A?.R, G.view]; if (A) { P.boot = 4; A.R = 0; G.view = 'cockpit'; for (let i = 0; i < 6; i++) A.shoot(G.renderer); G.renderer.setRenderTarget(null); [P.boot, A.R, G.view] = k; } } G.render(.001); await rest(); while (undo.length) undo.pop()(); G.render(.001); for (const p of G.renderer.info.programs) p.usedTimes++; /* kept, even when the thing that first needed it is gone */
   } catch (e) { console.warn('rehearsal', e); } while (undo.length) undo.pop()(); for (const [o, k, own, fn] of keep) own ? o[k] = fn : delete o[k]; G.roles.force = f0; C.clear(); X.clear(); G.brk.clear(); G.rwr.reset(); };
-const draw = G.render; if (draw) G.render = dt => { F.tick++; draw(dt); };
 })();

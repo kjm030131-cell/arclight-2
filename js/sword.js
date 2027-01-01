@@ -143,7 +143,7 @@ const tq = new window.THREE.Quaternion(), tv = V(), tw = V(); let hiss = 0, tcr 
 Z.lead = rig => { const p = P(), b = rig?.p?.blade; if (!b || !p.tor || !p.torAt || p.mel < 0) return; b.parent.updateWorldMatrix(true, false); b.parent.worldToLocal(tw.copy(p.torAt)).sub(b.position); if (tw.z > -1) return; X.aimQ(tq, tw.normalize(), V(0, 1, 0)); b.quaternion.slerp(tq, p.tor); };
 /* the stroke itself */
 Z.step = (dt, dir) => {
-  const p = P(), i = p.inp, only = G.duel.only(); if (only && i.melee) { const d = p.cutDir; swing(d || 'h'); if (!d) p.cutDir = 'h'; } i.melee = false; if (p.mel < 0) { p.tor = 0; return; } if (p.tor) { p.mel = .56; torch(dt); return; } const c = p.cutDir, m0 = p.mel, tg = p.melTgt && p.melTgt.alive ? p.melTgt : null; p.mel += dt / (TIME[c] || .8);
+  const p = P(), i = p.inp, only = G.duel.only(); if (only && i.melee) { const d = p.cutDir; swing(d || 'h'); if (!d) p.cutDir = 'h'; } i.melee = false; if (p.mel < 0) { p.tor = 0; return; } if (p.tor) { p.mel = .56; torch(dt); return; } const c = p.cutDir, m0 = p.mel, tg = p.melTgt && p.melTgt.alive ? p.melTgt : null; p.mel += dt / ((TIME[c] || .8) * (only ? 1 : 1.22));
   const cross = q => m0 < q && p.mel >= q; if (cross(.35)) { G.audio.play('brand', { gain: c === 'v' ? 1.3 : 1.05, rate: ({ h: 1, r: 1.12, v: .84, s: 1.22 })[c] * (.96 + Math.random() * .08) }); p.sv -= .7; if (!tg && p.landed) p.vel.addScaledVector(G.fwd(p.aimYaw, 0), c === 's' ? 34 : 15); }
   if (cross(.48) && p.landed) { p.sv -= c === 'v' ? 2 : 1; G.audio.play('step', { gain: .8, rate: .9 }); const f = G.fwd(p.aimYaw, 0); for (let k = 0; k < 5; k++) G.fx.dust(p.pos.x + f.x * 3, p.pos.y - 7, p.pos.z + f.z * 3, 4); }
   if (cross(.66) && !p.melHit && tg && !only) G.hud.note('빗나감', 0);

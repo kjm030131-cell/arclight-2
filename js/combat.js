@@ -31,28 +31,28 @@ function bolts(dt) {
 /* ---------- SWARMLINE : guided darts. Each has its own orbit, passes through and comes round again ---------- */
 C.launchDarts = locks => {
   const P = G.player; locks.forEach((e, i) => setTimeout(() => {
-    if (!P.alive || G.state !== 'play') return; const s = i % 2, p = V().set(s ? 1.6 : -1.6, 6.6, .5).applyQuaternion(P.q).add(P.pos), up = t1.set((s ? 1 : -1) * R(.5, 1), R(.5, 1.1), R(-.1, .5)).applyQuaternion(P.q);
+    if (!P.alive || G.state !== 'play') return; const s = i % 2, p = V().set(s ? 1.6 : -1.6, 6.6, .5).applyQuaternion(P.q).add(P.pos), up = t1.set((s ? 1 : -1) * R(.16, .30), 1, R(.02, .14)).applyQuaternion(P.q).clone();
     const m = G.models.dart(); m.scale.setScalar(1.15); G.scene.add(m);
-    C.darts.push({ m, p, v: P.vel.clone().addScaledVector(up, 44), e, t: 0, ph: i * 2.399, amp: R(.55, 1.1), dir: i % 2 ? 1 : -1, passes: 0, rib: G.fx.ribbon([1.5, 1.0, .55], .16, .22), hue: i });
-    G.audio.play('dartOut', { gain: .7, rate: 1 + i * .035, pan: s ? .5 : -.5 }); G.fx.flash(p, 2.4, [1.8, 1.6, 1.3], .1); P.kick(.12);
-  }, i * 85));
+    C.darts.push({ m, p, v: P.vel.clone().addScaledVector(up, 30), e, t: 0, up: up.clone().normalize(), fan: ((i % 6) - 2.5) / 2.5, side: s ? 1 : -1, passes: 0, rib: G.fx.ribbon([2.2, 1.3, .6], .2, .30), hue: i });
+    G.audio.play('dartOut', { gain: .7, rate: 1 + i * .035, pan: s ? .5 : -.5 }); G.fx.launch(p, up.clone().normalize(), .9, P.vel); P.sv -= .35; P.kick(.16);
+  }, i * 95));
 };
 function darts(dt) {
   for (let i = C.darts.length - 1; i >= 0; i--) {
     const d = C.darts[i]; d.t += dt; let kill = d.t > 9 || d.passes > 0;
     if (!d.e || !d.e.alive) d.e = G.enemies.filter(e => e.alive).sort((a, b) => a.pos.distanceToSquared(d.p) - b.pos.distanceToSquared(d.p))[0];
-    if (d.t < .2) d.v.multiplyScalar(Math.exp(-2.2 * dt));                              // drift clear, fold out, then ignite
+    /* out of the tube on a cold charge and straight up; it hangs for a moment, leans over onto its heading, and only then the motor cuts in. From there the salvo opens like a hand and closes on the target */
+    if (d.t < .34) { d.v.multiplyScalar(Math.exp(-1.9 * dt)); d.v.y -= (G.orbit.on ? 0 : 9) * dt; (d.nose ||= d.up.clone()); if (d.e) d.nose.lerp(t1.copy(d.e.mid()).sub(d.p).normalize().addScaledVector(d.up, .8).normalize(), 1 - Math.exp(-9 * G.smooth(.1, .34, d.t) * dt)).normalize(); }
     else if (d.e) {
-      if (!d.lit) { d.lit = 1; G.audio.play('whistle', { pos: d.p, gain: .55, rate: R(.62, .95) }); }
-      const to = t1.copy(d.e.mid()).addScaledVector(d.e.vel, .15).sub(d.p), dist = to.length(); to.divideScalar(dist);
-      const a = d.ph + d.t * 5.2 * d.dir, side = t2.set(-to.z, 0, to.x).normalize(), up = t3.crossVectors(to, side), k = d.amp * G.clamp((dist - 18) / 130, 0, 1);
-      to.addScaledVector(side, Math.cos(a) * k).addScaledVector(up, Math.sin(a) * k + (d.cool > 0 ? .8 : 0)).normalize();
-      const sp = G.clamp(110 + d.t * 130, 0, 270); d.cool = Math.max(0, (d.cool || 0) - dt);
-      const cur = d.v.length(); d.v.divideScalar(cur).lerp(to, 1 - Math.exp(-(d.cool > 0 ? 1.2 : 8.5) * dt)).normalize().multiplyScalar(G.damp(cur, sp, 4, dt));
+      if (!d.lit) { d.lit = 1; G.audio.play('whistle', { pos: d.p, gain: .55, rate: R(.62, .95) }); const s0 = Math.max(46, d.v.length()); d.v.copy(d.nose || d.up).multiplyScalar(s0); G.fx.flash(d.p, 3, [6, 4, 2], .1); G.fx.gas('burst', { x: d.p.x, y: d.p.y, z: d.p.z, vx: -d.v.x * .25, vy: -d.v.y * .25, vz: -d.v.z * .25, s: 2.6, life: .9, ease: 2, hot: 1, c: [.40, .40, .41], a: .6, grow: .4 }); d.D0 = d.p.distanceTo(d.e.pos); }
+      const to = t1.copy(d.e.mid()).addScaledVector(d.e.vel, .25).sub(d.p), dist = to.length(); to.divideScalar(dist);
+      const side = t2.set(-to.z, 0, to.x).normalize(), k = G.clamp((dist - 30) / Math.max(90, (d.D0 || 200) * .8), 0, 1), age = d.t - .34; to.addScaledVector(side, d.side * (.16 + .30 * Math.abs(d.fan)) * k); to.y += (.30 + .16 * d.fan) * k + (d.cool > 0 ? .8 : 0); to.normalize();
+      const sp = G.clamp(90 + age * 210, 0, 330); d.cool = Math.max(0, (d.cool || 0) - dt);
+      const cur = d.v.length(); d.v.divideScalar(cur).lerp(to, 1 - Math.exp(-(d.cool > 0 ? 1.2 : 2.6 + Math.min(6, age * 5) + (1 - k) * 4) * dt)).normalize().multiplyScalar(G.damp(cur, sp, 4, dt));
       if (dist < d.e.radius + 4 && d.cool <= 0) { d.passes++; d.cool = .55; d.e.hurt(72, d.p.clone(), d.e.hits()[0], true); G.fx.sparks(d.p, 16, [5, 3.6, 2], 40); G.fx.flash(d.p, 6, [4, 3, 2], .12); G.audio.play('pierce', { pos: d.p, gain: .9, rate: R(.9, 1.2) }); }
     } else kill = true;
-    d.p.addScaledVector(d.v, dt); const b = W().at(d.p.x, d.p.z); if ((b && d.p.y < b.top) || d.p.y < W().ground(d.p.x, d.p.z)) { if (d.t < .8) d.p.y += 40 * dt; else { kill = true; if (b) W().damageBuilding(b, 60); G.scar.near(d.p, 5); } }
-    d.m.position.copy(d.p); d.m.lookAt(t1.copy(d.p).sub(d.v)); d.m.rotateZ(d.t * 3); if (d.t > .2) { G.fx.feed(d.rib, d.p); G.fx.motor(d, d.p, d.v, dt); }
+    d.p.addScaledVector(d.v, dt); const b = W().at(d.p.x, d.p.z); if ((b && d.p.y < b.top) || d.p.y < W().ground(d.p.x, d.p.z)) { if (d.t < 1) d.p.y += 40 * dt; else { kill = true; if (b) W().damageBuilding(b, 60); G.scar.near(d.p, 5); } }
+    d.m.position.copy(d.p); d.m.lookAt(d.lit || !d.nose ? t1.copy(d.p).sub(d.v) : t1.copy(d.p).sub(d.nose)); d.m.rotateZ(d.hue); if (d.lit) { G.fx.feed(d.rib, d.p); G.fx.motor(d, d.p, d.v, dt); }
     if (kill) { G.fx.boom(d.p, .42); if (d.passes) G.audio.play('boom', { pos: d.p, gain: .55, rate: R(1.3, 1.6) }); G.scene.remove(d.m); G.fx.drop(d.rib); C.darts.splice(i, 1); }
   }
 }
@@ -63,9 +63,9 @@ C.flare = P => { for (let i = 0; i < 9; i++) { const a = R(-1, 1); C.flares.push
 function missiles(dt) {
   const P = G.player; let near = 1e9;
   for (let i = C.missiles.length - 1; i >= 0; i--) {
-    const m = C.missiles[i]; m.t += dt; if (m.tgt && m.tgt.t <= 0) m.tgt = null; const goal = m.tgt ? m.tgt.p : P.pos, to = t1.copy(goal).sub(m.p), D = to.length(); to.divideScalar(D); to.x += Math.sin(m.t * 5 + m.ph) * .16; to.y += Math.cos(m.t * 6 + m.ph) * .16;
+    const m = C.missiles[i]; m.t += dt; if (m.tgt && m.tgt.t <= 0) m.tgt = null; const goal = m.tgt ? m.tgt.p : P.pos, to = t1.copy(goal).sub(m.p), D = to.length(); to.divideScalar(D); { const k = G.clamp((D - 40) / 220, 0, 1); to.x += Math.cos(m.ph) * .22 * k; to.z += Math.sin(m.ph) * .22 * k; to.y += .26 * k; to.normalize(); } if (!m.lit && m.t > .3) { m.lit = 1; G.fx.flash(m.p, 2.6, [6, 3, 1.2], .1); G.fx.gas('burst', { x: m.p.x, y: m.p.y, z: m.p.z, s: 2.8, life: 1, ease: 2, hot: 1, c: [.30, .29, .29], a: .6, grow: .4 }); }
     if (m.t > .3) { const c = m.v.length(); m.v.divideScalar(c).lerp(to, 1 - Math.exp(-1.9 * dt)).normalize().multiplyScalar(G.damp(c, m.sp, 2, dt)); }
-    m.p.addScaledVector(m.v, dt); m.m.position.copy(m.p); m.m.lookAt(t2.copy(m.p).sub(m.v)); m.m.rotateZ(m.t * 2); G.fx.feed(m.rib, m.p); G.fx.motor(m, m.p, m.v, dt, [5, 1.7, .6]);
+    m.p.addScaledVector(m.v, dt); m.m.position.copy(m.p); m.m.lookAt(t2.copy(m.p).sub(m.v)); m.m.rotateZ(m.ph); if (m.lit) { G.fx.feed(m.rib, m.p); G.fx.motor(m, m.p, m.v, dt, [5, 1.7, .6]); }
     if (!m.tgt) near = Math.min(near, D); let kill = m.t > 8; if (D < 7) { kill = true; if (!m.tgt) P.hurt(17, m.v.clone().normalize(), 'missile'); }
     const b = W().at(m.p.x, m.p.z); if ((b && m.p.y < b.top) || m.p.y < W().ground(m.p.x, m.p.z)) { kill = true; if (b) W().damageBuilding(b, 130); G.scar.near(m.p, 6); }
     for (const s of G.shots) if (s.own && s.p.distanceToSquared(m.p) < 60 && (!s.pd || Math.random() < .14)) { kill = true; s.life = 0; }
@@ -78,7 +78,7 @@ function missiles(dt) {
 /* ---------- raiders ---------- */
 const KIND = {
   wisp: { name: '드론', hp: 45, r: 3.2, sp: 82, acc: 80, near: 70, far: 170, turn: 6, score: 100 },
-  mang: { name: '검투기', hp: 600, r: 6, sp: 74, acc: 70, near: 70, far: 230, turn: 3.2, score: 500 },
+  mang: { name: '검투기', hp: 600, r: 6, sp: 50, acc: 34, near: 70, far: 210, turn: 1.7, score: 500 },
   jang: { name: '지휘기', hp: 2900, r: 11, sp: 34, acc: 24, near: 150, far: 280, turn: 1.3, score: 5000 }
 };
 const FEET = 8;
@@ -113,9 +113,10 @@ class Enemy {
   }
   // a machine does not vanish: it goes limp, burns from inside for a moment, then goes up
   die() {
-    if (this.kind !== 'mang' || this.end) return this.burst0(); this.end = true; this.alive = false; this.hp = 0; G.stats.kills++; G.stats.score += this.k.score; G.gear?.kill(this); G.stats.last = this.name; if (C.duel === this) C.duel = null; G.fx.boom(this.mid(), .5); G.audio.play('crash', { pos: this.pos, gain: 1 }); if (!C.ally && !(G.hitstop > .05)) G.hitstop = .05; C.dying.push({ e: this, t: 0, n: 0, T: R(.55, .85) });
+    if (this.kind !== 'mang' || this.end) return this.burst0(); this.end = true; this.alive = false; this.hp = 0; G.stats.kills++; G.stats.score += this.k.score; G.gear?.kill(this); G.stats.last = this.name; if (C.duel === this) C.duel = null; G.fx.boom(this.mid(), .5); G.audio.play('crash', { pos: this.pos, gain: 1 }); if (!C.ally && !(G.hitstop > .05)) G.hitstop = .05; { const q = { e: this, t: 0, n: 0, T: R(.55, .85) }; C.dying.push(q); if (!G.orbit.on) G.weight.die(this, q); }
   }
   limp(q, dt) {
+    { const r = G.weight.limp(this, q, dt); if (r !== null) return r; if (q.T > 2) q.T = q.t + .6; }
     q.t += dt; this.t += dt; this.vel.y -= (G.orbit.on ? 0 : 22) * dt; this.vel.multiplyScalar(Math.exp(-.7 * dt)); this.pos.addScaledVector(this.vel, dt); this.root.position.copy(this.pos); this.root.rotation.x += (.5 + (this.kvx || 0) * .12) * dt; this.root.rotation.z += (this.side * .7) * dt; this.m.pose(this.t, dt, { air: true, stride: 0, thrust: Math.random() < .3 ? .7 : 0, push: t2.set(Math.sin(this.t * 13) * .6, .5, .8), vel: t3.set(0, -.6, .5).clone(), aim: V(.3, -.8, -.5).normalize(), recoil: 0, melee: -1, lower: 1 }); this.m.p.blade.visible = false; this.root.updateMatrixWorld();
     if (q.t > q.n * .16 + .05) { q.n++; const p = this.pos.clone().add(t1.set(R(-3, 3), R(-5, 6), R(-3, 3))); G.fx.boom(p, R(.22, .5)); G.fx.sparks(p, 14, [2.2, 3, 5], 34); G.audio.play('hit', { pos: p, gain: .9, rate: R(.6, .9) }); }
     if (q.t > q.T) { this.burst0(true); const D = this.pos.distanceTo(G.player.pos); if (D < 260) G.player.kick(.55 * (1 - D / 260)); return true; }
@@ -139,13 +140,13 @@ class Enemy {
     if (kind === 'mang') {
       const old = this.pos.clone(), fl = W().floor(this.pos.x, this.pos.z, this.pos.y - FEET);
       if (this.mode === 'stand') {
-        air = false; const to = t1.copy(P.pos).sub(this.pos).setY(0).normalize(), sd = this.side, ws = this.b ? 0 : this.off?.leg ? 6 : this.shy ? 9 : 30; this.vel.x = G.damp(this.vel.x, (to.x * .4 - to.z * sd) * ws, 3, dt); this.vel.z = G.damp(this.vel.z, (to.z * .4 + to.x * sd) * ws, 3, dt); this.vel.y = 0; { const q = Math.hypot(this.vel.x, this.vel.z); stride = q > 15 ? 0 : q / 12; if (q > 15 && Math.random() < dt * 30) G.fx.dust(this.pos.x, fl + .6, this.pos.z, 3); this.skate = q > 15; } const o = this.phase; this.phase += G.models.gait(Math.hypot(this.vel.x, this.vel.z)) * dt; if (Math.floor(o / Math.PI) !== Math.floor(this.phase / Math.PI) && stride > .2) { this.sv -= 1; G.audio.play('step', { pos: this.pos, gain: .8, rate: .85 }); fl > 0 ? G.fx.dust(this.pos.x, fl + .5, this.pos.z, 3) : G.fx.spray(this.pos.x, 1.8, this.pos.z, 5); }
+        air = false; const to = t1.copy(P.pos).sub(this.pos).setY(0).normalize(), sd = this.side, ws = this.b ? 0 : this.off?.leg ? 6 : this.shy ? 8 : 13; this.vel.x = G.damp(this.vel.x, (to.x * .4 - to.z * sd) * ws, 3, dt); this.vel.z = G.damp(this.vel.z, (to.z * .4 + to.x * sd) * ws, 3, dt); this.vel.y = 0; { const q = Math.hypot(this.vel.x, this.vel.z); stride = q > 15 ? 0 : q / 12; if (q > 15 && Math.random() < dt * 30) G.fx.dust(this.pos.x, fl + .6, this.pos.z, 3); this.skate = q > 15; } const o = this.phase; this.phase += G.models.gait(Math.hypot(this.vel.x, this.vel.z)) * dt; if (Math.floor(o / Math.PI) !== Math.floor(this.phase / Math.PI) && stride > .2) { this.sv -= 1; G.audio.play('step', { pos: this.pos, gain: .8, rate: .85 }); fl > 0 ? G.fx.dust(this.pos.x, fl + .5, this.pos.z, 3) : G.fx.spray(this.pos.x, 1.8, this.pos.z, 5); }
         if (this.pos.y - FEET > fl + 3) { this.perch(); this.goalT = 5; } else this.pos.y = G.damp(this.pos.y, fl + FEET, 14, dt); this.thr = G.damp(this.thr, this.skate ? .7 : 0, 6, dt);
         if (this.goalT < 0) { if (!this.lost && !this.shy && !C.duel && D < 240 && Math.random() < .5 && G.phase === 'fight') { C.duel = this; this.mode = 'duel'; this.goalT = 5; this.mel = -1; } else { this.perch(); this.goalT = 6; } this.sv -= 2.5; this.vel.y = 26; for (let i = 0; i < 6; i++) G.fx.dust(this.pos.x, fl + 1, this.pos.z, 5); G.audio.play('dash', { pos: this.pos, gain: .8, rate: .85 }); }
       } else if (this.mode === 'duel') {
-        const g = P.pos.clone().addScaledVector(P.vel, .12); if (D > 60) g.y += 10; this.threat = 3; this.steer(g, this.mel >= 0 ? 60 : 92, 110, dt); this.thr = G.damp(this.thr, 1, 6, dt);
+        const g = P.pos.clone().addScaledVector(P.vel, .12); if (D > 60) g.y += 10; this.threat = 3; this.steer(g, this.mel >= 0 ? 40 : 62, 62, dt); this.thr = G.damp(this.thr, 1, 6, dt);
         if (this.mel < 0 && D < 34) { this.mel = 0; this.cut = false; G.audio.play('talon', { pos: this.pos, gain: 1.2, rate: .75 }); G.hud.alert(G.sword.warn()); }
-        if (this.mel >= 0) { this.mel += dt / 1.05; if (this.mel > .42 && !this.cut) { this.cut = true; if (D < 19) { if (P.mel >= 0 && P.mel < .7) C.clash(this, this.mid().lerp(P.pos, .5)); else { P.hurt(26 * G.diff.dmg, t1.copy(P.pos).sub(this.pos).normalize().clone(), 'blade'); G.audio.play('cut', { gain: 1 }); G.hitstop = .08; } } } if (this.mel >= 1) { this.mel = -1; C.duel = null; this.perch(); this.goalT = 6; } }
+        if (this.mel >= 0) { this.mel += dt / 1.55; if (this.mel > .42 && !this.cut) { this.cut = true; if (D < 19) { if (P.mel >= 0 && P.mel < .7) C.clash(this, this.mid().lerp(P.pos, .5)); else { P.hurt(26 * G.diff.dmg, t1.copy(P.pos).sub(this.pos).normalize().clone(), 'blade'); G.audio.play('cut', { gain: 1 }); G.hitstop = .08; } } } if (this.mel >= 1) { this.mel = -1; C.duel = null; this.perch(); this.goalT = 6; } }
         else if (this.goalT < 0) { C.duel = null; this.perch(); this.goalT = 6; }
       } else {
         this.hopT += dt; if (G.sim && this.air && (this.hopT > 5 || this.hopT > 2 && this.goal.distanceTo(this.pos) < 30)) { if (!this.lost && !this.shy && !C.duel && D < 260 && Math.random() < .5 && G.phase === 'fight') { C.duel = this; this.mode = 'duel'; this.goalT = 5; this.mel = -1; return; } this.perch(); } const h = Math.hypot(this.goal.x - this.pos.x, this.goal.z - this.pos.z), n = t3.copy(this.pos).addScaledVector(this.vel, .5), b = W().at(n.x, n.z, 8), g = t1.copy(this.goal); if (h > 16) g.y = Math.max(g.y + 9, b && b !== this.b ? b.top + 18 : 0, W().ground(this.pos.x, this.pos.z) + 20); this.steer(g.clone(), k.sp, k.acc, dt); this.thr = G.damp(this.thr, h > 16 ? .9 : .4, 5, dt);

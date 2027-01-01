@@ -147,7 +147,7 @@ let seatY = 0; const up = new T.Vector3();
 K.update = (dt, wcam) => { G.berth.update(dt);
   const P = G.player, i = P.inp, bo = P.boot; cam.fov = wcam.fov; cam.aspect = wcam.aspect; cam.updateProjectionMatrix();
   // the cradle holds the seat level against the frame: the glass trails the eye, and load pushes the seat along its travel
-  const pit = new T.Quaternion(); seatRide(dt, P); sq.copy(P.q).slerp(aq.setFromEuler(ae.set(P.aimPitch, P.aimYaw, P.camRoll + st.r.z)), .74); qi.copy(wcam.quaternion).invert(); K.cab.quaternion.copy(qi).multiply(sq); K.hull.quaternion.copy(qi).multiply(P.q);
+  const pit = new T.Quaternion(); seatRide(dt, P); sq.copy(P.q).slerp(aq.setFromEuler(ae.set(P.aimPitch, P.aimYaw, P.camRoll + st.r.z)), .74); qi.copy(wcam.quaternion).invert(); if (G.weight.on) { sq.premultiply(G.weight.tilt); K.cab.quaternion.copy(qi).multiply(sq); K.hull.quaternion.copy(qi).multiply(G.weight.tilt).multiply(P.q); } else { K.cab.quaternion.copy(qi).multiply(sq); K.hull.quaternion.copy(qi).multiply(P.q); }
   al.copy(P.acc).applyQuaternion(P.qi).multiplyScalar(1 / 110); al.y -= P.sv * .16; const kx = 96, kc = 10.5;
   ov.addScaledVector(al, -dt * 5.5).addScaledVector(off, -kx * dt).multiplyScalar(Math.exp(-kc * dt)); off.addScaledVector(ov, dt); off.clampLength(0, .048); K.cab.position.copy(off).multiplyScalar(-1).applyQuaternion(K.cab.quaternion); K.cab.position.addScaledVector(up.set(0, 1, 0).applyQuaternion(K.cab.quaternion), -(seatY = G.damp(seatY, (G.desk.seat - 1) * .022, 3, dt))); K.cab.position.y -= G.pilot.sway || 0; K.cab.quaternion.multiply(pit.setFromEuler(new T.Euler(off.z * -1.1 + off.y * .5, off.x * .5, off.x * 1.3)));
   // the machine round the seat: shifted and tipped the opposite way
