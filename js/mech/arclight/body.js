@@ -3,7 +3,7 @@
 const T = window.THREE, G = window.G, X = G.models, make = X.assemble, PI2 = Math.PI / 2, gunA = (...a) => X.gunA(...a);
 const H7 = window.SKINS.arclight;
 X.arclight = make('arclight', { hip: H7.hip[0], th: H7.th, sn: H7.sn, sh: H7.sh, ua: H7.ua, fa: H7.fa, muzzle: [0, .5, -7.6], headAt: H7.head, jets: [['chest', -1.43, 1.15, 1.46, .36, 5.6, 1.15], ['chest', 1.43, 1.15, 1.46, .36, 5.6, 1.15], ['shinL', 0, -2.5, .82, .16, 2.2, .8], ['shinR', 0, -2.5, .82, .16, 2.2, .8]], soles: [[0, -.98, -.85, .3, 3.0], [0, -.98, .42, .24, 2.4]], rcs: [-1, 1].flatMap(k => { const s = k < 0 ? 'L' : 'R'; return [['pad' + s, k * 1.34, .1, 0, [k, -.35, 0]], ['pad' + s, k * .4, .45, -.7, [0, 0, -1]], ['pad' + s, k * .4, .45, .66, [0, 0, 1]], ['pad' + s, k * .4, 1, 0, [0, 1, 0]], ['shin' + s, k * .85, -1.4, .1, [k, 0, 0]], ['shin' + s, 0, -1.6, -.8, [0, 0, -1]]]; }) },
-  m => ({ P: { A: m.milk, B: m.coal, S: m.gold, L: m.cyan }, skin: 'arclight', blade: 7, hand: .74, w: .72, aw: .78, lw: .78, 
+  m => ({ P: { A: m.milk, B: m.coal, S: m.gold, L: m.cyan }, skin: 'arclight', blade: 7, hand: .74, w: .72, aw: .78, lw: .78, tuck: .13,
     pelvis() {}, chest(A, S) { for (const s of [-1, 1]) S(s).jet(.36, .6, 1.43, 1.38, 1.36, 1.15); /* bells under the two pods */ }, pad() {}, uarm() {}, farm() {}, thigh() {}, shin() {}, foot() {},
     head() {},
     shield(A) {
