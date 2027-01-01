@@ -29,7 +29,7 @@ G.walk = (m = {}) => { const one = (g, m) => { const d = m.duty || g.duty, n = g
 class Rig {
   constructor(kind, D) {
     if (!cache[kind]) cache[kind] = D.build(); const src = cache[kind], dup = o => { const g = o.clone(true); return g; };
-    this.D = D; this.M = G.motions[kind] || NONE; this.C = { toe: 0, out: 0, roll: 0, knee: 0 }; this.root = new T.Group(); this.root.add(this.in = new T.Group()); const fit = D.fit || {}; this.p = {}; for (const k in src) { this.p[k] = dup(src[k]); if (fit[k]) this.p[k].scale.set(...fit[k]); this.in.add(this.p[k]); }
+    this.D = D; this.kind = kind; this.M = G.motions[kind] || NONE; this.C = { toe: 0, out: 0, roll: 0, knee: 0 }; this.root = new T.Group(); this.root.add(this.in = new T.Group()); const fit = D.fit || {}; this.p = {}; for (const k in src) { this.p[k] = dup(src[k]); if (fit[k]) this.p[k].scale.set(...fit[k]); this.in.add(this.p[k]); }
     this.muzzle = new T.Object3D(); this.muzzle.position.set(...D.muzzle); this.p.handR.add(this.muzzle); this.flames = [];
     if (this.p.wings) this.p.wings.children.forEach(w => { w.userData = { ...w.userData, home: w.position.clone() }; }); for (const n of ['pelvis', 'chest', 'head', 'nose']) if (this.p[n]) this.p[n].userData = { turn: this.p[n].quaternion.clone(), ...this.p[n].userData, home: this.p[n].position.clone() }; this.sw = V(); this.sv = V(); this.fv = V(); this.hR = V(2.6, 3.6, -4.6); this.hL = V(-3.2, 2, -3.4); this.fL = [V(-1.4, -7, 0), V(1.4, -7, 0)]; this.hy = 0; this.lean = V(); this.aim = V(0, 0, -1); this.curl = [.35, .9]; this.t = 0;
   }

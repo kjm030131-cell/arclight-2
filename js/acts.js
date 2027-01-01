@@ -4,6 +4,8 @@
 const T = window.THREE, G = window.G, { Rig } = G.models.parts, D = window.ACTS, N = D.parts, W = 3 + N.length * 4, V = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z), cl = G.clamp, X = G.acts = { n: {} };
 const C = {}; for (const k in D) if (k !== 'parts') { const b = Uint8Array.from(atob(D[k].d), c => c.charCodeAt(0)); C[k] = { n: D[k].n, a: new Int16Array(b.buffer) }; } X.C = C;
 const Q = {}; for (const p of N) Q[p] = new T.Quaternion(); const hip = V(), q1 = new T.Quaternion(), q2 = new T.Quaternion(), I = new T.Quaternion(), v = V(), w = V(), pos = {}; for (const p of N) pos[p] = V();
+/* more clips: for everybody, or for one machine alone, which then uses its own instead of the common one */
+X.more = (D, id) => { for (const k in D) { const b = Uint8Array.from(atob(D[k].d), c => c.charCodeAt(0)), n = id ? `@${id}.${k}` : k; C[n] = { n: D[k].n, a: new Int16Array(b.buffer) }; TIME[n] = D[k].t; HITS[n] = HITS[k]; } };
 const MIR = { L: 'R', R: 'L' };
 /* one moment of a clip. m: seen in a mirror */
 const read = (k, u, m) => { const c = C[k], x = cl(u, 0, 1) * (c.n - 1), i = Math.min(c.n - 2, x | 0), f = x - i, a = c.a, o = i * W, e = o + W, h = j => (a[o + j] * (1 - f) + a[e + j] * f) / 4000; hip.set(m ? -h(0) : h(0), h(1), h(2));
@@ -20,18 +22,21 @@ X.lay = (rig, a) => { const p = rig.p, d = rig.D, big = rig.in.scale.y, k = a.w;
   if (p.nose) { p.nose.position.lerp(v.copy(p.nose.userData.home).applyQuaternion(Q.chest), k); p.nose.quaternion.premultiply(q1.copy(I).slerp(Q.chest, k)); } if (p.wings) { p.wings.quaternion.copy(I).slerp(Q.chest, k); rig.tipW = true; }
   for (const s of ['L', 'R']) { rig['h' + s].copy(p['hand' + s].position); rig[s === 'L' ? 'fL' : 'fL'][s === 'L' ? 0 : 1].copy(p['foot' + s].position); } if (k > .35) p.blade.visible = false;
   if (rig.stowed && !rig.lefty) { const g = rig.gunO(); if (g) { const r = G.sword.rack(rig, 1); G.sword.carry(g, p.handR, r.at, r.q, 1); } } };
-const pose = Rig.prototype.pose; Rig.prototype.pose = function (t, dt, o) { if (this.tipW && this.p.wings) { this.p.wings.quaternion.identity(); this.tipW = false; } const a = this.act; /* the walk underneath stands still while the clip has it */ if (a && a.w > .5 && !a.legs) o = { ...o, stride: 0, slide: false, skid: 0, air: false, crouch: 0, drop: undefined, morph: 0, cruise: 0, thrust: Math.min(o.thrust || 0, .25) }; pose.call(this, t, dt, o); this.actY = 0; if (a && a.w > .002) X.lay(this, a); };
+/* the left arm alone, from the shoulder the machine has at that moment */
+const left = (rig, a) => { read(a.k, a.u, false); const p = rig.p, d = rig.D, k = a.w, L = p.uarmL.position, qa = p.uarmL.quaternion, qb = p.farmL.quaternion; qa.slerp(q1.copy(p.chest.quaternion).multiply(Q.uarmL), k); p.farmL.position.lerp(v.set(0, -d.ua, 0).applyQuaternion(qa).add(L), k); qb.slerp(q1.copy(p.chest.quaternion).multiply(Q.farmL), k); p.handL.position.lerp(v.set(0, -d.fa, 0).applyQuaternion(qb).add(p.farmL.position), k); p.handL.quaternion.slerp(q1.copy(p.chest.quaternion).multiply(Q.handL), k); p.head.quaternion.slerp(q1.copy(p.head.quaternion).multiply(Q.head), k * .8); rig.hL.copy(p.handL.position); };
+X.arm = (rig, k, T) => { rig.armAct = { k, T, u: 0, w: 0 }; }; X.armTick = (rig, dt, stop) => { const a = rig.armAct; if (!a) return; a.u = Math.min(1, a.u + dt / a.T); a.w = cl(a.w + (stop || a.u > .88 ? -dt / .30 : dt / .22), 0, 1); if ((stop || a.u > .88) && a.w <= 0) rig.armAct = null; };
+const pose = Rig.prototype.pose; Rig.prototype.pose = function (t, dt, o) { if (this.tipW && this.p.wings) { this.p.wings.quaternion.identity(); this.tipW = false; } const a = this.act; /* the walk underneath stands still while the clip has it */ if (a && a.w > .5 && !a.legs) o = { ...o, stride: 0, slide: false, skid: 0, air: false, crouch: 0, drop: undefined, morph: 0, cruise: 0, thrust: Math.min(o.thrust || 0, .25) }; pose.call(this, t, dt, o); this.actY = 0; if (a && a.w > .002) X.lay(this, a); if (this.armAct && this.armAct.w > .002 && !(a && a.w > .5 && !a.legs)) left(this, this.armAct); };
 /* the turn of the trunk alone, for the eye inside it */
 X.trunk = (a, q) => { read(a.k, a.u, a.m); return q.copy(Q.chest); };
 
 /* ---------- one machine's state: a list of clips played one after another, and the ground it covers ---------- */
-const TIME = { fallB: 1.75, fallF: 1.85, upB: 3.9, upF: 3.7, hitF: 1.25, hitB: 1.3, hitL: 1.25, slump: 2.1, kneel: 1 }, HITS = { fallB: [[.60, 1.3], [.74, .6]], fallF: [[.46, .6], [.74, .8], [.90, 1.2]], upB: [[.50, .25], [.80, .3]], upF: [[.36, .3], [.62, .35]], hitF: [[.42, .45], [.86, .25]], hitB: [[.43, .5], [.84, .25]], hitL: [[.42, .45], [.84, .25]], slump: [[.53, .9], [.66, .3]] };
+const TIME = { fallB: 1.75, fallF: 1.85, upB: 3.9, upF: 3.7, hitF: 1.25, hitB: 1.3, hitL: 1.25, slump: 2.1, kneel: 1 }, HITS = { fallB: [[.60, 1.3], [.74, .6]], fallF: [[.46, .6], [.74, .8], [.90, 1.2]], upB: [[.50, .25], [.80, .3]], upF: [[.36, .3], [.62, .35]], hitF: [[.42, .45], [.86, .25]], hitB: [[.43, .5], [.84, .25]], hitL: [[.42, .45], [.84, .25]], slump: [[.53, .9], [.66, .3]], crash: [[.05, .8], [.39, .45]], land: [[.11, .9]], blast: [[.22, .5], [.44, .8]], brace: [[.70, .35]] };
 class Act {
   constructor(rig, o = {}) { Object.assign(this, { rig, k: '', u: 0, w: 0, m: false, legs: false, list: [], T: 1, hold: 0, d: V(), out: false, sp: 1 }, o); }
   get on() { return !!this.k && !this.out; }
   /* list of [clip, seconds held at its end] */
   play(list, o = {}) { this.list = list.slice(); this.m = !!o.m; this.sp = o.sp || 1; this.legs = false; this.fade = o.fade || .16; this.next(); X.n[this.k] = (X.n[this.k] || 0) + 1; }
-  next() { const n = this.list.shift(); if (!n) { this.out = true; this.k0 = this.k; return; } const was = this.k && !this.out && this.w > .5; [this.k, this.hold] = [n[0], n[1] || 0]; this.T = (n[2] || TIME[this.k]) / this.sp; this.u = 0; this.out = false; this.h = 0; if (was) this.cross = this.snap(); read(this.k, 0, this.m); this.px = hip.x; this.pz = hip.z; }
+  next() { const n = this.list.shift(); if (!n) { this.out = true; this.k0 = this.k; return; } const was = this.k && !this.out && this.w > .5; this.id = n[0]; [this.k, this.hold] = [C[`@${this.rig.kind}.${n[0]}`] ? `@${this.rig.kind}.${n[0]}` : n[0], n[1] || 0]; this.T = (n[2] || TIME[this.k]) / this.sp; this.u = 0; this.out = false; this.h = 0; if (was) this.cross = this.snap(); read(this.k, 0, this.m); this.px = hip.x; this.pz = hip.z; }
   snap() { return 0; }
   drop() { this.k = ''; this.w = 0; this.out = false; this.list.length = 0; if (this.rig.act === this) this.rig.act = null; }
   /* returns how far the clip carried it, in its own axes */

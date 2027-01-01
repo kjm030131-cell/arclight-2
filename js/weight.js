@@ -9,12 +9,12 @@ const fallOf = l => l.z > -.25 ? 'fallB' : 'fallF', hitOf = l => Math.abs(l.x) >
 /* ---------- the pilot's own machine ---------- */
 const A = () => X.of(P.mech), busy = () => G.saga?.seq || G.orbit.on || G.skiff?.on || P.form > 0 || P.formOn || P.boot < 4 || !P.alive || G.duel.only?.();
 W.down = false; W.tilt = new T.Quaternion();
-W.fall = l => { const a = A(), k = fallOf(l); a.play([[k, .35], [k === 'fallB' ? 'upB' : 'upF', 0]], { sp: 1.15 }); W.down = true; W.sit = false; W.bal = 0; W.n.down++; W.y0 = P.aimYaw; P.mel = -1; P.charge = 0; P.cutDir = ''; G.audio.stop('chargeUp'); G.hud.alert('자세 상실. 점프를 누르면 빨리 일어납니다'); G.audio.play('crash', { gain: .8, rate: .8 }); };
+W.fall = l => { const a = A(), k = fallOf(l); a.play([[k, .35], [k === 'fallB' ? 'upB' : 'upF', 0]], { sp: 1.0 }); W.down = true; W.sit = false; W.bal = 0; W.n.down++; W.y0 = P.aimYaw; P.mel = -1; P.charge = 0; P.cutDir = ''; G.audio.stop('chargeUp'); G.hud.alert('자세 상실. 점프를 누르면 빨리 일어납니다'); G.audio.play('crash', { gain: .8, rate: .8 }); };
 const ph = P.hurt; P.hurt = (d, dir, type) => {
   const was = G.stats.taken; ph(W.down && type !== 'stream' ? d * .4 : d, dir, type); const t = G.stats.taken - was; if (t <= 0 || type === 'stream' || busy() || W.down || G.state !== 'play') return;
   const k = type === 'blade' ? 1.5 : type === 'missile' ? 1.35 : 1; W.bal += t * k / (W.sit ? 100 : 62) * (G.time < W.safe ? .25 : 1); into(dir, P.yaw, w);
   if (W.bal >= 1) { if (P.landed) W.fall(w); else { W.toFall = 2.6; P.stun = Math.max(P.stun, .9); P.vel.y -= 14; P.fly = false; P.hop = true; G.hud.alert('균형 상실. 추락 주의'); } return; }
-  if (t * k > 15 && P.landed && !W.sit && G.time > (W.stT || 0) && !(P.boosting)) { W.stT = G.time + 2.2; W.n.stagger++; const [c, m] = hitOf(w); A().play([[c, 0]], { m, sp: 1.25 }); P.stun = Math.max(P.stun, .42); P.mel = -1; P.kick(.5); }
+  if (t * k > 15 && P.landed && !W.sit && G.time > (W.stT || 0) && !(P.boosting)) { W.stT = G.time + 2.2; W.n.stagger++; const [c, m] = hitOf(w); A().play([[c, 0]], { m, sp: 1.04 }); P.stun = Math.max(P.stun, .5); P.mel = -1; P.kick(.5); }
 };
 const up0 = P.update; P.update = dt => {
   const i = P.inp, r = P.mech; W.bal = Math.max(0, W.bal - dt * .2); W.toFall = Math.max(0, (W.toFall || 0) - dt); if (W.rig !== r) { W.rig?.acts?.drop(); W.rig = r; W.down = W.sit = false; } const a = A();
@@ -40,7 +40,7 @@ const char1 = root => { const L = root.userData.fused?.sk.list || []; for (const
 const standing = e => !G.orbit.on && e.pos.y - 8 <= G.world.floor(e.pos.x, e.pos.z, e.pos.y - 8) + .6;
 const push = e => { const l = into(e.hitD || w.copy(e.pos).sub(P.pos).setY(0), e.yaw, d0); return l; };
 /* posture gone: it goes over, lies there, and has to get up */
-W.broke = e => { if (!e.m?.p || e.kind !== 'mang') return; const k = fallOf(push(e)), a = X.of(e.m); a.play([[k, R(.5, 1)], [k === 'fallB' ? 'upB' : 'upF', 0]], { sp: 1.12 }); e.bk = 9; W.n.foe++; };
+W.broke = e => { if (!e.m?.p || e.kind !== 'mang') return; const k = fallOf(push(e)), a = X.of(e.m); a.play([[k, R(.5, 1)], [k === 'fallB' ? 'upB' : 'upF', 0]], { sp: .98 }); e.bk = 9; W.n.foe++; };
 const carry = (e, a, dt, mine) => { const g = a.tick(dt, k => { X.thud(w.copy(e.pos), k * .9); e.sv -= 1; }); out(g, e.yaw, v); e.pos.add(v); };
 const rest = { big: true, air: false, phase: 0, stride: 0, crouch: 0, thrust: 0, push: V(), vel: V(), aim: V(.2, -.5, -.8).normalize(), recoil: 0, melee: -1, lower: 1 };
 const weigh = (e, dt) => { const Wd = G.world, fl = Wd.floor(e.pos.x, e.pos.z, e.pos.y - 8), air = e.pos.y - 8 > fl + .4; if (!G.orbit.on) e.vel.y -= air ? 34 * dt : 0; e.vel.multiplyScalar(Math.exp(-(air ? .5 : 3.2) * dt)); e.pos.addScaledVector(e.vel, dt); Wd.collide(e.pos, e.vel, 4.6, 8, dt); if (e.pos.y - 8 <= fl && !G.orbit.on) { const s = -e.vel.y; e.pos.y = fl + 8; e.vel.y = 0; e.b = null; if (s > 16) { X.thud(w.copy(e.pos), cl(s / 40, .4, 1.3)); return -1; } } return air; };
@@ -60,7 +60,7 @@ W.limp = (e, q, dt) => {
   if (q.t > q.T && (D > 90 || q.T === 0 || q.t > q.T + 20)) { G.fx.dust(c.x, c.y, c.z, 9, [.06, .055, .05]); G.scene.remove(e.root); return true; } return false; };
 
 const sp0 = C.spawn; C.spawn = (kind, p) => { const e = sp0(kind, p); if (kind !== 'mang' || !e?.m?.p) return e; for (const f of e.m.flames || []) f.off = false; const a = X.of(e.m), hurt = e.hurt, up = e.update, hd = V();
-  e.hurt = (d, at, h, dart) => { const hp = e.hp; if (at) { e.hitD = C.ally ? null : hd.copy(e.pos).sub(P.pos).setY(0).normalize(); } e.lastD = d; hurt.call(e, d, at, h, dart); const t = hp - e.hp; if (e.alive && t > 42 && e.bk <= 0 && e.mel < 0 && G.time > (e.stT || 0) && standing(e)) { e.stT = G.time + 3; const [k, m] = hitOf(push(e)); a.play([[k, 0]], { m, sp: 1.1 }); e.burst = 0; e.tell = false; e.fireT = Math.max(e.fireT, 1.1); e.sdT = 1.4; W.n.stagger++; } };
+  e.hurt = (d, at, h, dart) => { const hp = e.hp; if (at) { e.hitD = C.ally ? null : hd.copy(e.pos).sub(P.pos).setY(0).normalize(); } e.lastD = d; hurt.call(e, d, at, h, dart); const t = hp - e.hp; if (e.alive && t > 42 && e.bk <= 0 && e.mel < 0 && G.time > (e.stT || 0) && standing(e)) { e.stT = G.time + 3; const [k, m] = hitOf(push(e)); a.play([[k, 0]], { m, sp: .98 }); e.burst = 0; e.tell = false; e.fireT = Math.max(e.fireT, 1.1); e.sdT = 1.4; W.n.stagger++; } };
   e.update = dt => { if (a.k && !(e.bk > 0)) { carry(e, a, dt); if (a.k && !a.out) { e.vel.x *= Math.exp(-5 * dt); e.vel.z *= Math.exp(-5 * dt); } } up.call(e, dt); }; return e; };
 W.reset = () => { W.bal = 0; W.down = W.sit = P.pin = false; W.toFall = 0; W.rig?.acts?.drop(); W.tilt.identity(); W.on = 0; }; const rs = P.reset; P.reset = () => { rs(); W.reset(); };
 })();
