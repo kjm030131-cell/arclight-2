@@ -1,3 +1,4 @@
+import math
 # swiftclash.py : does any armour of the SWIFT go through any other while it moves? swift.py x poses.json [pair,pair]
 # poses.json comes from the game itself (tests/swiftposes.js): for every moment of every motion the place of every piece. Armour that belongs to different limbs is laid at these
 # places and every face is tried against every face. What is told: how long the seam is where the two cut each other
@@ -67,6 +68,7 @@ def jets(N,PIV,path,BELL,VERN):
     for q,l in h.items():print('JET',k.ljust(24),q.ljust(20),len(l),' '.join(l[:6]))
   print('jets done',len(BELL),'bells',len(VERN),'small')
 
+DEEP={'chest':(.40,lambda p:p.z<-.15 and .1<abs(p.x)<1.75 and 1.9<p.y<(3.95 if abs(p.x)<.9 else 2.95)),'pelvis.sks':(.30,lambda p:True),'chest.hatch':(.35,lambda p:True)}
 def tuck(N,PIV,deep=.075,tell=False):
   """heads of bolts and corners of ribs that just come through the armour of their own part are pressed back under it. What comes through further is meant to, or is told"""
   base={}
@@ -91,5 +93,15 @@ def tuck(N,PIV,deep=.075,tell=False):
             if h<=.0005:continue
             if d<=deep and h>d*.5:mv[k]=c-w*.018-o
             else:far.setdefault(T[i][0],[]).append((round(d,2),tuple(round(x,1) for x in q[0]+o)))
+        d2=DEEP.get(n.rstrip('2') if alt else n)
+        if d2: # bones that stand well out of the front of a plate: every corner, not only where they cross it
+          for _,x,_ in T:
+            for q in x:
+              k=tuple(round(c,4) for c in q[0]);p=q[0]+o
+              if not d2[1](p):continue
+              c,w,_,d=t.find_nearest(p,d2[0])
+              if c is None:continue
+              h=(p-c).dot(w)
+              if h>.0005 and h>d*.72 and w.x*c.x+w.z*c.z>.15*math.hypot(c.x,c.z):mv[k]=c-w*.03-o
         if mv:N[n]=[(m,[(mv.get(tuple(round(c,4) for c in q[0]),q[0]),*q[1:]) for q in x],g) for m,x,g in T]
         if tell:print('TUCK',n,'pressed in',len(mv),'| through:',{m:(len(l),max(l)) for m,l in far.items()})
