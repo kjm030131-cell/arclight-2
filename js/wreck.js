@@ -9,7 +9,7 @@ const STUMP = { armR: ['padR', 0, -.4, 0], armL: ['padL', 0, -.4, 0], head: ['ch
 const drop = (rig, key, vel, out) => {
   const g = new T.Group(), q = V(); G.scene.add(g); rig.root.updateMatrixWorld(true); rig.p[OF[key][0]].getWorldPosition(q); g.position.copy(q); g.updateMatrixWorld();
   for (const n of OF[key]) { const o = rig.p[n], c = o.clone(true); c.visible = true; g.add(c); c.matrix.copy(g.matrixWorld).invert().multiply(o.matrixWorld); c.matrix.decompose(c.position, c.quaternion, c.scale); c.traverse(z => { if (z.isObject3D && z.material && z.material.isShaderMaterial) z.visible = false; }); }
-  G.fx.shed(g, vel.clone().addScaledVector(out, 16)); const d = G.fx.debris.at(-1); d.t = 9; d.w.multiplyScalar(.55); G.fx.boom(q, .55); G.fx.sparks(q, 60, [5, 3, 1.4], 50); for (let i = 0; i < 6; i++) G.fx.dust(q.x, q.y, q.z, 5, DARK); return g;
+  G.wounds?.torn(rig, key, g); G.fx.shed(g, vel.clone().addScaledVector(out, 16)); const d = G.fx.debris.at(-1); d.t = 9; d.w.multiplyScalar(.55); G.fx.boom(q, .55); G.fx.sparks(q, 60, [5, 3, 1.4], 50); for (let i = 0; i < 6; i++) G.fx.dust(q.x, q.y, q.z, 5, DARK); return g;
 };
 const hide = (rig, keys) => { for (const k in keys) if (keys[k] && OF[k]) for (const n of OF[k]) if (rig.p[n]) rig.p[n].visible = false; };
 W.hide = rig => rig.lost && hide(rig, rig.lost);
@@ -27,7 +27,7 @@ const lose = k => {
   P.kick(.8); if (G.state === 'play') G.hud.alert(!W.hands() && k !== 'leg' && k !== 'head' && k !== 'wing' ? '양팔 상실. 미사일과 헤드 발칸으로 싸우세요' : NOTE[k]);
 };
 const mend = k => {
-  const m = P.mech, was = W.off[k]; delete W.off[k]; m.lost ||= {}; if (k === 'leg') { delete m.lost['leg' + was]; dead(m, ['shin' + was, 'foot' + was], false); } else if (k === 'wing') dead(m, ['chest'], false); else delete m.lost[k];
+  const m = P.mech, was = W.off[k]; delete W.off[k]; m.lost ||= {}; G.wounds?.healed(m, k === 'leg' ? 'leg' + was : k); if (k === 'leg') { delete m.lost['leg' + was]; dead(m, ['shin' + was, 'foot' + was], false); } else if (k === 'wing') dead(m, ['chest'], false); else delete m.lost[k];
   if (k === 'armR' || k === 'armL') { G.guns.gone.clear(); if (k === 'armL') { P.shB = 0; P.shHp = G.sword.SHIELDS[G.sword.id].hp; } grip(m); G.guns.show(); } if (k === 'head' && W.eye > .1) G.audio.play('hatch', { gain: .8, rate: 1.1 });
 };
 /* back to a whole machine, whichever one is standing there */
@@ -61,7 +61,7 @@ const flap = () => { if (W.door(W.m)) { if (leaf) leaf.visible = false; return; 
   if (leaf.parent !== r.p.chest) r.p.chest.add(leaf); const a = AT[r.frame] || AT.nightjar; leaf.position.set(a[0], a[1], a[2]); leaf.rotation.x = a[3]; leaf.visible = r.frame !== 'arclight' && wm > .5 && G.view !== 'cockpit'; { const f = leaf.getObjectByName('f'); f.position.z = -.1 - .12 * G.smooth(.55, .64, wm); f.rotation.x = 1.9 * G.smooth(.64, .95, wm); const l = leaf.getObjectByName('f2'); l.position.z = f.position.z; l.rotation.x = -1.5 * G.smooth(.62, .88, wm); } };
 /* pieces come off a rival too */
 W.foe = e => { const r = e.m; if (r && r.p && !e.torn && e.hp < e.max * .45 && e.hp > 0) { e.torn = true; const k = 'armL'; drop(r, k, e.vel, V(0, 1, 0)); (r.lost ||= {})[k] = true; G.audio.play('crash', { pos: e.pos, gain: .9 }); } };
-W.foeReset = e => { if (e.m) e.m.lost = {}; e.torn = false; };
+W.foeReset = e => { G.wounds?.healed(e.m); if (e.m) e.m.lost = {}; e.torn = false; };
 /* naked eye: no symbols on the glass, only a sight ring clipped to the hatch frame */
 W.sight = (x, w, h, k) => { if (W.eye < .6) return; const cx = w / 2, cy = h / 2; x.save(); x.globalAlpha = .85; x.lineWidth = 2.2 * k; x.strokeStyle = '#0b0e10'; x.beginPath(); x.arc(cx, cy, 30 * k, 0, 7); x.stroke(); x.lineWidth = 1.2 * k; x.strokeStyle = '#e9b25a'; x.beginPath(); x.arc(cx, cy, 30 * k, 0, 7); for (const a of [0, 1, 2, 3]) { const c = Math.cos(a * 1.5708), s = Math.sin(a * 1.5708); x.moveTo(cx + c * 30 * k, cy + s * 30 * k); x.lineTo(cx + c * 12 * k, cy + s * 12 * k); } x.stroke(); x.fillStyle = '#e9b25a'; x.beginPath(); x.arc(cx, cy, 1.8 * k, 0, 7); x.fill(); x.restore(); };
 })();

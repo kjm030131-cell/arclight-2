@@ -15,7 +15,7 @@ const im = new Image(); im.onload = () => { const t = new T.Texture(im); t.flipY
       float f=vK.y*(g.z*g.w-1.), i=floor(f); vec4 s=mix(fr(g,i,u),fr(g,min(i+1.,g.z*g.w-1.),u),f-i); if(vK.x>.5&&vK.x<2.5) s.a*=smoothstep(.0,.20,vU.y+(n.x+n.y)*.12); float al=s.a*vC.a; if(al<.004&&s.r<.004) discard;
       float d=texture2D(uN,vU*1.9+vK.z).r-.5; float up=clamp(uL.y*.9+.1,0.,1.), sd=abs(uL.x), bk=max(-uL.z,0.); float sun=mix(s.g,s.b,clamp(sd*.8,0.,.8)); sun*=1.+.5*d; float lit=.20+.55*s.g+1.25*sun*(.55+.45*up)+.5*bk*(1.-s.a)*s.a*2.;
       vec3 o=vC.rgb*uK*lit*mix(vec3(.82,.91,1.07),vec3(1.10,1.02,.90),clamp(sun*1.3,0.,1.));
-      float h=s.r*vK.w*(1.+.9*d); vec3 e=vec3(3.9,1.15,.17)*smoothstep(.05,.7,h)*h+vec3(4.,2.3,.8)*pow(max(h-.35,0.),1.4)*2.2+vec3(3.,2.8,2.4)*pow(max(h-.75,0.),2.)*5.; gl_FragColor=vec4(o*al+e*min(1.,s.a*1.4)*vC.a,al); }` });
+      float h=s.r*vK.w*(1.+.9*d); vec3 e=vec3(3.3,1.42,.26)*smoothstep(.10,.75,h)*h+vec3(4.,2.3,.8)*pow(max(h-.35,0.),1.4)*2.2+vec3(3.,2.8,2.4)*pow(max(h-.75,0.),2.)*5.; gl_FragColor=vec4(o*al+e*min(1.,s.a*1.4)*vC.a,al); }` });
   M = new T.Mesh(g, mat); M.frustumCulled = false; M.renderOrder = 5; M.visible = !!tex; sc.add(M); }; }
 /* o: x y z, s final half width, life, c smoke colour, a how thick, hot heat, v drift, t0/t1 the part of the run to show */
 F.gas = (kind, o) => { const k = KEY.indexOf(kind); if (L.length >= N) L.shift(); L.push({ k, t: 0, vx: 0, vy: 0, vz: 0, a: 1, hot: 1, t0: 0, t1: 1, r: GND[kind] ? R(0, 9) : R(-.5, .5), c: [.07, .066, .063], grow: 0, ...o }); };

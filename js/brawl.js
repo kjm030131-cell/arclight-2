@@ -7,7 +7,7 @@ const note = s => G.hud.note(s, 1), boom = (at, k) => { G.fx.boom(at, k); G.audi
 const where = (e, at) => { a.copy(at).sub(e.pos); const s = Math.sin(e.yaw), k = Math.cos(e.yaw), x = a.x * k - a.z * s, z = a.x * s + a.z * k; if (a.y > 7) return 'head'; if (a.y < -1.6) return 'leg'; if (Math.abs(x) > 2.8) return x > 0 ? 'armR' : 'armL'; return z > 1.6 ? 'pack' : null; };
 const tear = (e, n) => {
   const [s, parts] = LIMB[n]; e.off[n] = 1; B.n.limb++; const at = e.mid(); note(s);
-  for (const q of parts) { const o = e.m.p[q]; if (!o || !o.visible) continue; if (q !== 'uarmR' && q !== 'uarmL') { const d = o.clone(true); e.root.add(d); G.fx.shed(d, e.vel); } o.visible = false; }
+  const wd = n === 'leg' ? 'legR' : n; let fell = null; for (const q of parts) { const o = e.m.p[q]; if (!o || !o.visible) continue; if (q !== 'uarmR' && q !== 'uarmL') { const d = o.clone(true); e.root.add(d); if (!fell) fell = d; G.fx.shed(d, e.vel); } o.visible = false; } G.wounds?.torn(e.m, wd, fell);
   if (G.melt) { const o = e.m.p[parts[0]], w = o && o.getWorldPosition(b.clone()); if (w) G.melt.stump(e.m, n === 'leg' ? 'thighR' : 'chest', n === 'leg' ? w : w.lerp(at, .35), P.cutting ? .8 : .6); }
   boom(at, .6); G.fx.sparks(at, 40, [5, 2.6, .8], 46); G.audio.play('crash', { pos: e.pos, gain: 1, rate: 1.1 }); G.stats.score += 80; e.po += .5;
   if (n === 'armL') { e.lost = true; if (e.m.p.blade) e.m.p.blade.visible = false; if (e.guard) e.guard.visible = false; e.sh = 0; } if (n === 'armR') { e.burst = 0; e.aimT = 0; e.tell = false; } if (n === 'leg' || n === 'pack') { e.k = { ...e.k, sp: e.k.sp * .55, acc: e.k.acc * .6 }; e.wit = 0; }
