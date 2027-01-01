@@ -13,7 +13,8 @@ def bl(p,q,c,t,k=.5,e=6,i=1.6):
   return [(p[0],p[1],e),(m[0]+nx*c,m[1]+nz*c,7),(q[0],q[1],e),(q[0]-nx*t,q[1]-nz*t,i),(m[0]+nx*(c-t),m[1]+nz*(c-t),1.3),(p[0]-nx*t,p[1]-nz*t,i)]
 def run(n,S,P,M,T=None,edge=None,**k):
   """one plate cut across by the planes P (top to bottom), every piece in its own colour; T tones. edge: a thin gilt line let in under every cut"""
-  skin(n,'K',S,grow=-.016,ends=False,ease=0,**{**{q:v for q,v in k.items() if q in('mir','ax')},'ku':2,'kv':2}) # what the pieces are fixed to
+  kg=k.pop('kg',-.030) # thin blades want a shallow one: a deep one comes out on the other side
+  skin(n,'K',S,grow=kg,ends=False,ease=0,**{**{q:v for q,v in k.items() if q in('mir','ax')},'ku':4 if n=='shin.flap' else 2,'kv':4 if n=='shin.flap' else 3}) # what the pieces are fixed to
   for i,m in enumerate(M):
     c=([neg(P[i-1])] if i else [])+([P[i]] if i<len(P) else []);c=[(a,b) for a,b in c]
     if m!=' ':skin(n,m,S,c,tone=T[i] if T else 1,**{'ku':4,'kv':4,**k})
@@ -52,7 +53,7 @@ def shin():
   Ou=[(-2.62,bl((.44,.18),(.46,.56),.05,.06)),(-2.0,bl((.56,.06),(.52,.84),.12,.10)),(-1.25,bl((.60,.06),(.52,.88),.16,.11)),(-.70,bl((.54,.06),(.48,.66),.10,.09)),(-.44,bl((.46,.12),(.44,.42),.04,.07))]
   skin(f,'K',S,[((0,-.50,0),(0,1,.3)),neg(front),back,((.28,0,0),(-1,0,0)),((0,-2.60,0),(0,-1,.3))],grow=-.03);run(f,Ou,[Y(-1.05,0,.55),Y(-2.16,0,-.55)],'CAA')
   W=[(-3.85,bl((1.16,1.50),(1.18,1.62),.01,.03)),(-3.05,bl((.96,.72),(1.06,1.54),.08,.08)),(-2.10,bl((.74,.24),(.82,1.42),.14,.11)),(-1.25,bl((.64,.22),(.66,1.18),.11,.10)),(-.55,bl((.56,.50),(.55,.84),.04,.07))]
-  run(f,W,[Y(-1.30,0,.7),Y(-2.86,0,-.6)],'CAA',ku=4);skin(f,'B',W,[((0,-2.62,0),(0,1,.6)),((0,-2.80,0),(0,-1,-.6))],ku=4,kv=4,grow=.012,ease=.008);skin(f,'C',W,[((0,0,1.06),(0,-.34,-1)),((0,-1.75,0),(0,1,-.7)),((0,-2.44,0),(0,-1,.6))],ku=4,kv=4,grow=.018,ease=.012)
+  run(f,W,[Y(-1.30,0,.7),Y(-2.86,0,-.6)],'CAA',ku=4,kg=-.005);skin(f,'B',W,[((0,-2.62,0),(0,1,.6)),((0,-2.80,0),(0,-1,-.6))],ku=4,kv=4,grow=.012,ease=.008);skin(f,'C',W,[((0,0,1.06),(0,-.34,-1)),((0,-1.75,0),(0,1,-.7)),((0,-2.44,0),(0,-1,.6))],ku=4,kv=4,grow=.018,ease=.012)
   solid(f,'D',[(x-PIVOT[f][0],y-PIVOT[f][1],z-PIVOT[f][2]) for x in(.48,.70) for y in(-1.75,-1.35) for z in(.62,.86)],.03);nozzle(f,(.60,-1.62,.20),(1,-.1,-.1),.085)
   b='shin.back';Bk=[(-1.95,bl((.30,.84),(-.30,.84),.05,.07)),(-1.3,bl((.36,.80),(-.36,.80),.14,.09)),(-.55,bl((.22,.50),(-.22,.50),.08,.07))];run(b,Bk,[Y(-1.02,0,-.3)],'AC')
   for i in range(4):box(b,'K',(.44,.05,.16),(0,-1.20-i*.15-PIVOT[b][1],.90-PIVOT[b][2]),(.35,0,0),.01)
