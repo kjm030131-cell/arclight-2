@@ -137,8 +137,11 @@ def trim(V,I,c,s,way,seed,thick,wall,dk,lid,top=None,lt=None,REACH=.75):
       if max(pt[1]-p[1],qt[1]-q[1])>.004: fn=np.cross(q-p,qt-p);uy=uy if np.abs(ux-uy).max()<.03 else ux;quad([p,q,qt,pt],[-a_,-b_,-b_,-a_],[ux,uy,uy,ux],fn@n<0)
       p,q=pt,qt
     p2,q2=p+a_*thick,q+b_*thick
+    def home(v,t): # the wall inside always leans to the middle, also where the plate itself turns away from it
+      i=np.array([c[0]-t[0],0,c[2]-t[2]]);i/=np.linalg.norm(i)+1e-9;return v if v@i>.5 else i
+    a_,b_=home(a_,p),home(b_,q);p4,q4=p+a_*thick,q+b_*thick
     fn=np.cross(q-p,p2-p);quad([p,q,q2,p2],[ny*.6-a_*.8,ny*.6-b_*.8,ny,ny],[lt]*4,fn[1]*sg<0)
-    e=sg*L;p3,q3=p2+a_*inset+[0,e,0],q2+b_*inset+[0,e,0]
+    e=sg*L;far_=.16 if L<-.2 else 0;p3,q3=p4+a_*(inset+far_)+[0,e,0],q4+b_*(inset+far_)+[0,e,0]
     inner=L<0 # a wall back up inside looks inward, a collar that goes on looks outward
     if lid: # two slopes to the middle, so it reads as a housing and not as a hole
       m=np.array([c[0],0,c[2]]);h=s.mean()-sg*.16;u=lambda r:np.array([c[0]+(r[0]-c[0])*.62,h,c[2]+(r[2]-c[2])*.62]);e1,e2=u(p3),u(q3);cc=np.array([c[0],h+sg*.05,c[2]])
