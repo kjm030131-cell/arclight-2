@@ -8,7 +8,7 @@ const make = () => {
   g = { hull: new T.Group(), cab: new T.Group() }; g.hull.scale.setScalar(.1); g.cab.scale.setScalar(.1);
   g.sill = new T.Group(); g.sill.add(one('sill', 1), one('sill', -1)); g.bow = one('bow'); g.hull.add(g.sill, g.bow);
   g.quad = one('quad'); g.lever = one('lever'); g.lever.position.set(0, .30, -.05); g.quad.add(g.lever); g.quad.position.set(0, -5.25, -4.35); g.quad.rotation.x = .18; g.quad.scale.setScalar(.56);
-  g.gauge = one('gauge'); g.gauge.position.set(4.55, -3.05, -5.0); g.gauge.rotation.set(-.62, -.62, .0, 'YXZ'); g.gauge.scale.setScalar(.62); g.cab.add(g.quad, g.gauge);
+  g.gauge = one('gauge'); g.gauge.position.set(5.9, -3.4, -4.35); g.gauge.rotation.set(-.80, -.90, .0, 'YXZ'); g.gauge.scale.setScalar(.47); g.cab.add(g.quad, g.gauge);
   { const F = [[1.75, .95], [1.35, 1.30], [-1.35, 1.30], [-1.75, .95], [-1.90, -.60], [-1.20, -1.25], [1.20, -1.25], [1.90, -.60]], sh = new T.Shape(F.map(p => new T.Vector2(p[0] * .93, p[1] * .91))), e = new T.ShapeGeometry(sh), p = e.attributes.position, u = e.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) / 3.8 + .5, (p.getY(i) + 1.25) / 2.55);
     const c = document.createElement('canvas'); c.width = 608; c.height = 408; scr = { c, x: c.getContext('2d'), t: G.tex(c) }; scr.t.anisotropy = 4; const m = new T.Mesh(e, new T.MeshBasicMaterial({ map: scr.t, color: new T.Color(.95, .95, .95) })); m.position.z = -.03; g.gauge.add(m); }
   K.hull.add(g.hull); K.cab.add(g.cab);

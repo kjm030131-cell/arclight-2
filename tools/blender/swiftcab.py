@@ -47,7 +47,8 @@ def quad(): # the change-over lever stands in its own slotted block between the 
   cyl(n,'R',.12,.10,(1.19,2.42,0),'x',18);box(n,'A',(.55,.30,.14),(0,2.42,-.28),b=.04);lamp(n,(-.16,2.42,-.36),(.16,2.42,-.36),.07,(0,0,-1))
 def gauge(): # the frame of the flight-shape repeater: a five-sided glass on a short arm
   n='gauge';F=[(1.75,.95),(1.35,1.30),(1.90,-.60),(1.20,-1.25)]
-  solid(n,'B',[(s*x,y,z) for s in(1,-1) for x,y in F for z in(-.34,-.04)],.06,ins=[((0,0,-1),.25,.05,'C')]);solid(n,'S',[(s*x*1.0,y,z) for s in(1,-1) for x,y in F for z in(-.05,.05)],.02,hole=[[(s*x*.93,y*.91,z) for s in(1,-1) for x,y in F for z in(-1,1)]],core=0)
+  solid(n,'B',[(s*x,y,z) for s in(1,-1) for x,y in F for z in(-.34,-.04)],.06,ins=[((0,0,-1),.25,.05,'C')]);R=[(1.35,1.30),(1.75,.95),(1.90,-.60),(1.20,-1.25),(-1.20,-1.25),(-1.90,-.60),(-1.75,.95),(-1.35,1.30)]
+  for a,b in zip(R,R[1:]+R[:1]):solid(n,'S',[(x*k,y*k2,z) for x,y in(a,b) for k,k2 in((1,1),(.93,.91)) for z in(-.05,.05)],.012)
   solid(n,'A',[(s*x,y,z) for s in(1,-1) for x,y,z in((1.25,1.28,-.30),(1.25,1.28,.16),(1.05,1.46,-.28),(1.05,1.46,.20))],.03,ins=[((0,1,0),.08,.03,'K')]);bolts(n,[(s*1.66,y,.05) for s in(1,-1) for y in(.72,-.38)],.05,(0,0,1))
   for s in(1,-1):rod(n,(s*.55,-2.2,-.5),(s*.55,-.55,-.35),.08)
   solid(n,'D',[(s*x,y,z) for s in(1,-1) for x,y,z in((.35,-.3,-.45),(.35,-2.3,-.75),(.35,-.3,-.25),(.35,-2.3,-.45))],.04)
