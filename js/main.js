@@ -31,7 +31,7 @@ G.resize = () => { const F = G.gfx, V = F.v, dp = devicePixelRatio || 1, Q = [V.
 addEventListener('resize', G.resize); G.resize();
 G.rts = [rtW, rtF];
 let grace = 0; let hitFx = 0, gFx = 0, fade = 0, black = 1;
-let wetG = 0; G.wetGlass = v => { wetG = v; }; G.render = dt => {
+let wetG = 0; G.wetGlass = v => { wetG = v; }; G.render = dt => { if (G.veil) G.veil.open(R); try { frame(dt); } finally { G.veil?.close(); } }; const frame = dt => {
   const P = G.player, bd = G.state === 'board', cock = bd ? G.board.inside : G.state !== 'menu' && G.state !== 'load' && G.view === 'cockpit'; R.info.reset(); const hang = bd || G.state === 'menu' || G.state === 'load', S = hang ? G.hangar.scene : scene; if (!hang) G.world.renderMirror(R, cam);
   if (!hang) { G.clouds?.step(R); G.ripple.step(R); G.mirror?.step(R); }
   if (!hang) G.av.shoot(R);
