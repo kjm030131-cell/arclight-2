@@ -5,7 +5,8 @@ import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import mech;from mech import *
 HIP=1.2;TH=3.45;SN=3.65;SH=(2.85,3.95,.1);UA=2.2;FA=2.35;HEAD=(0,5.2,-.15)
 PIV={'pelvis.skf':(.92,.62,-.82),'pelvis.sks':(1.78,.55,.05),'pelvis.skb':(.80,.55,.78),'pad.top':(.05,1.18,0),'shin.knee':(0,.05,-.25),'shin.flap':(.80,-.85,.35),'shin.back':(0,-.70,1.02),'foot.toe':(0,-.42,-.72),
- 'wa.tip':(4.3,.02,.35),'wa.slat':(.9,0,-1.55),'nose.fore':(0,.05,-1.3),'head.fin':(.40,.36,.18),'chest.hatch':(0,3.72,-1.62),'farm.fin':(.62,-.55,.30)}
+ 'wa.tip':(4.3,.02,.35),'wa.slat':(.9,0,-1.55),'nose.fore':(0,.05,-1.3),'head.fin':(.40,.36,.18),'chest.hatch':(0,3.72,-1.62),'farm.fin':(.62,-.55,.30),
+ 'pad.duct':(0,1.0,0),'nose.jaw':(0,-.30,0),'nose.spine':(0,.0,1.25)}
 def pelvis():
   n='pelvis'
   solid(n,'D',face([(-.72,.95),(.72,.95),(.86,.1),(.42,-.95),(-.42,-.95),(-.86,.1)],-.60,.62),.05)
@@ -93,6 +94,21 @@ def pad():
   n='pad.top' # lid over the shoulder jet, hinged at the neck side
   solid(n,'B',[(-.16,.0,-.42),(-.16,.0,.52),(1.05,.16,-.62),(1.05,.16,.70),(1.34,-.05,-.66),(1.34,-.05,.74),(.05,.26,-.28),(.05,.26,.36),(.92,.44,-.36),(.92,.44,.50)],.045,[((.52,0,0),(1,0,.28),.05)],'BA',ins=[((0,1,0),.11,.045,'C')]);cyl(n,'I',.085,.8,(-.12,.0,.04),'z',14);lamp(n,(.98,.33,-.22),(.98,.33,.34),.07,(1,.9,0))
   solid(n,'A',[(.55,.30,.35),(.72,.30,.35),(.60,.34,.10),(.66,.34,.10),(.60,1.15,1.62),(.66,1.15,1.62),(.56,.20,1.0),(.70,.20,1.0),(.60,.95,1.72),(.66,.95,1.72)],.022,[((0,.72,0),(0,1,-.2),.03)],'BA')
+  n='pad.duct' # the intake. Folded flat on the shoulder while it stands; in flight it runs forward and opens its mouth (up the y axis = ahead, z = up)
+  M=[(-.30,-.80,-.22,1.55,-.62),(-.30,1.10,-.22,2.75,.98),(2.02,1.14,1.72,2.75,1.04),(2.26,.86,1.96,2.52,.78),(2.26,-.62,1.96,1.66,-.46),(1.90,-1.16,1.62,1.28,-.92),(.10,-1.16,.14,1.28,-.92)] # corner by corner: x,z at the root, then x,y,z at the mouth
+  def at(c,k,t): # a point on corner c, k in from the skin, t of the way out
+    x0,z0,x1,y1,z1=M[c%7];x=x0+(x1-x0)*t;z=z0+(z1-z0)*t;cx=.95-.10*t;return (cx+(x-cx)*(1-k/1.2),y1*t,z*(1-k/1.05))
+  for c in range(7):
+    w=lambda k0,k1,t0,t1:[at(q,k,t) for q in(c,c+1) for k in(k0,k1) for t in(t0,t1)]
+    big=c in(1,3,5,0);d=((-1,0,0),(0,0,1),(.7,0,.7),(1,0,0),(.7,0,-.7),(0,0,-1),(-.7,0,-.7))[c]
+    solid(n,'B' if c in(2,4,6) else 'A',w(0,.11,.30,.985),.03,ins=[(d,.15,.045,'C' if c==3 else None)] if big else ());solid(n,'B',w(.0,.10,-.06,.285),.03)
+    solid(n,'K',w(.10,.14,-.02,.97),.0);solid(n,'S',w(-.03,.125,.985,1.03),.015) # liner, and the gilded edge of the mouth
+  solid(n,'K',[at(c,.06,t) for c in range(7) for t in(-.03,.12)],.01)
+  lath(n,'DDIIK',[(.98,.34),(.98,.50),(.90,.52),(.88,.36),(0,.36)],(.95,0,0),'y',36,rot=(-PI/2,0,0));lath(n,'ITTD',[(.24,.36),(.24,.55),(.17,.72),(0,.84)],(.95,0,0),'y',20,rot=(-PI/2,0,0))
+  for i in range(14): # the first stage of the fan
+    a=2*PI*i/14;c=math.cos(a);d=math.sin(a);solid(n,'I',[(.95+c*r-d*t*w,h,d*r+c*t*w) for r,w in((.22,.05),(.88,.13)) for t,h in((1,.40),(-1,.50))]+[(.95+c*r,.455,d*r) for r in(.22,.88)],.0)
+  solid(n,'D',[(x,y,z) for x,z0 in((.90,0),(1.0,0)) for y,z in((.55,-1.0),(.55,1.0),(1.35,-.86),(2.45,.94))],.02) # the splitter
+  lamp(n,(2.17,.95,.56),(2.06,1.85,.54),.085,(1,.12,0));bolts(n,[(2.25,.22,-.40),(2.25,.22,.62)],.05,(1,0,0));bolts(n,[(.1,.35,1.12),(1.5,.35,1.14)],.05,(0,0,1))
 def uarm():
   n='uarm';lath(n,'IDDIITTID',[(.30,0),(.34,-.40),(.34,-.55),(.42,-.58),(.42,-.72),(.38,-.75),(.38,-.84),(.34,-.88),(.30,-UA)],k=24)
   solid(n,'D',ring([(-.8,.36,.38,.38),(-UA+.1,.32,.36,.36)]),.04);solid(n,'A',ring([(-.62,.46,.52,.48),(-.95,.58,.66,.60),(-1.55,.56,.60,.56),(-1.82,.44,.46,.44)]),.05,[((0,-1.24,0),(0,1,-.28),.05)],'BA',ins=[((1,0,0),.11,.05,'C',1),((0,0,-1),.10,.04,None,1)])
@@ -187,6 +203,19 @@ def nose(): # the prow: pilot's canopy, spine, chines. It leads (-z) in flight a
   n='nose.fore' # slides out to its full length
   solid(n,'A',[(s*x,y,z) for s in(1,-1) for x,y,z in((.33,.32,.25),(.68,.0,.25),(.42,-.32,.25),(.28,.24,-1.2),(.50,-.02,-1.2),(.30,-.28,-1.2),(.05,-.02,-3.9),(.10,-.10,-3.85),(.05,-.16,-3.9))],.04,[((0,0,-.55),(0,.45,1),.045),((0,0,-2.2),(0,-.35,1),.045),((0,-.10,0),(0,1,.0),.035)],'KABAKABA',ins=[((0,1,-.1),.12,.03,None,3)])
   solid(n,'S',[(s*x,y,z) for s in(1,-1) for x,y,z in((.70,-.06,.1),(.70,-.14,.1),(.52,-.06,-1.2),(.52,-.14,-1.2),(.16,-.07,-3.5),(.16,-.13,-3.5))],.01);lath(n,'TTI',[(.012,-5.1),(.022,-4.4),(.045,-3.9),(.06,-3.7)],(0,-.09,0),'z',10);cyl(n,'G',.10,.05,(0,-.30,-.85),'y',18);solid(n,'K',[(s*x,y,z) for s in(1,-1) for x,y,z in((.10,.27,-.95),(.05,.16,-2.0),(.10,.20,-.95),(.05,.1,-2.0))],.01)
+  n='nose.jaw' # closes under the prow and over the face: y runs down. It is pressed flat against the prow while the machine stands
+  J=[(s*x,y,z) for s in(1,-1) for x,y,z in((.30,.02,-3.3),(.40,.02,-1.2),(1.02,.02,.5),(1.36,.02,1.55),(.20,-.25,-3.2),(.44,-.95,-1.4),(1.10,-1.35,.45),(1.40,-1.30,1.55),(.28,-1.35,-1.1),(.62,-2.02,.5),(.78,-2.08,1.55))]
+  solid(n,'A',J,.05,[((0,0,-1.55),(0,.45,1),.05),((0,0,.42),(0,.25,1),.05),((0,-1.0,0),(0,1,-.18),.045)],'BBAAABAB',ins=[((1,0,-.2),.16,.05,None),((0,-1,-.2),.14,.05,'C')],core=.06)
+  for s in(1,-1):
+    for i in range(4):solid(n,'K',[(s*(x+w),y,z+.0) for w in(-.10,.05) for x,y,z in((1.14+i*.055,-.45,.72+i*.19),(1.14+i*.055,-.95,.66+i*.19),(1.15+i*.055,-.45,.80+i*.19),(1.15+i*.055,-.95,.74+i*.19))],.008)
+  lamp(n,(.60,-.62,-.95),(.90,-.72,.02),.07,(1,-.05,-.35),True);cyl(n,'D',.26,.16,(0,-1.95,-.15),'y',26);lath(n,'IGG',[(.20,0),(.17,.13),(0,.19)],(0,-2.0,-.15),'y',22,rot=(PI/2,0,0)) # the eye below
+  solid(n,'S',[(s*x,y,z) for s in(1,-1) for x,y,z in((.30,.0,-3.36),(.34,-.07,-3.3),(1.06,.0,.5),(1.09,-.07,.5),(1.40,.0,1.57),(1.43,-.07,1.57))],.01)
+  for s in(1,-1):solid(n,'B',[(s*x,y,z) for x,y,z in((1.24,-.95,.55),(1.38,-.95,1.5),(1.24,-1.05,.55),(1.38,-1.05,1.5),(2.25,-1.62,1.75),(2.25,-1.67,1.75),(2.20,-1.62,2.15),(2.20,-1.67,2.15))],.02,[((1.85,0,0),(1,-.6,0),.035)],'BA' if s>0 else 'AB') # ventral strakes
+  n='nose.spine' # the roof over the shoulders: slides out from under the prow
+  solid(n,'A',[(s*x,y,z) for s in(1,-1) for x,y,z in((1.00,.06,.0),(.44,.56,.0),(.14,.74,.0),(1.20,.02,1.5),(.50,.52,1.5),(.12,.72,1.5),(.62,-.02,4.1),(.26,.26,4.1),(.07,.42,4.1),(1.0,-.14,.0),(1.2,-.18,1.5),(.62,-.16,4.1))],.045,[((0,0,1.35),(0,.25,1),.05),((0,0,2.75),(0,.25,1),.05)],'ABA',ins=[((.6,1,0),.13,.045,None),((-.6,1,0),.13,.045,None)])
+  solid(n,'B',side([(.15,.80,.09),(3.2,.66,.06),(4.9,1.35,.02),(5.3,1.35,.02),(4.9,.30,.04),(.1,.5,.10)]),.02,[((0,0,2.9),(0,-.5,1),.04),((0,1.08,0),(0,1,0),.03)],'BBAB');lamp(n,(.095,.72,.7),(.088,.70,2.0),.06,(1,.1,0),True)
+  for z in(.45,.72,.99):box(n,'K',(.34,.04,.12),(.72,.34,z),(0,0,-.72),.008,True)
+  bolts(n,[(.86,.24,.25),(.98,.20,1.15),(.86,.20,1.75)],.045,(.6,1,0),True)
 # ---- its own arms -------------------------------------------------------------------------------------------------------------------------------
 def gun():
   """long rifle: two rails with the beam's path between them, drum capacitor under the breech. grip at the origin, fires down -z"""
@@ -228,7 +257,7 @@ def hilt():
 ALL=dict(pelvis=pelvis,chest=chest,head=head,pad=pad,uarm=uarm,farm=farm,hand=hand,thigh=thigh,shin=shin,foot=foot,wa=wa,wb=wb,nose=nose,gun=gun,gun2=gun2,shield=shield,hilt=hilt)
 # how the parts stand: (x,y,z, rx,ry,rz) in the rig's space, angles in three.js order YXZ. 'flight' is what the game folds to
 HU=dict(pelvis=(0,0,0,0,0,0),chest=(0,0,0,0,0,0),head=(*HEAD,0,0,0),pad=(*SH,0,0,.06),uarm=(*SH,.06,0,.10),farm=(3.07,1.77,-.05,.28,0,.03),palm=(3.15,-.52,-.72,-.5,0,0),thigh=(HIP,-.3,0,.06,0,.06),shin=(1.40,-3.72,-.18,-.06,0,.03),foot=(1.5,-7.35,.05,0,-.05,0),wa=(1.05,3.86,1.75,1.25,.30,1.02),wb=(.98,2.78,1.95,1.32,.12,0),nose=(0,3.3,2.35,-1.45,0,0))
-FL=dict(pelvis=(0,.10,1.75,-1.52,0,0),chest=(0,.15,1.25,-1.54,0,0),head=(0,.10,-2.95,-.10,0,0),pad=(2.55,.10,-2.75,-1.54,0,-.10),uarm=(2.62,-.30,-2.6,0,0,0),farm=(2.3,-1.4,-.9,0,0,0),palm=(.34,-2.35,-2.2,0,0,0),thigh=(1.22,.10,1.35,-1.56,0,0),shin=(1.28,.05,4.35,-1.56,0,0),foot=(1.28,.02,7.55,-2.95,0,0),wa=(1.45,1.30,-.30,0,0,-.05),wb=(.62,1.45,2.3,.02,0,0),nose=(0,1.62,-3.3,.03,0,0))
+FL=dict(pelvis=(0,.10,1.75,-1.52,0,0),chest=(0,.15,1.25,-1.54,0,0),head=(0,.10,-2.95,-.10,0,0),pad=(2.25,.02,-1.7,-1.50,0,-.22),uarm=(2.62,-.30,-2.6,0,0,0),farm=(2.3,-1.4,-.9,0,0,0),palm=(.34,-2.35,-2.2,0,0,0),thigh=(1.22,.10,1.35,-1.56,0,0),shin=(1.28,.05,4.35,-1.56,0,0),foot=(1.28,.02,7.55,-2.95,0,0),wa=(1.45,1.30,-.30,0,0,-.05),wb=(.62,1.45,2.3,.02,0,0),nose=(0,1.62,-3.3,.03,0,0))
 SUBF={'pelvis.skf':(.05,0,0),'pelvis.sks':(0,0,.05),'pelvis.skb':(0,0,0),'pad.top':(0,0,.32),'shin.knee':(0,0,0),'shin.flap':(0,0,.38),'shin.back':(.55,0,0),'foot.toe':(.25,0,0),'head.fin':(-.55,0,0)}
 def look(mode,out,cam,res=(1100,1000),lens=50,names=None,samples=24,spot=None):
   import time;t0=time.time()
@@ -266,6 +295,9 @@ def look(mode,out,cam,res=(1100,1000),lens=50,names=None,samples=24,spot=None):
     if n in PIV:
       M=M@Matrix.Translation(PIV[n]);r=SUBF.get(n) if mode=='flight' else None
       if n=='wa.tip' and mode!='flight':M=M@Matrix.Rotation(-2.75,4,'Z')
+      if n=='nose.jaw' and mode!='flight':M=M@Matrix.Diagonal((1,.20,1,1))
+      if n=='nose.spine' and mode!='flight':M=M@Matrix.Translation((0,-.72,-4.6))@Matrix.Diagonal((1,.5,1,1))
+      if n=='pad.duct' and mode!='flight':M=M@Matrix.Diagonal((1,.06,1,1))
       if n=='nose.fore' and mode!='flight':M=M@Matrix.Translation((0,0,1.9))
       if r:M=M@TR((0,0,0,*r))
     puto(n,M)
@@ -285,7 +317,7 @@ if __name__=='__main__':
   print({n:len(L) for n,L in N.items()},sum(len(L) for L in N.values()))
   if A[0]=='p':
     if A[1]=='human':look('human','/tmp/w/h',[((-10,1.5,-24),(0,-1.2,0)),((11,4,23),(0,-1.2,0))],(900,1100),45)
-    elif A[1]=='flight':look('flight','/tmp/w/f',[((-15,9,-20),(0,0,0)),((14,8,22),(0,0,1)),((0,30,.1),(0,0,0)),((-20,-6,-9),(0,0,0))],(1100,760),45)
+    elif A[1]=='flight':look('flight','/tmp/w/f',eval(A[3]) if len(A)>3 else [((-15,9,-20),(0,0,0)),((14,8,22),(0,0,1)),((0,30,.1),(0,0,0)),((-20,-6,-9),(0,0,0))],(1000,700),45,want if len(A)>3 else None,16)
     else:
       c=eval(A[3]) if len(A)>3 else [((-5,2,-9),(0,0,0))];look('parts','/tmp/w/p',c,(1000,900),50,want,24,True)
   else:
