@@ -1,5 +1,5 @@
 # swift.py : TA-09 SWIFT, every joint, ram, bell and plate shaped by itself and hung on the joint it belongs to.
-# -> js/swiftpack.js    usage: swift.py p human|flight|parts (look) | w (write)
+# -> js/mech/swift/pack.js    usage: swift.py p human|flight|parts (look) | w (write)
 # sided parts are built for the right (+x) and mirrored in the game. 'part.sub' is a piece that moves on its own; PIV holds where it is hinged
 import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import mech;from mech import *
@@ -445,6 +445,6 @@ if __name__=='__main__':
     import livery;O=bake(56 if A[0]=='w' else 4);own=[n for n in O if n[-1]=='!' and O[n]];UV=livery.unfold(O,own)
     im=livery.sheet(O,UV,own,int(os.environ.get('SHEET','3072')),('chest!','chest.hatch','nose','gun','shield','o_'),('TA-09','SWIFT','NO STEP','09','RESCUE','HI-VOLT','LIFT','GND'));here=os.path.dirname(os.path.abspath(__file__));[i.save(f'/tmp/w/sheet{k}.png') for k,i in enumerate(im) if os.path.isdir('/tmp/w')]
     if A[0]=='w':
-      livery.write(im,os.path.join(here,'../../js/swiftsheet.js'),'SWIFTSHEET')
-      save({n:L for n,L in O.items() if n[-1]=='?'},os.path.join(here,'../../js/swiftgutpack.js'),'SWIFTGUT',{});O={n:L for n,L in O.items() if n[-1]!='?'}
-      save(O,os.path.join(here,'../../js/swiftpack.js'),'SWIFTPACK',dict(piv=PIV,fl=FL,sub=SUBF,hu={k:[round(c,4) for c in v] for k,v in HU.items()},bell=swiftskin.BELL,vern=swiftskin.VERN,dim=dict(hip=HIP,th=TH,sn=SN,sh=SH,ua=UA,fa=FA,head=HEAD)),{n:np.where(UV[n]<0,65535,np.round(UV[n]*65000)).astype(int).tolist() for n in own})
+      livery.write(im,os.path.join(here,'../../js/mech/swift/sheet.js'),'SWIFTSHEET')
+      save({n:L for n,L in O.items() if n[-1]=='?'},os.path.join(here,'../../js/mech/swift/gutpack.js'),'SWIFTGUT',{});O={n:L for n,L in O.items() if n[-1]!='?'}
+      save(O,os.path.join(here,'../../js/mech/swift/pack.js'),'SWIFTPACK',dict(piv=PIV,fl=FL,sub=SUBF,hu={k:[round(c,4) for c in v] for k,v in HU.items()},bell=swiftskin.BELL,vern=swiftskin.VERN,dim=dict(hip=HIP,th=TH,sn=SN,sh=SH,ua=UA,fa=FA,head=HEAD)),{n:np.where(UV[n]<0,65535,np.round(UV[n]*65000)).astype(int).tolist() for n in own})

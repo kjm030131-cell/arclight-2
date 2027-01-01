@@ -1,4 +1,4 @@
-// ta07.js : assembly of a machine from forge parts, and TA-07 ARCLIGHT
+// assemble.js : hangs the parts of a body on a rig. Every machine has a folder of its own, js/mech/<id>/: body.js (shape) and motion.js (how it stands and moves)
 (() => {
 const T = window.THREE, G = window.G, X = G.models, { Rig, hand, sword, fingers } = X.parts, { bench, bones } = X.forge, PI2 = Math.PI / 2;
 /* spec: P paints and one function per body part. Sided parts get a bench that already mirrors */
@@ -13,17 +13,6 @@ const tag = (r, id) => { r.frame = id; return fingers(r); }, make = X.assemble =
   if (!c.wing) o.wings = new T.Group();
   if (c.wing) { o.wings = new T.Group(); for (const s of [-1, 1]) for (let i = 0; i < (c.wingN || 1); i++) { const k = new G.Kit(.26), g = new T.Group(); c.wing(bench(k, P, s), s, i, c); g.add(k.build()); const at = c.wingAt[i]; g.position.set(s * at[0], at[1], at[2]); o.wings.add(g); } } if (c.skin) for (const n in o) { const q = X.skin.part(c.skin, n); if (q) o[n].add(q); } return o; } }), id); r.p.farmL.traverse(q => { if (q.name === 'shield') r.shield = q; }); return r; };
 
-const H7 = window.SKINS.arclight;
-X.arclight = make('arclight', { hip: H7.hip[0], th: H7.th, sn: H7.sn, sh: H7.sh, ua: H7.ua, fa: H7.fa, muzzle: [0, .5, -7.6], headAt: H7.head, jets: [['chest', -1.43, 1.15, 1.46, .36, 5.6, 1.15], ['chest', 1.43, 1.15, 1.46, .36, 5.6, 1.15], ['shinL', 0, -2.5, .82, .16, 2.2, .8], ['shinR', 0, -2.5, .82, .16, 2.2, .8]], soles: [[0, -.98, -.85, .3, 3.0], [0, -.98, .42, .24, 2.4]], rcs: [-1, 1].flatMap(k => { const s = k < 0 ? 'L' : 'R'; return [['pad' + s, k * 1.34, .1, 0, [k, -.35, 0]], ['pad' + s, k * .4, .45, -.7, [0, 0, -1]], ['pad' + s, k * .4, .45, .66, [0, 0, 1]], ['pad' + s, k * .4, 1, 0, [0, 1, 0]], ['shin' + s, k * .85, -1.4, .1, [k, 0, 0]], ['shin' + s, 0, -1.6, -.8, [0, 0, -1]]]; }) },
-  m => ({ P: { A: m.milk, B: m.coal, S: m.gold, L: m.cyan }, skin: 'arclight', blade: 7, hand: .74, w: .72, aw: .78, lw: .78, 
-    pelvis() {}, chest(A, S) { for (const s of [-1, 1]) S(s).jet(.36, .6, 1.43, 1.38, 1.36, 1.15); /* bells under the two pods */ }, pad() {}, uarm() {}, farm() {}, thigh() {}, shin() {}, foot() {},
-    head() {},
-    shield(A) {
-      // tall kite: two white cheeks round a black spine, gold inner edge
-      const o = { x: 1.05, y: -.35, rz: 0 }; A.h('D', [[0, 1.9, -.4], [0, 1.9, .4], [0, -3.7, 0], [0, 1.0, -1.0], [0, 1.0, 1.0], [0, -.9, -1.0], [0, -.9, 1.0], [.16, 1.5, 0], [.2, .6, -.7], [.2, .6, .7], [.16, -2.8, 0], [.2, -.9, -.7], [.2, -.9, .7]], { ...o, det: 0 });
-      for (const q of [-1, 1]) { A.h('A', [[.1, 2.3, q * .22], [.1, 1.95, q * .75], [.06, .9, q * 1.3], [.06, -.9, q * 1.18], [.1, -4.1, q * .06], [.34, 1.95, q * .26], [.34, .7, q * .36], [.34, -1.0, q * .36], [.3, -3.4, q * .06], [.26, .8, q * 1.0], [.26, -.8, q * .92], [.26, 1.7, q * .62]], { ...o, cuts: [[[0, .95, 0], [0, 1, q * -.45], .06], [[0, -1.25, 0], [0, 1, q * .5], .06]], mats: 'AAA', seed: 60 }); A.h('S', [[.08, .95, q * 1.36], [.08, -.92, q * 1.24], [.16, .9, q * 1.3], [.16, -.9, q * 1.18], [.02, .9, q * 1.28], [.02, -.9, q * 1.16], [.06, -1.7, q * .95], [.06, 1.5, q * 1.12]], { ...o, b: .01, det: 0 }); }
-      A.h('B', [[.2, 1.75, -.24], [.2, 1.75, .24], [.2, -2.7, -.1], [.2, -2.7, .1], [.2, .3, -.36], [.2, .3, .36], [.42, 1.4, -.12], [.42, 1.4, .12], [.44, -.2, -.2], [.44, -.2, .2], [.4, -2.3, 0]], { ...o, cuts: [[[0, .75, 0], [0, 1, 0], .05], [[0, -.95, 0], [0, 1, 0], .05]], mats: 'BBB' }).lamp(.14, .5, 1.5, .75, 0, 0, PI2).lamp(.12, .8, 1.5, -1.95, 0, 0, PI2, -.03).b('I', [[-.3, .3, .3], [.3, .3, .3], [.3, -.9, .3], [-.3, -.9, .3]], { x: .72, y: -.2, det: 0 }); },
-    gun(A, S) { gunA(A, S, { L: 3.4 }); } }));
 /* beam carbine built from the same solids */
 const gunA = X.gunA = (A, S, o = {}) => { const { L = 3.4, y = .5, w = 1 } = o; A.b('D', [[-.2, .2, .13], [.24, .2, .13], [.36, -.72, .12], [.02, -.78, .12]], { det: 0 });
   A.b('B', [[2.0, .1, .16], [2.0, .62, .16], [1.0, .86, .2], [-1.8, .86, .2], [-2.2, .62, .2], [-1.9, .18, .2], [.9, .14, .2]].map(p => [p[0], p[1] + y - .5, p[2] * w]), { cuts: [[[0, 0, .75], [0, .4, 1], .05]], mats: 'BA', b: .035 }).b('A', [[-2.3, .2, .15], [-2.0, .98, .13], [.3, 1.02, .13], [.5, .8, .22], [-2.2, .66, .24]].map(p => [p[0], p[1] + y - .5, p[2] * w]), { b: .03, cuts: [[[0, 0, -.9], [0, .5, 1], .04]], mats: 'AA' }).b('A', [[-2.3, .1, .13], [-2.3, .62, .16], [-3.0 - L * .32, .56, .12], [-3.0 - L * .3, .3, .1], [-2.6, .02, .12]].map(p => [p[0], p[1] + y - .5, p[2] * w]), { b: .03, det: .5 });

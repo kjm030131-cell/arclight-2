@@ -1,5 +1,5 @@
 # swiftcab.py : what only the SWIFT has round its pilot. Drawn ten times life size so the mills have something to hold; the game sets it down at a tenth
-# -> js/swiftcabpack.js    usage: swiftcab.py p | w
+# -> js/mech/swift/cabpack.js    usage: swiftcab.py p | w
 # eye at the origin, ahead is -z, 10 units = 1 m
 import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import mech;from mech import *
@@ -114,7 +114,7 @@ if __name__=='__main__':
   PIVOT.clear()
   for f in(bow,sill,quad,gauge):f()
   print({n:len(L) for n,L in N.items()},sum(len(L) for L in N.values()))
-  if sys.argv[1]=='w':save(bake(40),os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../js/swiftcabpack.js'),'SWIFTCAB',{})
+  if sys.argv[1]=='w':save(bake(40),os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../js/mech/swift/cabpack.js'),'SWIFTCAB',{})
   else:
     import swift as W;W.HU.clear();W.HU.update(bow=(0,0,-12,0,0,0),sill=(0,0,0,0,0,0),quad=(0,-5.2,-4.6,0,0,0),lever=(0,-4.9,-4.7,-.5,0,0),gauge=(0,-4.2,-8,-.5,0,0))
     W.look('human','/tmp/w/k',[((0,0,3.5),(0,-3,-10)),((-9,0,6),(8,-4,-4))],(1100,650),24,None,16)

@@ -4,6 +4,8 @@
 - 빌드 도구가 없는 브라우저 게임입니다. Three.js 0.180을 CDN import map으로 불러옵니다.
 - `js/`의 파일은 일반 스크립트이고 `window.G`와 `window.THREE`를 함께 씁니다. 불러오는 순서는 `index.html` 아래쪽 목록입니다. 새 파일은 그 목록에 이름을 더합니다.
 - 주요 파일: `main.js`(반복문, 화면), `player.js`(조종), `models.js`(기체 관절과 걷기), `skin.js`(3D 모델 묶음), `town.js`(가까운 건물), `city.js`(도시 자료), `korea.js`(지형), `break.js`(건물 부분 파괴), `brawl.js`(적 전투), `saga.js`(퀘스트), `cockpit*.js`(콕핏), `weather.js`(비).
+- 기체는 서로 섞지 않습니다. 기체마다 `js/mech/<id>/` 폴더가 하나씩 있고, 모양은 `body.js`, 서고 걷고 나는 방식은 `motion.js`(`G.motion(id, {...})`)에 둡니다. 한 기체를 고칠 때는 그 폴더만 고치고, 다른 기체의 자료를 가져다 쓰지 않습니다.
+- `models.js`, `assemble.js`, `mech/common.js`, `acts.js`는 모든 기체가 함께 씁니다. 이 파일을 고치면 `tests/units.js`를 고치기 전과 후에 돌려, 고치려던 기체 말고는 지문이 그대로인지 확인합니다.
 - 실행: `python3 -m http.server 8000` 후 `http://localhost:8000`. `file://`로 열면 동작하지 않습니다.
 - `tests/`는 Playwright 점검입니다. 경로가 원래 작업 환경 기준이라 다른 컴퓨터에서는 고쳐야 합니다.
 
