@@ -102,7 +102,7 @@ def sheet(O,UV,keys,R=2048,mid=(),words=()):
         if letters and k<2: # stencil beside it
           G=gl[wi%len(gl)];wi+=1;tw=min(w*1.5,.50);th=tw*G.shape[0]/G.shape[1]
           if th>.12:tw*=.12/th;th=.12
-          up=np.array([0,1,0])-nv*nv[1];up=up/np.linalg.norm(up) if np.linalg.norm(up)>.3 else b;rt=np.cross(up,nv);A1=v@rt;B1=v@up+hh*.0+ (abs(t@up)*w+abs(b@up)*hh) +.05+th/2;gx=((A1/tw+.5)*G.shape[1]);gy=((.5-B1/th)*G.shape[0]);ins_=(gx>=0)&(gx<G.shape[1]-1)&(gy>=0)&(gy<G.shape[0]-1)&on
+          up=np.array([0,1,0])-nv*nv[1];up=up/np.linalg.norm(up) if np.linalg.norm(up)>.3 else b;rt=np.cross(up,nv);A1=v@rt;B1=v@up+hh*.0+ (abs(t@up)*w+abs(b@up)*hh) +.05+th/2;gx=((A1*(-1 if key.startswith('shield') else 1)/tw+.5)*G.shape[1]);gy=((.5-B1/th)*G.shape[0]);ins_=(gx>=0)&(gx<G.shape[1]-1)&(gy>=0)&(gy<G.shape[0]-1)&on
           col=np.where(ins_,np.maximum(col,ND.map_coordinates(G,[gy.clip(0,G.shape[0]-1),gx.clip(0,G.shape[1]-1)],order=1)*.5*(d>.02)),col)
         elif room>.24 and rng.random()<.5: # a warning flash instead: three slanted bars
           A1=a1;B1=b1-hh-.07;g=(np.abs(A1)<w*.6)&(np.abs(B1)<.028)&on&(np.mod(A1+B1,.085)<.045)&(d>.02);col=np.where(g,.5,col)
