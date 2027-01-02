@@ -107,7 +107,7 @@ def preview(names,out,step=4.2,cam=(9,5,-11),look=(0,1,0),paint=((.5,.03,.02),(.
     x=bpy.data.materials.new('p');x.use_nodes=True;b=x.node_tree.nodes['Principled BSDF'];t=x.node_tree;a=t.nodes.new('ShaderNodeVertexColor');a.layer_name='C';t.links.new(a.outputs[0],b.inputs['Base Color']);b.inputs['Roughness'].default_value=rg;b.inputs['Metallic'].default_value=mt
     if em:t.links.new(a.outputs[0],b.inputs['Emission Color']);b.inputs['Emission Strength'].default_value=em
     return x
-  MT=[mk(0,0,.25,.1),mk(1,0,.05,.2),mk(2,0,.7,0),mk(3,0,.3,.9),mk(4,0,.1,0,.6),mk(5,0,.2,0,.8),mk(6,0,.7,0),mk(7,0,.5,0,1),mk(8,0,.8,0)]
+  MT=[mk(0,0,.25,.1),mk(1,0,.05,.2),mk(2,0,.7,0),mk(3,0,.3,.9),mk(4,0,.1,0,.6),mk(5,0,.2,0,.8),mk(6,0,.7,0),mk(7,0,.5,0,1),mk(8,0,.8,0),mk(9,0,.9,0)]
   for k,n in enumerate(names):
     D=bake(n);me=bpy.data.meshes.new(n);me.from_pydata([tuple(p) for p in D['P']],[],[tuple(D['I'][i:i+3]) for i in range(0,len(D['I']),3)]);C=D['C'].copy();pc=np.array(paint[k%len(paint)]);C[(D['M']==0)|(D['M']==8)]*=pc;C*=D['A'][:,None];L=me.color_attributes.new('C','FLOAT_COLOR','POINT');L.data.foreach_set('color',np.concatenate([C,np.ones((len(C),1))],1).ravel())
     for m in MT:me.materials.append(m)

@@ -103,7 +103,45 @@ def wallface(n):
   edge=lambda x,z:max(abs(x),abs(z))>.455+.05*math.sin(x*21+z*9)*math.cos(z*17-x*5)
   win=lambda x,z:any(abs(x-a)<.075 and abs(z-b-.01)<.085 for a,b in W)
   sheet(n,fold,36,8,WH,.13,hole=lambda x,z:edge(x,z) or win(x,z),jag=lambda x,z:max(abs(x),abs(z))>.36 and not any(abs(x-a)<.10 and abs(z-b-.01)<.11 for a,b in W))
-  sheet(n,lambda x,z:fold(x,z)-.13,18,6,'#6f6a62',.10,-.47,.47,-.47,.47,hole=lambda x,z:edge(x*1.06,z*1.06) or win(x,z),jag=lambda x,z:False)
+# behind the facing: what it was cast on, rough where it tore from the floors, with the steel net showing where the cover came off
+  nz=lambda x,z:math.sin(x*31+z*11)*math.sin(z*27-x*9)*.5+math.sin(x*67+z*43)*.28+math.sin(z*83-x*59)*.22
+  gone=lambda x,z:nz(x*.8+.3,z*.8)>.47 # the cover fell off here
+  e2=lambda x,z:max(abs(x),abs(z))>.44+.045*math.sin(x*17+z*13+1)*math.cos(z*23-x*7)+.02*math.sin(x*53+z*61)
+  tooth=lambda x,z:max(abs(x),abs(z))>.34 and not any(abs(x-a)<.10 and abs(z-b-.01)<.11 for a,b in W)
+  sheet(n,lambda x,z:fold(x,z)-.13-.030*nz(x,z)-.012*math.sin(x*141+z*97),27,9,'#8b857b',.07,-.48,.48,-.48,.48,hole=lambda x,z:e2(x,z) or win(x,z),jag=tooth)
+  sheet(n,lambda x,z:fold(x,z)-.20-.035*nz(x,z)-.016*math.sin(x*151+z*89),25,9,'#7d776d',.06,-.47,.47,-.47,.47,hole=lambda x,z:e2(x*1.06,z*1.06) or win(x,z) or gone(x,z),jag=lambda x,z:tooth(x,z) or nz(x*.8+.3,z*.8)>.30)
+  back=lambda x,z:fold(x,z)-.215
+  for i in range(-5,6): # the net
+    for ax in(0,1):
+      u=i*.083+r.uniform(-.006,.006);run=[]
+      for j in range(-20,21):
+        v=j*.0235;x,z=(u,v) if ax else (v,u);bad=e2(x*1.02,z*1.02) or win(x,z)
+        if bad or j==20:
+          if len(run)>2:
+            # the cut ends are bent out of the plane
+            x0,z0=run[-1];q=r.uniform(.03,.09);d=(0,q) if ax else (q,0);k=r.uniform(-.22,.10)
+            P3=[(a,back(a,b)+(.0 if gone(a,b) else .03),b) for a,b in run[::2]]+[(x0,back(x0,z0),z0),(x0+d[0],back(x0,z0)+k,z0+d[1])]
+            strip(n,'#5a2c18',3,P3,.0038,.010,(0,1,0))
+          run=[]
+        else:run.append((x,z))
+  for zf in(-.333,0.,.333): # stubs of the floors it was tied to
+    run=[]
+    for j in range(25):
+      x=-.44+.88*j/24;bad=e2(x*1.04,zf) or nz(x*2.1+zf*3,zf*2)>.42 or (zf!=0. and False)
+      if bad or j==24:
+        if len(run)>1:
+          import bmesh
+          bm=bmesh.new();V=[]
+          for x1 in run:
+            h=.24+.13*nz(x1*1.7+zf,zf)+r.uniform(-.05,.05);y=fold(x1,zf)-.18;V.append([bm.verts.new(c) for c in((x1,y,zf-.016),(x1+r.uniform(-.01,.01),y-h,zf-.013+r.uniform(-.006,.006)),(x1+r.uniform(-.01,.01),y-h*r.uniform(.8,1.05),zf+.013+r.uniform(-.006,.006)),(x1,y,zf+.016))])
+          for A,B in zip(V,V[1:]):
+            for q in range(3):bm.faces.new((A[q],A[q+1],B[q+1],B[q]))
+          for A in(V[0],V[-1]):bm.faces.new(A)
+          put(n,bm,'#918b81',9,ang=24)
+          for x1 in run[1:-1]:
+            y=fold(x1,zf)-.34;strip(n,'#5a2c18',3,[(x1,y,zf),(x1+r.uniform(-.015,.015),y-.12,zf+r.uniform(-.01,.01)),(x1+r.uniform(-.04,.04),y-r.uniform(.18,.34),zf+r.uniform(-.05,.05))],.004,.004,(0,0,1))
+        run=[]
+      else:run.append(x)
   for a,b in W:
     if r.random()<.25 or edge(a-.1,b) or edge(a+.1,b) or edge(a,b+.11):continue
     y=fold(a,b)-.03
@@ -148,8 +186,8 @@ def deck(n,sd,fin,tile):
       bm.faces.new((a(0,i,l),a(1,i,l),a(1,i+1,l),a(0,i+1,l)));bm.faces.new((a(0,i+1,0),a(1,i+1,0),a(1,i,0),a(0,i,0)))
     for j in range(l):bm.faces.new((a(0,0,j+1),a(0,0,j),a(1,0,j),a(1,0,j+1)));bm.faces.new((a(0,k,j),a(0,k,j+1),a(1,k,j+1),a(1,k,j)))
     return put(n,bm,col,m,ang=30)
-  layer(-.16,-1.,0,'#8b857b',6,1.) # the concrete
-  layer(-.02,-.17,.10,'#6f6a61',6,.7,.05) # screed
+  layer(-.16,-1.,0,'#8b857b',9,1.) # the concrete
+  layer(-.02,-.17,.10,'#6f6a61',9,.7,.05) # screed
   layer(.07,-.03,.24+.03*sd,fin,6,.25,.07,k=14,l=8) # what people walked on
   for i in range(7): # tiles left lying at its lip
     x=r.uniform(-.38,.38);z=edge(x)-r.uniform(.16,.34);box(n,tile,6,(.14,.07,.17),(x,.10+sag(x,z),z),(r.uniform(-.3,.3)*.1,r.uniform(-.6,.6),0),b=0)
@@ -179,7 +217,7 @@ def stump(n):
     R.append(L)
   for A,B in zip(R,R[1:]):
     for i in range(K):bm.faces.new((A[i],B[i],B[(i+1)%K],A[(i+1)%K]))
-  bm.faces.new(R[-1]);put(n,bm,'#8b857b',6,ang=24)
+  bm.faces.new(R[-1]);put(n,bm,'#8b857b',9,ang=24)
   P=[(a,b) for a in(-.34,-.12,.12,.34) for b in(-.34,.34)]+[(a,b) for a in(-.34,.34) for b in(-.12,.12)]
   for x,z in P:
     o=r.uniform(.05,.30);h=r.uniform(.66,1.);u=r.uniform(-.16,.16);l=math.hypot(x,z);strip(n,'#5a2c18',3,[(x,.0,z),(x*1.05,.34,z*1.05),(x*(1+o)+u*.3,.34+(h-.34)*.55,z*(1+o)-u*.3),(x*(1+o*2.6)+u,h,z*(1+o*2.6)-u)],.030,.030,(x/l,0,z/l))
@@ -190,8 +228,12 @@ vk.WALL=0
 A=sys.argv[1:]
 if 'p' in A:preview(['panel','brickface','unit','mull'],'/tmp/b1.jpg',step=1.5,cam=(1.5,2.6,-3.2),look=(0,0,0),lens=32,paint=((.6,.58,.52),(.42,.36,.27),(.1,.1,.1),(.1,.1,.1)))
 if 'q' in A:preview(['curtain','wallface'],'/tmp/b2.jpg',step=11,cam=(9,9,-22),look=(0,5.4,0),lens=34,stand=(8.5,2.1,10),paint=((.6,.58,.52),(.6,.58,.52)))
+if 'b' in A:
+  for k in('curtain','wallface'):
+    for o in OBJ[k]:o.data.transform(Matrix.Translation((0,3.2,0))@Matrix.Rotation(2.5,4,'X')@Matrix.Diagonal((9.5,3,9.2,1)))
+  preview(['wallface','curtain'],'/tmp/b4.jpg',step=11,cam=(7,11,-17),look=(0,2.5,0),lens=34,paint=((.6,.58,.52),(.6,.58,.52)))
 if 'd' in A:
   for k,q in(('deck1',(3.2,.26,2.6)),('deck2',(3.2,.26,2.6)),('stump',(1.1,1.6,1.1))):
     for o in OBJ[k]:o.data.transform((Matrix.Translation((0,2.9,0))@Matrix.Rotation(.95,4,'X') if k!='stump' else Matrix())@Matrix.Diagonal((*q,1)))
   preview(['deck1','deck2','stump'],'/tmp/b3.jpg',step=4,cam=(3.5,3.2,9.5),look=(0,1.5,0),lens=34,paint=((.6,.58,.52),)*3)
-if 'w' in A:save(list(OBJ),os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../js/breakpack.js'),'BREAKPACK')
+if 'w' in A:save(list(OBJ),os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../js/breakpack.js'),'BREAKPACK',ground=False)
