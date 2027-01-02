@@ -27,7 +27,7 @@ X.serve = () => { if (!pad) return false; serve(); return true; };
 const service = dt => {
   const s = X.sv; if (!s) return; if (!P.landed || P.vel.length() > 7) { if (s.i < 4) G.hud.alert('정비 중단. 멈춰 서면 다시 시작'); X.sv = s.i < 4 ? s : null; s.t = 2; if (dist(pad?.q || { gx: 1e9, gz: 1e9 }) > 150) X.sv = null; return; }
   if (s.i > 0 && s.i < 4) { if (s.i === 1) for (const p in P.hp) P.hp[p] = Math.min(G.PARTS[p][1], P.hp[p] + G.PARTS[p][1] * dt * .55); if (Math.random() < dt * (s.i === 1 ? 7 : 2)) { v.set((Math.random() - .5) * 7, Math.random() * 9 - 6, -2 + Math.random() * 4).applyQuaternion(P.q).add(P.pos); G.fx.sparks(v, 5, [4, 2.4, .8], 9); } }
-  if ((s.t -= dt) > 0) return; const [n, a] = STEP[s.i]; G.hud.alert(n); G.audio.play(a, { gain: a === 'crash' ? .22 : .5, rate: a === 'crash' ? 1.7 : 1 }); P.sv -= .5; s.t = [2, 2.2, 2, 1.8][s.i]; if (s.i === 2) S.kit.load(); if (++s.i > 4) { S.kit.heal(); G.melt.close(P.mech); X.sv = null; }
+  if ((s.t -= dt) > 0) return; const [n, a] = STEP[s.i]; G.hud.alert(n); G.audio.play(a, { gain: a === 'crash' ? .22 : .5, rate: a === 'crash' ? 1.7 : 1 }); P.sv -= .5; s.t = [2, 2.2, 2, 1.8][s.i]; if (s.i === 2) S.kit.load(); if (++s.i > 4) { S.kit.heal(); G.melt.close(P.mech); G.wear.wash(P.mech); X.sv = null; }
 };
 const tower = dt => {
   if (!quiet()) { if (!Z.world || G.orbit.on) off(); X.ap = null; return; } const b = S.nearBase(), q = G.wear.stand(b), d = dist(q); if (pad && (pad.b !== b || d > 3600)) off(); if (!pad && d < 3000 && K.ready()) pad = build(b); if (d > 2600) far = true; const L = X.log;

@@ -51,7 +51,7 @@ const settle = (e, dt, D) => {
   if (!e.foot) { const v = Math.max(0, -e.vel.y); e.foot = true; if (v > 3) { e.sv -= 1.4 + v * .1; G.audio.play('land', { pos: e.pos, gain: .9, rate: .95 }); for (let i = 0; i < 8; i++) { const q = i / 8 * 6.28; G.fx.ring(e.pos.x + Math.cos(q) * 3, fl + 1, e.pos.z + Math.sin(q) * 3, Math.cos(q) * 12, Math.sin(q) * 12, fl <= 0); } if (fl <= 0) G.world.crushCar(e.pos.x, e.pos.z, 5); } }
   e.pos.y = fl + 8; e.vel.y = 0; return true; };
 /* the fight with swords: in behind its guard, a look at the other blade, a stroke or two with the whole weight in them, and out of reach again */
-const BOOK = ['h', 'r', 'u', 'h', 'v', 's'], leave = e => { if (C.duel === e) C.duel = null; e.mel = -1; e.mode = 'hop'; e.perch(); e.goalT = 5; };
+const BOOK = ['h', 'r', 'h', 'r', 'v', 's'], leave = e => { if (C.duel === e) C.duel = null; e.mel = -1; e.mode = 'hop'; e.perch(); e.goalT = 5; };
 B.fence = (e, dt, D) => {
   const to = a.copy(P.pos).sub(e.pos); e.threat = e.mel >= 0 && e.mel < .5 ? 3 : 2; e.rec = Math.max(0, (e.rec || 0) - dt); if (!P.alive || e.lost) return leave(e);
   if (P.mel > .04 && P.mel < .34 && D < 48 && e.mel < 0 && e.sawN !== P.melN) { e.sawN = P.melN; const r = Math.random(); if (r < .24 + e.wit) e.gd = .75; else if (r < .6 && !e.brn && !e.off.pack) { c.copy(to).setY(0).normalize(); c.set(-c.z * e.side * 20 - c.x * 22, 0, c.x * e.side * 20 - c.z * 22); G.mass.burn(e, c, .55); G.audio.play('dash', { pos: e.pos, gain: .5, rate: 1 }); e.rec = .5; } }

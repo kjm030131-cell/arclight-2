@@ -37,7 +37,7 @@ class Rival extends D.Ace {
   special(dt) {
     const s = this.sp, to = P.pos.clone().sub(this.pos), d = to.length() || 1, n = to.clone().divideScalar(d); s.t += dt; this.threat = 3;
     if (s.k === 'dashcut') {
-      const wind = this.ph > 1 ? .7 : .9; if (s.t < wind) { this.vel.multiplyScalar(Math.exp(-7 * dt)); this.mel = .06 + .2 * s.t / wind; this.dir = s.dir ||= pick(window.BLADES ? ['h', 'r', 'v', 'd', 'u'] : ['h', 'r', 'v']); s.v = n; return; } if (!s.go) { s.go = 1; s.end = s.t + .34 + (d + 20) / 140; snd('brand', this, 1.3, .8); snd('dash', this, 1.2, .8); G.post?.shock?.(this.mid(), 24, 1, .35); }
+      const wind = this.ph > 1 ? .7 : .9; if (s.t < wind) { this.vel.multiplyScalar(Math.exp(-7 * dt)); this.mel = .06 + .2 * s.t / wind; this.dir = s.dir ||= pick(['h', 'r', 'v']); s.v = n; return; } if (!s.go) { s.go = 1; s.end = s.t + .34 + (d + 20) / 140; snd('brand', this, 1.3, .8); snd('dash', this, 1.2, .8); G.post?.shock?.(this.mid(), 24, 1, .35); }
       this.sb = 1; { const q = s.t < s.end - .22 ? 150 : 60; G.mass.rush(this, s.v.x * q, s.v.y * q, s.v.z * q, 330, dt); } this.mel = G.clamp(.34 + .3 * (1 - (s.end - s.t) * 2), .34, .66); if (!s.hit && d < 17) { s.hit = 1; const at = this.mid().lerp(P.pos, .5); if (P.mel >= .04 && P.mel < .7) { D.clashes++; X.n.parry++; C.clash(this, at); this.po += .62; this.sp = null; this.mel = -1; this.vel.multiplyScalar(-.25); G.hud.note('받아치기 성공', 1); if (this.po >= 1) this.broke(); else this.stun = 1.1; return; } P.hurt(30 * this.K.dmg, s.v.clone(), 'blade'); G.audio.play('cut', { gain: 1 }); }
       if (s.t > s.end) { if ((this.chain = this.chain || 0) < this.ph - 1) { this.chain++; this.sp = { k: 'dashcut', t: .12 }; } else { this.chain = 0; this.sp = null; this.mel = -1; this.tired = 1.1; X.n.open++; } } return; }
     if (s.k === 'slam') {
@@ -55,7 +55,7 @@ class Rival extends D.Ace {
     const m = this.mel, hold = this.sp?.k === 'dashcut' && live; if (hold) { const L = this.lunge; this.mel = -1; this.lunge = 0; const f = this.fight; this.fight = () => {}; this.moveT = 1; const v = this.vel.clone(); this.mel = m; super.update(dt); this.fight = f; this.mel = m; this.vel.copy(v); this.lunge = L; }
     else if (live && this.sp && this.sp.k !== 'volley') { const v = this.vel.clone(); super.update(dt); if (this.sp) { if (this.sp.k !== 'slam' || !this.sp.ring) this.vel.copy(v); } }
     else super.update(dt);
-    if (live && k === 'iska' && !hold && this.mel > .72 && this.cut && this.combo !== this.ph) { this.combo = (this.combo || 0) + 1; this.mel = .16; this.cut = false; this.dir = pick(window.BLADES ? ['h', 'r', 'u', 'w', 'd'] : ['h', 'r', 'v']); snd('brand', this, 1.1, .95); } if (this.mel < 0) this.combo = 0;
+    if (live && k === 'iska' && !hold && this.mel > .72 && this.cut && this.combo !== this.ph) { this.combo = (this.combo || 0) + 1; this.mel = .16; this.cut = false; this.dir = pick(['h', 'r', 'v']); snd('brand', this, 1.1, .95); } if (this.mel < 0) this.combo = 0;
   }
 }
 /* ---------- a duel in the open world ---------- */
