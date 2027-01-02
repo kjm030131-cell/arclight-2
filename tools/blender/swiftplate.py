@@ -8,12 +8,48 @@ neg=lambda c:(c[0],tuple(-x for x in c[1]))
 def root(n):return DRAWN[n.split('.')[0].rstrip('2')]
 def out(n,bm,tone=1):
   """everything here is drawn at the finished size, measured from the joint of the whole part; swift.py big() stretches what it is given, so it is given back shrunk"""
-  k=root(n);o=V(mech.PIVOT.get(n,(0,0,0)))
+  k=root(n);o=V(mech.PIVOT.get(n,(0,0,0)));big_=[f for f in bm.faces if len(f.verts)>4]
+  if big_:bmesh.ops.triangulate(bm,faces=big_) # mech.emit fans a face out from its first corner, which only holds for a convex one
   for v in bm.verts:v.co=V((v.co.x/k[0],v.co.y/k[1],v.co.z/k[2]))-o
   bmesh.ops.recalc_face_normals(bm,faces=bm.faces)
   if bm.calc_volume(signed=True)<0:bmesh.ops.reverse_faces(bm,faces=bm.faces)
-  mech.SOFT[0]=23;emit(n,bm,None,tone);mech.SOFT[0]=0
-def finish(n,bm,m,cuts=(),mats='',b=.022,gap=.022,tone=1,ang=16):
+  mech.SOFT[0]=19;emit(n,bm,None,tone);mech.SOFT[0]=0
+def crown(bm,amp,way=None,least=.05,ang=None):
+  """sheet metal is never flat: every broad face is raised a hair in its middle and falls off towards its border, the border itself stays where it is"""
+  lk=bm.faces.layers.int['k'];lm=bm.faces.layers.int['m'];bm.normal_update()
+  for f in [f for f in bm.faces if f[lk]==0 and f.calc_area()>least and (way is None or f.normal.dot(way)>.25)]:
+    q=f.normal.copy();c=f.calc_center_median();x=(f.verts[1].co-f.verts[0].co);x=(x-q*x.dot(q)).normalized();y=q.cross(x);P=[V(((v.co-c).dot(x),(v.co-c).dot(y))) for v in f.verts];k=len(P)
+    if max(abs((v.co-c).dot(q)) for v in f.verts)>.012:continue
+    A=f.calc_area();lo=[min(p[i] for p in P) for i in(0,1)];hi=[max(p[i] for p in P) for i in(0,1)];st=max(.13,math.sqrt(A)/5);E=[(P[i],P[(i+1)%k]) for i in range(k)];I=[]
+    def far(p):
+      m=9
+      for a,b in E:d=b-a;t=max(0,min(1,(p-a).dot(d)/max(1e-9,d.length_squared)));m=min(m,(p-a-d*t).length)
+      return m
+    def inside(p):
+      r=False
+      for a,b in E:
+        if (a.y>p.y)!=(b.y>p.y) and p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x:r=not r
+      return r
+    nx=int((hi[0]-lo[0])/st)+1;ny=int((hi[1]-lo[1])/st)+1
+    for i in range(nx+1):
+      for j in range(ny+1):
+        p=V((lo[0]+(i+.5*(j%2))*st,lo[1]+j*st))
+        if inside(p) and far(p)>st*.33:I.append((p,far(p)))
+    if not I:continue
+    R=max(d for _,d in I);h=min(amp,R*.11);vs,_,fs,ov,_,_=cdt(P+[p for p,_ in I],[(i,(i+1)%k) for i in range(k)],[list(range(k))],1,1e-6)
+    if any(not o for o in ov):continue
+    V_=[]
+    for v,o in zip(vs,ov):
+      if o[0]<k:V_.append(f.verts[o[0]])
+      else:u=min(1,I[o[0]-k][1]/max(R,1e-6));V_.append(bm.verts.new(c+x*v.x+y*v.y+q*h*u*(2-u)))
+    m=f[lm];bm.faces.remove(f)
+    for t in fs:
+      try:g=bm.faces.new([V_[i] for i in t])
+      except ValueError:continue
+      g[lm]=m;g[lk]=0
+  bm.normal_update()
+CROWN=[.017]
+def finish(n,bm,m,cuts=(),mats='',b=.022,gap=.022,tone=1,ang=16,way=None,even=2.0):
   """cut: (point, way). Pieces come in order, each in its own stuff; '.' leaves one out"""
   L=[bm]
   for p,q in cuts:
@@ -26,15 +62,26 @@ def finish(n,bm,m,cuts=(),mats='',b=.022,gap=.022,tone=1,ang=16):
   for i,x in enumerate(L):
     c=mats[min(i,len(mats)-1)] if mats else m
     if c=='.' or len(x.faces)<4:x.free();continue
-    paint(x,c);bmesh.ops.remove_doubles(x,verts=x.verts,dist=1e-4);bmesh.ops.dissolve_limit(x,angle_limit=math.radians(2.0),verts=x.verts,edges=x.edges);box=[max(abs(a) for a in v.co) for v in x.verts];lim=max(box)+.05
+    paint(x,c);bmesh.ops.remove_doubles(x,verts=x.verts,dist=1e-4);bmesh.ops.dissolve_limit(x,angle_limit=math.radians(even),verts=x.verts,edges=x.edges);box=[max(abs(a) for a in v.co) for v in x.verts];lim=max(box)+.08
+    if CROWN[0] and c in 'ABC':crown(x,CROWN[0],way)
     for k in(1,.5,.25,0):
       y=x.copy();mill(y,b*k,2,ang)
       if all(max(abs(a) for a in v.co)<lim for v in y.verts):break
       y.free()
     x.free();out(n,y,tone)
-def plate(n,m,O,R=(),t=.09,at=(0,0,0),yaw=0,pitch=0,roll=0,cuts=(),mats='',b=.026,mir=False,under=True,gap=.030,tone=1,hole=()):
+def bow(O,least=8,most=42,k=3):
+  """an outline drawn with a spline where it only bends, and left sharp where it turns"""
+  o=[];n=len(O);O=[tuple((*p,0)[:3]) for p in O]
+  for i in range(n):
+    a,p,c=[np.array(q,float) for q in(O[i-1],O[i],O[(i+1)%n])];u=p[:2]-a[:2];w=c[:2]-p[:2];lu,lw=np.linalg.norm(u),np.linalg.norm(w);t=math.degrees(math.acos(max(-1,min(1,float(u@w)/max(1e-9,lu*lw)))))
+    if not least<t<most:o.append(tuple(p));continue
+    r=min(lu,lw)*.44;A=p-(p-a)*r/lu;B=p+(c-p)*r/lw;M=p+((A+B)/2-p)*.16 # a little outside the corner, so the plate keeps its size
+    for j in range(k+1):x=j/k;o.append(tuple(A*(1-x)**2+M*2*x*(1-x)+B*x*x))
+  return o
+def plate(n,m,O,R=(),t=.09,at=(0,0,0),yaw=0,pitch=0,roll=0,cuts=(),mats='',b=.026,mir=False,under=True,gap=.030,tone=1,hole=(),crisp=False):
   """O: outline (u,v,h) as seen from outside, h how far the corner stands out; R: lines of points that stand higher, the ridges. Faces -z; yaw -90 looks out to the side (u runs aft), 180 looks back"""
   if R and not isinstance(R[0][0],(tuple,list)):R=[R]
+  if not crisp:O=bow(O)
   P=[tuple((*p,0)[:3]) for p in O]+[tuple(p) for r in R for p in r];k=len(O);E=[(i,(i+1)%k) for i in range(k)];j=k
   for r in R:E+=[(j+i,j+i+1) for i in range(len(r)-1)];j+=len(r)
   vs,es,fs,ov,oe,of=cdt([V(p[:2]) for p in P],E,[list(range(k))],1,1e-5);H=[P[a[0]][2] if a else None for a in ov]
@@ -53,8 +100,9 @@ def plate(n,m,O,R=(),t=.09,at=(0,0,0),yaw=0,pitch=0,roll=0,cuts=(),mats='',b=.02
     return bm
   for s in((1,-1) if mir else(1,)):
     X=[(tuple((M@V((*p,0)[:3]))[i]*(s if i==0 else 1) for i in range(3)),tuple((M.to_3x3()@V((*q,0)[:3]))[i]*(s if i==0 else 1) for i in range(3))) for p,q in cuts]
+    w=M.to_3x3()@V((0,0,-1));w.x*=s
     if cuts and under:u=make(.03,t*.8,s,.03);paint(u,'K');out(n,u,.8)
-    finish(n,make(0,t,s),m,X,mats,b,gap,tone)
+    finish(n,make(0,t,s),m,X,mats,b,gap,tone,way=w,even=3.0)
 def twin(R,w,k=.94):
   """one ridge drawn apart into two: the plate gets a level face down its middle and a clean break each side of it"""
   return [[(x+e*q,y,h*k) for (x,y,h),q in zip(R,w)] for e in(-1,1)]
@@ -65,23 +113,38 @@ def block(n,m,pts,b=.03,cuts=(),mats='',mir=False,hole=(),ins=(),core=True,gap=.
     for h in hole:paint(bm,m);bm=carve(bm,hull([T(p) for p in h]))
     for w,r,d,*c in ins:paint(bm,m);sink(bm,T(w),r,d,None)
     finish(n,bm,m,[(tuple(T(p)),tuple(T(q))) for p,q in cuts],mats,b,gap,tone)
-def form(n,m,S,b=.03,cuts=(),mats='',mir=False,ins=(),gap=.024,tone=1,ang=22,ax='y'):
-  """a body drawn through rings of corners, one ring above the other, so it can swell and draw in again. S: [(height, [(x,z)..])..]; a height may be a function of (x,z) for a slanted end"""
+def form(n,m,S,b=.03,cuts=(),mats='',mir=False,ins=(),gap=.024,tone=1,ang=22,ax='y',swell=.030,hard=()):
+  """a body drawn through rings of corners, one ring above the other. The corners are joined by splines, so the long lines flow; across, every side is a shallow arch between two clean edges.
+  S: [(height, [(x,z)..])..]; a height may be a function of (x,z) for a slanted end. hard: rings where the flow breaks on purpose"""
   for s in((1,-1) if mir else(1,)):
-    bm=new();W=[];k=len(S[0][1])
-    for y,R in S:W.append([bm.verts.new((x*s,(y(x,z) if callable(y) else y),z) if ax=='y' else (x*s,z,(y(x,z) if callable(y) else y))) for x,z in R])
-    for a,c in zip(W,W[1:]):
+    k=len(S[0][1]);Z=lambda y,x,z:y(x,z) if callable(y) else y;G=np.array([[(x,Z(y,x,z),z) for x,z in R] for y,R in S],float);n_=len(G);h=[float(np.mean(np.abs(G[i+1,:,1]-G[i,:,1]))) or 1e-3 for i in range(n_-1)]
+    def tang(i,side):
+      if i==0:return (G[1]-G[0])/h[0]
+      if i==n_-1:return (G[-1]-G[-2])/h[-1]
+      a=(G[i]-G[i-1])/h[i-1];c=(G[i+1]-G[i])/h[i]
+      if i in hard:return a if side<0 else c
+      q=(a*h[i]+c*h[i-1])/(h[i]+h[i-1]);lim=3*np.minimum(np.abs(a),np.abs(c));flat=a*c<=0;q=np.clip(q,-lim,lim);q[...,[0,2]]=np.where(flat[...,[0,2]],q[...,[0,2]]*.35,q[...,[0,2]]);return q
+    rows=[]
+    for i in range(n_-1):
+      st=max(1,min(4,round(h[i]/.22)));D0,D1=tang(i,1),tang(i+1,-1)
+      for j in range(st+(i==n_-2)):u=j/st;rows.append(G[i]*(2*u**3-3*u*u+1)+D0*h[i]*(u**3-2*u*u+u)+G[i+1]*(3*u*u-2*u**3)+D1*h[i]*(u**3-u*u))
+    bm=new();W=[];cw=None
+    for r,g in enumerate(rows):
+      c=g.mean(0);q=[]
       for i in range(k):
-        q=[a[i],a[(i+1)%k],c[(i+1)%k],c[i]]
-        # the shorter diagonal that leaves the body full, so the faces break cleanly
-        bm.faces.new(q[:3]);bm.faces.new((q[0],q[2],q[3]))
-    bm.faces.new(W[0]);bm.faces.new(W[-1]);bmesh.ops.recalc_face_normals(bm,faces=bm.faces);paint(bm,m);bmesh.ops.dissolve_limit(bm,angle_limit=math.radians(3.5),verts=bm.verts,edges=bm.edges)
+        p,e=g[i],g[(i+1)%k];d=e-p;L=math.hypot(d[0],d[2]);nn=np.array([d[2],0,-d[0]])/max(L,1e-9)
+        if nn@((p+e)/2-c)<0:nn=-nn
+        end=1 if 0<r<len(rows)-1 else .6;q.append(p)
+        if L>.16:q.append((p+e)/2+nn*min(swell,L*.055)*end)
+        else:q.append((p+e)/2)
+      W.append([bm.verts.new((v[0]*s,v[1],v[2]) if ax=='y' else (v[0]*s,v[2],v[1])) for v in q])
+    for a,c in zip(W,W[1:]):
+      for i in range(2*k):
+        q=[a[i],a[(i+1)%(2*k)],c[(i+1)%(2*k)],c[i]]
+        if len(set(q))==4:bm.faces.new(q)
+    bm.faces.new(W[0]);bm.faces.new(W[-1]);bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=1e-4);bmesh.ops.recalc_face_normals(bm,faces=bm.faces);paint(bm,m)
     for w,r,d,c in ins:sink(bm,V((w[0]*s,w[1],w[2])),r,d,c)
-    if cuts:finish(n,bm,m,[((p[0]*s,p[1],p[2]),(q[0]*s,q[1],q[2])) for p,q in cuts],mats,b,gap,tone,ang)
-    else:
-      y=bm.copy();mill(y,b,2,ang)
-      if any(len(f.verts)>2 and f.calc_area()>50 for f in y.faces):y=bm.copy()
-      bm.free();out(n,y,tone)
+    finish(n,bm,m,[((p[0]*s,p[1],p[2]),(q[0]*s,q[1],q[2])) for p,q in cuts],mats or m,b,gap,tone,ang,way=V(),even=.05)
 def oct8(a,b,zf,xo,z1,z2,c,zb,xi,w1=None):
   """a limb seen from above: flat front from -a to b, outer flank at xo from z1 to z2, flat back of half width c, inner flank at -xi"""
   return [(-a,zf),(b,zf),(xo,z1),(xo*.985,z2),(c,zb),(-c*.9,zb),(-xi*.985,z2),(-xi,z1)]
@@ -105,8 +168,8 @@ def thigh():
   form(n,'A',R,.035,cuts=[((0,-2.52,0),(0,-1,.46)),((0,-2.60,0),(0,-1,.46)),((0,-2.74,0),(0,-1,.46))],mats='AAC.',ins=[((0,1,0),.07,.10,'K')])
   # plates that ride on it: the front shield, the dark flank, the plate behind
   plate(n,'A',[(-.27,-.62,.0),(.33,-.62,.0),(.40,-1.20,.03),(.33,-2.20,-.08),(.05,-2.62,-.14),(-.24,-2.20,-.08),(-.30,-1.20,.03)],twin([(.03,-.86,.08),(.04,-2.2,.01)],[.17,.11],1),.14,(0,0,-1.045),cuts=[((0,-1.86),(.16,-1))],mats='AA')
-  plate(n,'C',[(-.40,-.62,-.02),(.06,-.80,.03),(.34,-1.35,.03),(.20,-2.18,-.04),(-.10,-2.46,-.08),(-.36,-1.70,.0)],[(-.10,-1.1,.05),(-.08,-1.9,.02)],.10,(.80,0,0),-90)
-  plate(n,'C',[(-.34,-.74,.0),(.34,-.74,.0),(.38,-1.5,.0),(.24,-2.15,-.08),(-.24,-2.15,-.08),(-.38,-1.5,.0)],[(0,-1.,.06),(0,-1.9,-.01)],.09,(0,0,.78),180)
+  plate(n,'C',[(-.40,-.62,-.02),(.06,-.80,.03),(.34,-1.35,.03),(.20,-2.18,-.04),(-.10,-2.46,-.08),(-.36,-1.70,.0)],[(-.10,-1.1,.05),(-.08,-1.9,.02)],.13,(.838,0,0),-90)
+  plate(n,'C',[(-.34,-.74,.0),(.34,-.74,.0),(.38,-1.5,.0),(.24,-2.15,-.08),(-.24,-2.15,-.08),(-.38,-1.5,.0)],[(0,-1.,.06),(0,-1.9,-.01)],.13,(0,0,.822),180)
 def shin():
   n='shin'
   O=oct8
@@ -118,7 +181,7 @@ def shin():
   form(n,'A',[(y,[(-x*.80,z) for x,z in r]) for y,r in C],.03,cuts=[((0,-2.28,0),(0,-1,.22))],mats='AA',ins=[((0,1,0),.06,.10,'K')])
   # the long face down the front: a keel that starts under the knee and ends on the ankle guard
   plate(n,'A',[(-.26,-.52,.02),(.28,-.52,.02),(.50,-1.05,.02),(.52,-1.70,.03),(.30,-2.62,.03),(.0,-3.02,.02),(-.28,-2.62,.03),(-.48,-1.70,.03),(-.46,-1.05,.02)],twin([(.01,-.80,.27),(.01,-1.58,.37),(.01,-2.56,.21)],[.13,.21,.10],1),.12,(0,0,-.74),cuts=[((0,-1.16),(0,-1))],mats='AA')
-  plate(n,'C',[(-.11,-1.72,.36),(.13,-1.72,.36),(.15,-2.1,.27),(.06,-2.52,.20),(-.04,-2.52,.20),(-.13,-2.1,.27)],[(.01,-1.85,.40),(.01,-2.4,.26)],.06,(0,0,-.74))
+  plate(n,'C',[(-.11,-1.72,.36),(.13,-1.72,.36),(.15,-2.1,.27),(.06,-2.52,.20),(-.04,-2.52,.20),(-.13,-2.1,.27)],[(.01,-1.85,.40),(.01,-2.4,.26)],.08,(0,0,-.765))
   # ankle guard: the leg opens again into a collar that stands over the foot
   form(n,'A',[(-2.86,O(.24,.26,-.58,.46,-.30,.36,.28,.52,.44)),(-3.30,O(.30,.33,-.74,.60,-.38,.42,.32,.62,.56)),(-3.98,O(.38,.42,-1.00,.80,-.52,.50,.38,.74,.74)),(lambda x,z:-4.22-.16*z,O(.34,.38,-.98,.76,-.50,.48,.36,.70,.70))],.03,cuts=[((0,-3.84,0),(0,-1,-.20))],mats='AA',ins=[((0,-1,0),.055,.62,'K')])
   plate(n,'C',[(-.20,-3.36,.79),(.23,-3.36,.79),(.29,-3.72,.93),(.18,-4.02,1.03),(-.15,-4.02,1.03),(-.26,-3.72,.93)],[(.015,-3.5,.87),(.015,-3.95,1.04)],.12)
@@ -141,7 +204,7 @@ def shin():
   k='shin.knee'
   # a faceted cap: a level face, cheeks that fall away to the joint, a dark boss let in, and the collar it is bolted to
   plate(k,'A',[(-.19,.60,.05),(.21,.60,.05),(.45,.28,-.10),(.47,-.16,-.14),(.25,-.74,.02),(-.23,-.74,.02),(-.45,-.16,-.14),(-.43,.28,-.10)],twin([(.01,.42,.28),(.01,-.30,.30)],[.20,.24],1),.15,(0,0,-.72),b=.030,cuts=[((0,-.42),(0,-1))],mats='AA')
-  plate(k,'C',[(-.12,.34,.275),(.14,.34,.275),(.17,.02,.29),(.10,-.20,.295),(-.08,-.20,.295),(-.15,.02,.29)],[(.01,.24,.315),(.01,-.10,.325)],.05,(0,0,-.72),b=.012)
+  plate(k,'C',[(-.12,.34,.275),(.14,.34,.275),(.17,.02,.29),(.10,-.20,.295),(-.08,-.20,.295),(-.15,.02,.29)],[(.01,.24,.315),(.01,-.10,.325)],.07,(0,0,-.742),b=.012)
   form(k,'C',[(.44,[(-.16,-.76),(.18,-.76),(.30,-.62),(.30,-.50),(-.28,-.50),(-.28,-.62)]),(.20,[(-.30,-.74),(.32,-.74),(.47,-.60),(.47,-.42),(-.45,-.42),(-.45,-.60)]),(-.30,[(-.30,-.74),(.32,-.74),(.46,-.60),(.46,-.44),(-.44,-.44),(-.44,-.60)]),(-.62,[(-.16,-.70),(.18,-.70),(.28,-.60),(.26,-.50),(-.24,-.50),(-.26,-.60)])],.02)
   block(k,'D',[(x,y,z) for x in(-.30,.30) for y in(-.25,.30) for z in(-.56,-.24)],.02)
   block(n,'D',[(x,y,z) for x in(-.13,.13) for y,z in((-1.95,.50),(-2.55,.50),(-2.10,.95),(-2.45,1.0))],.03);bell('shin.jet',(0,-.08,.08),(PI/2-.74,0,0),.31,.66) # on a gimbal: folded for flight it turns until it looks straight aft
@@ -214,10 +277,9 @@ def chest():
   # the keel: white, from the throat to the belly. It is the pilot's door
   f='chest.hatch'
   plate(f,'A',[(-.30,3.86,.0),(.30,3.86,.0),(.60,3.40,-.06),(.46,2.66,-.02),(.0,1.42,.06),(-.46,2.66,-.02),(-.60,3.40,-.06)],twin([(0,3.70,.26),(0,3.16,.48),(0,2.35,.33)],[.16,.23,.13],1),.12,(0,0,-1.16),cuts=[((0,2.62),(0,-1))],mats='AA')
-  plate(f,'C',[(-.13,3.74,.26),(.13,3.74,.26),(.17,3.36,.40),(.0,2.92,.54),(-.17,3.36,.40)],[(0,3.60,.36),(0,3.2,.53)],.06,(0,0,-1.16),b=.012)
-  block(f,'D',[(s*x,y,z) for s in(1,-1) for x in(.22,) for y,z in((3.40,-.98),(2.7,-1.06),(3.40,-.80),(2.7,-.80))],.02)
+  plate(f,'C',[(-.13,3.74,.26),(.13,3.74,.26),(.17,3.36,.40),(.0,2.92,.54),(-.17,3.36,.40)],[(0,3.60,.36),(0,3.2,.53)],.08,(0,0,-1.185),b=.012)
+  block(f,'D',[(s*x,y,z) for s in(1,-1) for x in(.22,) for y,z in((3.40,-.98),(2.7,-1.06),(3.40,-.86),(2.7,-.86))],.02)
   bell(n,(1.18,1.96,1.14),(1.06,0,0),.34,.72,True)
-  block(n,'D',[(x,y,z) for x in(1.02,1.34) for y,z in((2.30,.62),(2.78,.60),(2.38,1.02),(2.66,.92))],.03,mir=True) # what the bells hang from
 def head():
   n='head'
   # the crown: a dark wedge that runs from the brow back over the skull and ends in a point

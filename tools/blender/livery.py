@@ -49,10 +49,10 @@ def glyph(t,h=96):
 FONT=next((f for f in('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf','/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf') if os.path.exists(f)),None)
 def sheet(O,UV,keys,R=2048,mid=(),words=(),calm=False,ao=None):
   """-> height, paint, dirt : 0..255 images. mid: parts that are not mirrored, so they may carry letters"""
-  pos=np.zeros((R,R,3),'f4');nrm=np.zeros((R,R,3),'f4');own=np.full((R,R),-1,'i4');T=[];NR=[];UVs=[];KI=[]
+  ML=[];pos=np.zeros((R,R,3),'f4');nrm=np.zeros((R,R,3),'f4');own=np.full((R,R),-1,'i4');T=[];NR=[];UVs=[];KI=[]
   for ki,n in enumerate(keys):
     k=UV[n][:,0,0]>=0
-    if k.any():T.append(np.array([[tuple(p) for p,_,_ in o] for _,o in O[n]],'f4')[k]);UVs.append(UV[n][k]);KI+=[ki]*int(k.sum())
+    if k.any():T.append(np.array([[tuple(p) for p,_,_ in o] for _,o in O[n]],'f4')[k]);ML+=[m for (m,_),q in zip(O[n],k) if q];UVs.append(UV[n][k]);KI+=[ki]*int(k.sum())
   T=np.concatenate(T);U=np.concatenate(UVs)*R-.5;KI=np.array(KI);fn=np.cross(T[:,1]-T[:,0],T[:,2]-T[:,0]);A=np.linalg.norm(fn,axis=1);fn/=np.maximum(A,1e-9)[:,None]
   # bodies: plates that share corners
   K=np.round(T.reshape(-1,3)*2000).astype('i8');K=np.c_[np.repeat(KI,3),K];_,vid=np.unique(K,axis=0,return_inverse=True);vid=vid.reshape(-1,3)
@@ -86,50 +86,49 @@ def sheet(O,UV,keys,R=2048,mid=(),words=(),calm=False,ao=None):
     p=P[q];nn=Nn[q];d=cKDTree(SP[s]).query(p,workers=-1)[0].astype('f4');EX[q]=d;h=np.zeros(len(q),'f4');g_=np.zeros(len(q),'f4');l_=np.zeros(len(q),'f4');col=np.full(len(q),(rng.random()-.5)*.07,'f4');dm=d.max();y_=p[:,1];lo_,hi_=np.percentile(y_,[1,99]);GV[q]=np.clip((y_-lo_)/max(.5,hi_-lo_),0,1)
     def groove(f,ok=1,w=1.,deep=1.):
       nonlocal g_,l_
-      w=max(W*w,tx*.95);a=np.abs(f);g_=np.maximum(g_,deep*ss((w*1.75-a)/(w*.95))*ok);l_=np.maximum(l_,np.exp(-((a-w*2.35)/(w*.75))**2)*ok)
+      w=max(W*w,tx*.95);a=np.abs(f);g_=np.maximum(g_,deep*ss((w*1.75-a)/(w*.95))*ok);l_=np.maximum(l_,min(1,deep*1.15)*np.exp(-((a-w*2.35)/(w*.75))**2)*ok)
     if area[c]<.16 or dm<.09:C[q]+=col;continue
     small=name[first[c]].startswith('gun') # a weapon is milled from the solid: finer joints, no screws across it
     ins=min(.10,dm*.42);ctr=p.mean(0);w_,v_=np.linalg.eigh(np.cov((p-ctr).T)+1e-9*np.eye(3));ax=v_[:,2];e=(p-ctr)@ax;ex=np.percentile(e,[1.5,98.5]);span=ex[1]-ex[0];side=np.cross(nn.mean(0)+1e-6,ax)
     if np.linalg.norm(side)<.2:side=v_[:,1]
     side/=np.linalg.norm(side)+1e-9;z=(p-ctr)@side;zl=np.percentile(z,[4,96]);z=z-zl.mean();zr=max(.05,(zl[1]-zl[0])/2);inner=(d>.012).astype('f4');cuts=[];free=np.minimum(d,.9)
     face=np.abs(nn@nn.mean(0))/max(1e-6,np.linalg.norm(nn.mean(0))) # how squarely a spot faces the way the plate faces
+    white=ML[first[c]]=='A'
+    # one plate, one idea: its joints run the way its own ends run, and no two weigh the same. Most are plain; a step is rare
+    lean=rng.choice([-1,1])*rng.choice([0,.18,.30,.42],p=[.34,.24,.24,.18]);tilt=e+z*lean
     if span>.95:
-      m_=max(1,int(round(span/1.30)))
-      for k in range(1,m_+1):
-        e0=ex[0]+span*(k+rng.uniform(-.10,.10))/(m_+1);J=rng.choice([-1,1])*min(.22,max(.07,zr*rng.uniform(.18,.34)));way=rng.random()
-        if way<.50:f=e-e0-J*np.clip((np.abs(z)-zr*rng.uniform(.34,.56))/abs(J)+.5,0,1)+J*.5
-        elif way<.80:f=e-e0-J*np.clip((z-zr*rng.uniform(-.35,.35))/abs(J)+.5,0,1)+J*.5
-        else:f=e-e0
-        groove(f,inner,.62 if small else 1.,.8 if small else 1.);cuts.append(f);col+=(f>0)*rng.choice([-1,1])*rng.uniform(.018,.045);free=np.minimum(free,np.abs(f))
-        # screws: a pair at each end of the joint
-        cand=np.nonzero((np.abs(np.abs(f)-.075)<.014)&(np.abs(d-.075)<.014))[0];rng.shuffle(cand);got=[]
-        for i in cand[:240]:
-          if len(got)<6 and all(((p[i]-g)**2).sum()>.11**2 for g in got):got.append(p[i])
-        if got and not small:r=cKDTree(np.array(got)).query(p)[0];rr=max(.016,tx*2.6);g_=np.maximum(g_,.8*ss((tx*1.5-np.abs(r-rr))/(tx*1.1)));h+=.10*(r<rr-tx);g_=np.maximum(g_,.55*ss((rr*.42-r)/(tx*1.2)))
-    # what lies between the joints
-    E_=sorted([ex[0]]+[float(np.median(e[np.abs(f)<.03])) for f in cuts if (np.abs(f)<.03).any()]+[ex[1]])
-    for a0,a1 in zip(E_,E_[1:]):
-      L=a1-a0;mid=(a0+a1)/2;on=(e>a0)&(e<a1)&(face>.55)
-      if L<.42 or on.sum()<60 or area[c]<.5:continue
-      way=rng.random();room=free[on].max()
-      if way<.34 and room>.17: # a field let into the plate, corners cut; its floor takes the other tone
-        u=L/2-.13-.10*rng.random();v=min(zr*.60,room*1.25)
-        if u>.10 and v>.07:
-          f=box_(e-mid,z,u,v,min(.07,v*.5));dp=.26;k=ss((.006-f)/.020)*on*(d>.03);h-=dp*k;l_=np.maximum(l_,.8*np.exp(-((f-.016)/.010)**2)*on*(d>.03));g_=np.maximum(g_,.30*np.exp(-((f+.016)/.010)**2)*on*(d>.03));col+=rng.choice([-.05,-.035,.03])*k;free=np.where(on,np.minimum(free,np.maximum(0,f)),free)
-      elif way<.56 and zr>.16: # two joints that run along it and leave a centre strip
-        o_=zr*rng.uniform(.42,.60);ok=on*(d>.012)*(np.abs(e-mid)<L/2);groove(np.abs(z)-o_,ok,.72,.9);free=np.minimum(free,np.where(on,np.abs(np.abs(z)-o_),9))
-      elif way<.70 and room>.13: # cooling slots, square to the plate
-        u=min(.10,L*.12);v=min(zr*.42,room*.8)
-        for j in(-1,0,1):f=box_(e-mid-j*.085,z+(-zr*.25 if zr>.35 else 0)+j*.03,.017,v,.012);g_=np.maximum(g_,1.1*ss((.004-f)/(tx*1.6))*on);l_=np.maximum(l_,.9*np.exp(-((f-.012)/.009)**2)*on)
-        free=np.where(on&(np.abs(e-mid)<.2),0,free)
-    # an access door where there is real room, set in square, with a flush latch
-    for k in range(int(area[c]>2.6)+int(area[c]>9)):
-      i=int(np.argmax(free*(face>.7)*(.85+.3*rng.random(len(q)))));room=free[i]
-      if room<.15:break
-      o=p[i];nv=nn[i];t=ax-nv*(ax@nv);t/=np.linalg.norm(t)+1e-9;b=np.cross(nv,t);v=p-o;a1=v@t;b1=v@b;on=(np.abs(v@nv)<.10)&((nn@nv)>.80);w=min(.20,room*.70);hh=w*rng.choice([.50,.68]);f=box_(a1,b1,w,hh,.028);free=np.where(on,np.minimum(free,np.maximum(0,f-.08)),free)
-      groove(f,on,.70,.85);col+=(f<0)*on*rng.choice([-.05,.035]);g_=np.maximum(g_,.9*ss((.004-box_(a1-w*.55,b1,max(.010,tx*1.6),hh*.34,.002))/(tx*1.5))*on)
+      m_=max(1,int(round(span/1.55)));spots=np.sort(np.clip(np.linspace(0,1,m_+2)[1:-1]+rng.uniform(-.16,.16,m_)/(m_+.5),.12,.88))
+      for k,u_ in enumerate(spots):
+        e0=ex[0]+span*u_;way=rng.random();J=rng.choice([-1,1])*min(.16,max(.05,zr*.26));heavy=k%2==0
+        f=tilt-e0 if way<.78 else tilt-e0-J*np.clip((z-zr*rng.uniform(-.5,.5))/abs(J)+.5,0,1)+J*.5
+        groove(f,inner,(.90 if heavy else .55)*(.7 if small else 1),(.80 if heavy else .42));cuts.append(f);col+=(f>0)*rng.choice([-1,1])*rng.uniform(.012,.034);free=np.minimum(free,np.abs(f))
+        if heavy and not small and rng.random()<.55: # a strap of the other tone beside it, masked and sprayed
+          w_s=rng.uniform(.07,.13);side_=rng.choice([-1,1]);v=f*side_;band=ss((v-.022)/.006)*ss((w_s-v)/.006)*inner;col-=.060*band;groove(v-w_s,inner,.5,.30)
+        if heavy and not small: # flush screws beside a joint, in one row
+          cand=np.nonzero((np.abs(np.abs(f)-.055)<.012)&(d>.06)&(d<.34))[0];rng.shuffle(cand);got=[]
+          for i in cand[:200]:
+            if len(got)<4 and all(((p[i]-g)**2).sum()>.13**2 for g in got):got.append(p[i])
+          if got:r=cKDTree(np.array(got)).query(p)[0];rr=max(.010,tx*1.7);g_=np.maximum(g_,.55*ss((tx*1.2-np.abs(r-rr))/(tx*1.0)));l_=np.maximum(l_,.5*(r<rr-tx*.6))
+    # a line that keeps its distance from the border for part of the way round, then stops against a joint
+    if area[c]>.9 and dm>.16 and not small:
+      o_=min(dm*.55,rng.uniform(.10,.22));part_=ss((z*rng.choice([-1,1])-zr*rng.uniform(-.3,.3))/.01)*ss((d-.012)/.004);groove(d-o_,part_*(free>.0),.50,.36);free=np.where(part_>.5,np.minimum(free,np.abs(d-o_)),free)
+    # a door only where there is real room for one, with its latch, and the lines of small print that go with it
+    if area[c]>3.2 and not small:
+      i=int(np.argmax(free*(face>.8)*(.85+.3*rng.random(len(q)))));room=free[i]
+      if room>.17:
+        o=p[i];nv=nn[i];t=ax-nv*(ax@nv);t/=np.linalg.norm(t)+1e-9;b=np.cross(nv,t);v=p-o;a1=v@t;b1=v@b;on=(np.abs(v@nv)<.10)&((nn@nv)>.80);w=min(.19,room*.66);hh=w*rng.choice([.50,.68]);f=box_(a1,b1,w,hh,.034);free=np.where(on,np.minimum(free,np.maximum(0,f-.08)),free)
+        groove(f,on,.60,.62);col+=(f<0)*on*rng.choice([-.040,.025]);g_=np.maximum(g_,.8*ss((.004-box_(a1-w*.62,b1,max(.009,tx*1.5),hh*.30,.002))/(tx*1.5))*on)
+    for k in range(int(area[c]>.7)+int(area[c]>2.5)+int(area[c]>6)):
+      if small:break
+      i=int(np.argmax(np.minimum(free,.13)*(face>.7)*(.5+rng.random(len(q)))))
+      if free[i]<.07:break
+      o=p[i];nv=nn[i];t=ax-nv*(ax@nv);t/=np.linalg.norm(t)+1e-9;b=np.cross(nv,t);v=p-o;a1=v@t;b1=v@b;on=(np.abs(v@nv)<.06)&((nn@nv)>.85);ink=np.zeros(len(q),'f4');u=.050
+      for j in range(3): # print too small to read from outside: rows of short words
+        y0=(j-1)*max(.019,tx*3);wr=np.floor((b1+u)/max(.012,tx*1.8));word=(np.sin(wr*12.9898+j*78.2+c)*43758.5453)%1;ink=np.maximum(ink,ss((max(.0055,tx*.85)-np.abs(a1-y0))/(tx*.6))*ss((u*(1-.25*j*((c+j)%2))-np.abs(b1))/(tx*.6))*(word>.24))
+      if rng.random()<.45:f=np.maximum(np.abs(b1)+(a1+.062)*.58-.0,-(a1+.062+.030));tri_=ss((.028-np.maximum(np.abs(b1)*1.73+(a1+.085),-(a1+.085)*2))/(tx));ink=np.maximum(ink,tri_)
+      col+=(-.34 if white else .26)*ink*on;free=np.where(on&(np.abs(a1)<.12)&(np.abs(b1)<.09),0,free)
     # every larger plate has a rim: a shallow step that follows its outline
-    if area[c]>1.1 and dm>.20 and rng.random()<.55:h+=.13*ss((d-ins)/.016);l_=np.maximum(l_,.45*np.exp(-((d-ins-.016)/.011)**2))
+    if area[c]>1.1 and dm>.20 and rng.random()<.35:h+=.13*ss((d-ins)/.016);l_=np.maximum(l_,.45*np.exp(-((d-ins-.016)/.011)**2))
     # a weld bead beside one joint, now and then
     if cuts and rng.random()<.22:f=cuts[-1];bead=np.exp(-((f-W*4.2)/(W*1.1))**2)*inner;h+=.30*bead*(.62+.38*np.abs(np.sin(z*PI/max(.030,tx*3.2))))
     H[q]=h;C[q]+=col;GR[q]=g_;LP[q]=l_*(1-np.clip(g_*1.4,0,1));D[q]+=.55*np.clip(g_,0,1)+.16*np.clip(l_,0,1)
@@ -146,7 +145,7 @@ def sheet(O,UV,keys,R=2048,mid=(),words=(),calm=False,ao=None):
   # paint: hand-sprayed, so the tone drifts; deeper in the hollows, paler where hands and wind have been
   # the shade a painter lays in: dark along every joint and inside every border, each plate darker toward its foot and under its belly, a pale line where an edge catches the light
   n4=fbm(P+6.1,5.);gn=fbm(P+8.8,70.);edge_=np.exp(-np.maximum(EX-.014,0)/(.030+.05*n1))*(.25+1.1*n1)
-  lay=(1-.80*np.clip(GR,0,1))*(1-.16*np.clip(edge_,0,1))*(.87+.16*GV)*(1+.05*np.clip(Nn[:,1],-1,1)-.10*np.clip(-Nn[:,1],0,1))
+  lay=(1-.62*np.clip(GR,0,1))*(1-.16*np.clip(edge_,0,1))*(.87+.16*GV)*(1+.05*np.clip(Nn[:,1],-1,1)-.10*np.clip(-Nn[:,1],0,1))
   hair=np.clip((fbm(np.stack([P[:,0]*3+P[:,1]*31,P[:,1]*2-P[:,2]*3,P[:,2]*33+P[:,1]*9],1),1.)-.70)*5,0,1)*np.clip((n4-.42)*4,0,1) # fine scratches, only where hands and tools have been
   C=.75*np.clip((1+C-.5)*lay*(1+.15*(n2-.5)+.14*(n1-.5)+.13*(n3-.5)+.13*(gn-.5)+.15*(run-.5)*wall+.10*(rs-.5)*wall)*(.28+.72*np.clip(A1*1.06,0,1)**1.35)*(.54+.46*np.clip(A2*1.1,0,1)),0,1.3)+(.060*LP+.095*np.exp(-(EX/.014)**2)+.035*hair)*cv
   D=np.where(W>.22,.5-.5*(W-.22)/.78,.5+.5*D)

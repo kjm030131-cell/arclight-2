@@ -52,7 +52,7 @@ def chest():
   hole=[(.86,3.34,-3),(1.98,3.34,-3),(1.86,2.60,-3),(.86,2.48,-3),(.86,3.34,-.75),(1.98,3.34,-.75),(1.86,2.60,-.75),(.86,2.48,-.75)]
   solid(n,'A',[(.50,4.36,-.95),(1.62,4.30,-.72),(2.20,3.92,-.72),(2.26,3.25,-1.02),(2.08,2.42,-.92),(1.25,2.02,-.92),(.58,2.12,-1.15),(.56,3.05,-2.02),(.56,3.62,-1.82),(1.85,3.42,-1.52),(1.75,2.62,-1.50),(1.0,2.45,-1.75),(.50,4.34,.0),(1.70,4.30,.0),(2.28,3.9,.0),(2.22,2.5,.0),(1.2,2.0,.0),(.55,2.1,.0)],.05,[((0,3.50,0),(-.10,1,.10),.055),((0,2.40,0),(-.30,1,.1),.05)],'ABB',hole=[hole],mir=True)
   for a,b in(((.86,3.30,-.85),(1.94,3.30,-.85)),):solid(n,'K',[(.84,2.46,-.80),(2.0,2.58,-.80),(2.0,3.36,-.80),(.84,3.36,-.80),(.84,2.46,-.5),(2.0,2.58,-.5),(2.0,3.36,-.5),(.84,3.36,-.5)],0,mir=True)
-  slats(n,'C',(1.39,2.93,-1.28),1.04,.80,5,.46,.55,True);lath(n,'IIIK',[(.34,-.84),(.34,-.92),(.10,-1.0),(0,-1.0)],(1.38,2.95,0),'z',24,mir=True)
+  slats(n,'C',(1.39,2.93,-1.28),1.04,.80,5,.46,.55,True)
   solid(n,'S',[(.80,3.42,-1.90),(2.02,3.42,-1.50),(2.02,3.34,-1.52),(.80,3.34,-1.93),(.80,3.42,-1.66),(2.02,3.42,-1.28),(2.02,3.34,-1.28),(.80,3.34,-1.66)],.014,mir=True);solid(n,'S',[(.80,2.48,-1.86),(1.92,2.62,-1.50),(1.92,2.55,-1.50),(.80,2.41,-1.86),(.80,2.48,-1.6),(1.92,2.62,-1.3),(1.92,2.55,-1.3),(.80,2.41,-1.6)],.014,mir=True)
   # upper breast overlay with a slot of light
   solid(n,'A',[(.66,4.24,-1.20),(1.52,4.16,-.98),(1.98,3.86,-1.00),(1.86,3.62,-1.36),(.70,3.72,-1.72),(.72,4.16,-1.36),(1.48,4.10,-1.14),(1.84,3.84,-1.16),(1.76,3.66,-1.48),(.76,3.76,-1.84)],.04,[((1.30,0,0),(1,.25,0),.05)],'AC',mir=True,ins=[((0,.7,-1),.10,.04,None,0)]);lamp(n,(.86,3.60,-1.84),(1.30,3.56,-1.69),.075,(.28,.1,-1),True);bolts(n,[(.88,4.02,-1.52),(1.06,3.80,-1.72)],.04,(.2,.7,-1),True)
@@ -349,7 +349,7 @@ def look(mode,out,cam,res=(1100,1000),lens=50,names=None,samples=24,spot=None):
       M=M@Matrix.Translation(PIV[n]);r=SUBF.get(n) if mode=='flight' else None
       if n=='wa.tip' and mode!='flight':M=M@Matrix.Rotation(-.10,4,'Z')
       if n=='nose.jaw' and mode!='flight':M=M@Matrix.Diagonal((1,.20,1,1))
-      if n=='nose.spine' and mode!='flight':M=M@Matrix.Translation((0,-.72,-4.6))@Matrix.Diagonal((1,.5,1,1))
+      if n=='nose.spine' and mode!='flight':M=M@Matrix.Translation((0,-.77,0))@Matrix.Rotation(PI,4,'Y')@Matrix.Diagonal((1,.7,1,1))
       if n=='nose.fore' and mode!='flight':M=M@Matrix.Translation((0,0,1.9))
       if r:M=M@TR((0,0,0,*r))
     puto(n,M)
@@ -382,10 +382,61 @@ def big(bell,vern):
   for D in(HU,FL):
     for n in D:k=K if D is HU and n in('head','pad','uarm','wa','wb','nose') else (1.06,1.04,1.04) if D is HU else (1.08,1.06,1.045);D[n]=(*m(D[n][:3],k),*D[n][3:])
   y=-.3;HU['thigh']=(HIP,-.3,0,.10,-.20,.17);HU['shin']=(HIP+.66,-.3-TH*.98,-.40,-.08,-.26,.20);HU['foot']=(HIP+1.50,-.35-(TH+SN)*.975,-.06,0,-.38,0);z=FL['thigh'][2];FL['thigh']=(1.10,*FL['thigh'][1:]);FL['shin']=(1.13,FL['shin'][1],z+TH,*FL['shin'][3:]);FL['foot']=(1.13,FL['foot'][1]-.55,z+TH+SN*.99,*FL['foot'][3:]);HU['farm']=(SH[0]+.21,SH[1]-UA*.99,-.13,.28,0,.03);HU['palm']=(SH[0]+.28,SH[1]-UA-FA*.96,-.74,-.5,0,0)
+def prune(most=420,gap=.03):
+  """what holds on to nothing but the armour would hang in the air when that comes off: small things go, large ones are told"""
+  from mathutils.bvhtree import BVHTree as B
+  for part in sorted({n.rstrip('!?').split('.')[0] for n in N}):
+    if part[:4]=='gear' or part in('gun','gun2','shield','hilt','palm','fa','th','bit') or part[:2]=='o_':continue
+    I=[(n,i) for n in N if n[-1]!='!' and not n.rstrip('?').endswith('2') and n.rstrip('?').split('.')[0]==part for i in range(len(N[n]))]
+    if not I:continue
+    O_={n:V(PIV.get(n.rstrip('?'),(0,0,0))) for n in {a for a,_ in I}};P=np.array([[tuple(q[0]+O_[n]) for q in N[n][i][1]] for n,i in I]);_,v=np.unique(np.round(P.reshape(-1,3),3),axis=0,return_inverse=True);v=v.reshape(-1,3)
+    from scipy.sparse import coo_matrix;from scipy.sparse.csgraph import connected_components as CC
+    k=v.max()+1;nc,lab=CC(coo_matrix((np.ones(len(v)*2),(np.r_[v[:,0],v[:,1]],np.r_[v[:,1],v[:,2]])),(k,k)),directed=False);c=lab[v[:,0]];od=np.argsort(c,kind='stable');cu=np.searchsorted(c[od],np.arange(nc+1));S_=[od[cu[j]:cu[j+1]] for j in range(nc)];lo=np.array([P[s].min((0,1)) for s in S_]);hi=np.array([P[s].max((0,1)) for s in S_]);T=[None]*nc;R_=[];C_=[]
+    def tree(j):
+      if T[j] is None:p=P[S_[j]].reshape(-1,3);T[j]=B.FromPolygons(p.tolist(),[(3*i,3*i+1,3*i+2) for i in range(len(p)//3)])
+      return T[j]
+    U=list(range(nc))
+    def g(x):
+      while U[x]!=x:U[x]=U[U[x]];x=U[x]
+      return x
+    for j in range(nc):
+      near=np.nonzero(((lo<=hi[j]+gap)&(hi>=lo[j]-gap)).all(1))[0]
+      for h in near:
+        if h>=j or g(h)==g(j):continue
+        a,b=(j,h) if len(S_[j])<len(S_[h]) else (h,j)
+        if tree(a).overlap(tree(b)) or any(tree(b).find_nearest(V(q),gap)[0] is not None for q in P[S_[a]].reshape(-1,3)[:600]):U[g(j)]=g(h)
+    G={}
+    for j in range(nc):G.setdefault(g(j),[]).append(j)
+    W=sorted(G.values(),key=lambda a:-sum(len(S_[j]) for j in a));dead={}
+    for a in W[1:]:
+      t=sum(len(S_[j]) for j in a);n,i=I[S_[a[0]][0]]
+      if t<=most:
+        for j in a:
+          for q in S_[j]:dead.setdefault(I[q][0],set()).add(I[q][1])
+      else:print('HANGS',part,n,N[n][i][0],'tris',t,'at',((lo[a].min(0)+hi[a].max(0))/2).round(2),'size',(hi[a].max(0)-lo[a].min(0)).round(2))
+    if dead:print('pruned',part,{n:len(d) for n,d in dead.items()})
+    for n,d in dead.items():N[n]=[t for i,t in enumerate(N[n]) if i not in d]
+def buried(rays=14,dist=.6):
+  """faces of the armour that lie against one another or shut in between two sheets are never seen: they are left out"""
+  from mathutils.bvhtree import BVHTree as B
+  g=(1+5**.5)/2;H=[]
+  for i in range(rays):z=math.sqrt((i+.5)/rays);r=math.sqrt(1-z*z);a=2*PI*i/g;H.append(V((r*math.cos(a),r*math.sin(a),z)))
+  a=b=0
+  for n in list(N):
+    if n[-1]!='!' or n.startswith('gear'):continue
+    P=[tuple(q[0]) for k in(n,n[:-1]) for _,t,_ in N.get(k,[]) for q in t];bv=B.FromPolygons(P,[(i,i+1,i+2) for i in range(0,len(P),3)]);K=[]
+    for m,t,c in N[n]:
+      u=(t[1][0]-t[0][0]).cross(t[2][0]-t[0][0])
+      if u.length<1e-9:continue
+      u.normalize();M=u.to_track_quat('Z','Y').to_matrix();o=(t[0][0]+t[1][0]+t[2][0])/3+u*.006
+      if any(bv.ray_cast(o,M@h,dist)[0] is None for h in H):K.append((m,t,c))
+    a+=len(N[n]);b+=len(K);N[n]=K
+  print('buried',a-b,'of',a)
 def loose(gap=.03):
   """every separate body of a part must touch something else of it. Lists what hangs in the air"""
   W={}
   for n,T in N.items():
+    if 'BARE' in os.environ and n[-1]=='!':continue
     k=n.rstrip('!?');alt=k.endswith('2') and k!='gun2';b=k.rstrip('2') if alt else k;o=V(PIV.get(b,(0,0,0)));W.setdefault(b.split('.')[0]+('2' if alt else ''),[]).extend([(n,m,[q[0]+o for q in t]) for m,t,_ in T])
   for part,T in W.items():
     P={};F=[]
@@ -426,11 +477,17 @@ if __name__=='__main__':
       if not want or f.__name__ in want:f()
   mech.LAYER[0]='!' # from here on it is armour: a layer of its own, that can be taken off
   import swiftplate as SP;s0=swiftskin.skin;swiftskin.skin=lambda n,m,*a,**q:None if m=='B' else s0(n,m,*a,**q) # one colour to a plate: no stripes
-  for f in (SP.pelvis,SP.chest,SP.head,SP.pad,SP.uarm,SP.farm,SP.thigh,SP.shin,SP.foot,SP.wa,SP.wb,swiftskin.nose)+swiftskin.ARMS:
+  import swiftpack
+  for f in (SP.pelvis,SP.chest,SP.head,SP.pad,SP.uarm,SP.farm,SP.thigh,SP.shin,SP.foot,swiftpack.wa,swiftpack.wb,swiftskin.nose)+swiftskin.ARMS:
+    if not want or f.__name__ in want:f()
+  import swifttrim
+  if not want or 'nose' in want:swiftpack.tail()
+  for f in swifttrim.ALL if 'PLAIN' not in os.environ else():
     if not want or f.__name__ in want:f()
   print({n:len(L) for n,L in N.items()},sum(len(L) for L in N.values()))
   big(swiftskin.BELL,swiftskin.VERN)
   mech.LAYER[0]='';import swiftram;RAMS=swiftram.build((TH,SN,UA,HIP,SH,HEAD),want);globals()['RAMS']=RAMS;import swiftclash;swiftclash.tuck(N,PIV,tell=A[0]=='t')
+  if A[0] in 'wc' or FRAME:prune()
   if A[0]=='t':sys.exit()
   if A[0]=='j':import swiftclash;swiftclash.jets(N,PIV,A[1],swiftskin.BELL,swiftskin.VERN);sys.exit()
   if A[0]=='x':import swiftclash;swiftclash.run(N,PIV,A[1],os.environ['PAIR'].split(',') if 'PAIR' in os.environ else None);sys.exit()
@@ -461,7 +518,7 @@ if __name__=='__main__':
     else:
       c=eval(A[3]) if len(A)>3 else [((-5,2,-9),(0,0,0))];look('parts','/tmp/w/p',c,(1000,900),50,want,24,True)
   else:
-    import livery;O=bake(56 if A[0]=='w' else 4);own=[n for n in O if n[-1]=='!' and O[n]];UV=livery.unfold(O,own)
+    buried();import livery;O=bake(56 if A[0]=='w' else 4);own=[n for n in O if n[-1]=='!' and O[n]];UV=livery.unfold(O,own)
     ao=livery.shade(O,UV,own,2048);im=livery.sheet(O,UV,own,int(os.environ.get('SHEET','4096')),('chest!','chest.hatch','nose','gun','shield','o_'),(),True,ao);here=os.path.dirname(os.path.abspath(__file__));[i.save(f'/tmp/w/sheet{k}.png') for k,i in enumerate(im) if os.path.isdir('/tmp/w')]
     if A[0]=='w':
       livery.write(im,os.path.join(here,'../../js/mech/swift/sheet.js'),'SWIFTSHEET')
