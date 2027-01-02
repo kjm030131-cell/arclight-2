@@ -26,9 +26,9 @@ H.init = () => {
 };
 H.person = person;
 H.stand = (dt, calm) => {
-  const m = G.player.mech, t = G.time;
+  const m = G.player.mech, t = G.time, own = G.player.F?.id === 'nightjar' && !calm; /* the SWIFT stands to attention until it is asked to aim or to cut */ H.att = G.damp(H.att ?? 1, H.pose === 0 ? 1 : 0, 4, dt); const att = own ? H.att : 0;
   H.k = G.damp(H.k || 0, H.pose === 1 ? 1 : 0, 4, dt); H.mel = H.pose === 2 ? Math.min(.5, (H.mel || 0) + dt * .5) : -1;
-  if (m.root.parent !== H.scene) H.scene.add(m.root); m.root.position.set(0, Math.sin(t * 1.2) * .02, 0); m.root.rotation.set(0, 0, 0); m.root.traverse(o => { if (o.isGroup) o.visible = true; }); m.root.position.x = 0; m.pose(t, dt, { air: false, stride: 0, hero: calm ? 0 : 1, cruise: H.low || 0, aim: H.aimv || (H.aimv = new T.Vector3(0, -.02, -1)), lower: 1 - H.k, melee: H.mel, thrust: 0, spread: H.pose ? .8 : .15, curl: .35 + .3 * Math.sin(t * .8) });
+  if (m.root.parent !== H.scene) H.scene.add(m.root); m.root.position.set(0, Math.sin(t * 1.2) * .02, 0); m.root.rotation.set(0, 0, 0); m.root.traverse(o => { if (o.isGroup) o.visible = true; }); m.root.position.x = 0; m.pose(t, dt, { air: false, stride: 0, att, shoot: own && H.pose !== 1 ? false : undefined, hero: calm ? 0 : 1 - att, cruise: H.low || 0, aim: H.aimv || (H.aimv = new T.Vector3(0, -.02, -1)), lower: 1 - H.k, melee: H.mel, thrust: 0, spread: H.pose ? .8 : .15, curl: .35 + .3 * Math.sin(t * .8) });
 };
 H.update = (dt, cam) => {
   if (!H.drag) { H.yaw += H.vy * dt; H.vy = G.damp(H.vy, .07, 1.5, dt); } const wide = G.vw > G.vh * 1.2; H.stand(dt);
