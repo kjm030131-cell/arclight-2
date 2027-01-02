@@ -30,7 +30,7 @@ A.start = () => { if (ctx) { ctx.resume(); return; } const AC = window.AudioCont
 let thr = 0, jetT = 0; const layers = {
   thrust: v => { param(L.roar.g, v ** 1.25 * .62); param(L.roar.f, 260 + v * v * 2700); param(L.roar.r, .72 + v * .42, .12); param(L.sub.g, v * .55, .1); param(L.sub.r, .7 + v * .5, .15); param(L.turb.g, (.10 + v * .9) * v ** .5 * .085, .15); param(L.turb.r, .55 + v * .62, .28); param(L.turb.f, 700 + v * 3600, .2);
     const t = ctx.currentTime; if (t > jetT) { if (v - thr > .16) { jetT = t + .32; A.play('jetOn', { gain: cl((v - thr) * 1.1, .12, .5), rate: R(.92, 1.08) }); } else if (thr - v > .16) { jetT = t + .4; A.play('jetOff', { gain: cl((thr - v) * .8, .1, .34), rate: R(.92, 1.08) }); } } thr += (v - thr) * .16; },
-  wind: v => { param(L.wind.g, v ** 1.6 * .62, .18); param(L.wind.f, 300 + v * 3600, .18); param(L.wind.r, .7 + v * .7, .2); }, servo: v => { param(L.servo.g, Math.min(1, v) ** 1.3 * .075); param(L.servo.r, .5 + Math.min(1.4, v) * .75, .09); param(L.servo.f, 900 + v * 2600); },
+  wind: v => { param(L.wind.g, v ** 1.5 * .30, .5); param(L.wind.f, 260 + v * 900, .5); param(L.wind.r, .7 + v * .3, .6); }, servo: v => { param(L.servo.g, Math.min(1, v) ** 1.3 * .075); param(L.servo.r, .5 + Math.min(1.4, v) * .75, .09); param(L.servo.f, 900 + v * 2600); },
   saber: (v, sw) => { param(L.saber.g, v * .05 + sw * .10, .05); param(L.saber.r, .96 + sw * .5, .05); param(L.saber.f, 700 + sw * 3600, .05); },
   hum: v => { param(L.room.g, v * .17, .5); }, lift: (v, bad) => { param(L.o1.g, v * .11, .2); param(L.o2.g, v * .11, .2); param(L.o2.f, 37.7 + bad * 6, .2); param(L.o3.g, v * .03, .2); param(L.trG, v * .03, .2); param(L.trF, 2.2 + bad * 4, .2); } };
 A.loop = (n, v, x) => { if (ctx && layers[n]) layers[n](v, x || 0); };

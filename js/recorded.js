@@ -36,12 +36,13 @@ const build = A.build; A.build = async p => {
 A.recLoops = (c, bus) => {
   const set = (p, v, k = .06) => p.setTargetAtTime(v, c.currentTime, k), R = A.rec;
   const loop = (n, to, f0) => { const s = c.createBufferSource(), f = c.createBiquadFilter(), v = c.createGain(); s.buffer = R[n][0]; s.loop = true; f.type = 'lowpass'; f.frequency.value = f0; v.gain.value = 0; s.connect(f).connect(v).connect(to); s.start(0, Math.random() * s.buffer.duration); return { g: v.gain, r: s.playbackRate, f: f.frequency }; };
-  const th = loop('L_thr', bus.jet, 900), wh = loop('L_whine', bus.jet, 3000), lo = loop('L_thr', bus.bodyG, 130), air = loop('L_air', bus.int, 900), drv = loop('L_drive', bus.int, 2400), edge = loop('L_edge', bus.int, 2200), tone = loop('L_tone', bus.warn, 4000); set(lo.r, .5); A.tone = tone.g;
+  const th = loop('L_thr', bus.jet, 900), wh = loop('L_whine', bus.jet, 3000), lo = loop('L_thr', bus.bodyG, 130), soft = (() => { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1400; f.Q.value = -3; f.connect(bus.int); return f; })(), air = loop('L_air', soft, 300), drv = loop('L_drive', bus.int, 2400), edge = loop('L_edge', bus.int, 2200), tone = loop('L_tone', bus.warn, 4000); set(lo.r, .5); A.tone = tone.g;
   let thr = 0, hold = 0, mel = -1;
   return {
     thrust: v => { set(th.g, v ** 1.2 * .7); set(th.f, 350 + v * v * 7000); set(th.r, .55 + v * .6, .14); set(wh.g, v * v * .2, .12); set(wh.r, .6 + v * .5, .22); set(lo.g, v * .9, .1);
       const t = c.currentTime; if (t > hold) { if (v - thr > .2) { hold = t + .5; A.play('jetOn', { gain: Math.min(.5, (v - thr) * .9) }); } else if (thr - v > .2) { hold = t + .6; A.play('jetOff', { gain: Math.min(.6, (thr - v) * 1.1) }); } } thr += (v - thr) * .16; },
-    wind: v => { set(air.g, v ** 1.6 * .7, .18); set(air.f, 400 + v * 4500, .18); set(air.r, .8 + v * .5, .2); },
+    /* air over the hull: a low, soft rush well under the engine. What hisses between 2 and 5 kHz, where the ear is sorest, is taken away */
+    wind: v => { set(air.g, v ** 1.5 * .32, .5); set(air.f, 260 + v * 700, .5); set(air.r, .8 + v * .25, .6); },
     servo: v => { v = Math.min(1.3, v); set(drv.g, v ** 1.2 * .22); set(drv.r, .6 + v * .7, .09); set(drv.f, 700 + v * 2400); },
     saber: v => { const P = G.player, m = P?.saber ? P.mel : -1, sw = m > 0 && m < 1 ? Math.sin(Math.PI * m) : 0; if (v && m >= 0 && mel < 0) A.play('swing', { gain: .8 }); mel = m; set(edge.g, v * .16 + sw * .3, .05); set(edge.r, 1 + sw * .6, .05); set(edge.f, 900 + sw * 5000, .05); } };
 };
