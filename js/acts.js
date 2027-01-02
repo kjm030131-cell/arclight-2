@@ -5,7 +5,7 @@ const T = window.THREE, G = window.G, { Rig } = G.models.parts, D = window.ACTS,
 const C = {}; for (const k in D) if (k !== 'parts') { const b = Uint8Array.from(atob(D[k].d), c => c.charCodeAt(0)); C[k] = { n: D[k].n, a: new Int16Array(b.buffer) }; } X.C = C;
 const Q = {}; for (const p of N) Q[p] = new T.Quaternion(); const hip = V(), q1 = new T.Quaternion(), q2 = new T.Quaternion(), I = new T.Quaternion(), v = V(), w = V(), pos = {}; for (const p of N) pos[p] = V();
 /* more clips: for everybody, or for one machine alone, which then uses its own instead of the common one */
-X.more = (D, id) => { for (const k in D) { const b = Uint8Array.from(atob(D[k].d), c => c.charCodeAt(0)), n = id ? `@${id}.${k}` : k; C[n] = { n: D[k].n, a: new Int16Array(b.buffer) }; TIME[n] = D[k].t; HITS[n] = HITS[k]; } };
+X.more = (D, id) => { for (const k in D) { const b = Uint8Array.from(atob(D[k].d), c => c.charCodeAt(0)), n = id ? `@${id}.${k}` : k; C[n] = { n: D[k].n, a: new Int16Array(b.buffer) }; TIME[n] = D[k].t; HITS[n] = D[k].h || HITS[k]; } };
 const MIR = { L: 'R', R: 'L' };
 /* one moment of a clip. m: seen in a mirror */
 const read = (k, u, m) => { const c = C[k], x = cl(u, 0, 1) * (c.n - 1), i = Math.min(c.n - 2, x | 0), f = x - i, a = c.a, o = i * W, e = o + W, h = j => (a[o + j] * (1 - f) + a[e + j] * f) / 4000; hip.set(m ? -h(0) : h(0), h(1), h(2));

@@ -66,8 +66,13 @@ def chest():
   # seat, consoles, sticks
   solid(n,'D',[(x,y,z) for x in(-.13,.13) for y,z in((2.74,-.42),(2.79,-.42),(2.72,-.10),(2.78,-.10))],.02);solid(n,'H',[(x,y,z) for x in(-.13,.13) for y,z in((2.78,-.12),(3.22,.03),(3.22,-.03),(2.78,-.18))],.02);solid(n,'H',[(x,y,z) for x in(-.07,.07) for y,z in((3.24,-.02),(3.36,.01),(3.36,-.05),(3.24,-.07))],.015)
   solid(n,'I',[(x,y,z) for x in(-.06,.06) for y,z in((2.72,-.16),(2.72,.02),(2.52,.14),(2.60,.20),(3.0,.06),(3.0,.20))],.015)
+  # the bucket round the cushions: a pale shell, so that it is seen from outside through the port; belts across it
   for s in(1,-1):
-    solid(n,'D',[(s*x,y,z) for x in(.16,.25) for y,z in((2.88,-.44),(2.94,-.44),(2.84,-.06),(2.92,-.06))],.012);solid(n,'I',[(s*x,y,z) for x in(.13,.20) for y,z in((2.74,-.20),(2.88,-.20),(2.74,-.10),(2.88,-.10))],.01);tube(n,'H',[(s*.205,2.93,-.40),(s*.205,3.0,-.42)],.014,6,2);solid(n,'L',[(s*x,2.935+e,z) for x in(.175,.235) for e in(0,.006) for z in(-.34,-.24)],0)
+    solid(n,'T',[(s*x,y,z) for x in(.128,.158) for y,z in((2.74,-.40),(2.82,-.40),(2.76,-.14),(2.90,-.20))],.010);solid(n,'T',[(s*x,y,z) for x in(.128,.155) for y,z in((2.80,-.05),(2.86,-.24),(3.20,-.05),(3.20,.05))],.010);solid(n,'T',[(s*x,y,z) for x in(.068,.090) for y,z in((3.25,-.01),(3.25,-.10),(3.36,-.08),(3.36,.01))],.008)
+    solid(n,'B',[(s*x+e*s,y,z) for x,y,z in((.050,3.20,-.036),(.030,2.83,-.166)) for e in(0,.028) for z in(z,z-.010)],0)
+  solid(n,'T',[(x,y,z) for x in(-.045,.045) for y,z in((2.84,-.170),(2.90,-.150),(2.84,-.185),(2.90,-.165))],.006);solid(n,'T',[(x,y,z) for x in(-.13,.13) for y,z in((3.19,-.045),(3.23,-.03),(3.19,.03),(3.23,.03))],.008)
+  for s in(1,-1):
+    solid(n,'D',[(s*x,y,z) for x in(.16,.25) for y,z in((2.88,-.44),(2.94,-.44),(2.84,-.06),(2.92,-.06))],.012);solid(n,'I',[(s*x,y,z) for x in(.13,.20) for y,z in((2.74,-.20),(2.88,-.20),(2.74,-.10),(2.88,-.10))],.01);tube(n,'T',[(s*.205,2.93,-.40),(s*.205,3.0,-.42)],.016,8,2);solid(n,'T',[(s*x,2.945+e,z) for x in(.165,.245) for e in(-.004,.006) for z in(-.43,-.36)],0);solid(n,'L',[(s*x,2.935+e,z) for x in(.175,.235) for e in(0,.006) for z in(-.34,-.24)],0)
   # it hangs on two trunnions between the reactors and on four dampers from the spine
   for s in(1,-1):
     turn(n,'DIITTID',[(.05,.56),(.16,.57),(.16,.62),(.12,.63),(.12,.66),(.17,.67),(.17,.72),(.05,.73)],tuple(C0),(s,0,0),22)

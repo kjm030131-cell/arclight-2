@@ -1,3 +1,4 @@
+import zlib
 # livery.py : one painted sheet for all the armour of a machine. Every plate is unfolded, and what a builder would put on it is drawn in the plate's own space:
 # an inner line that follows its outline, screws along that line, access hatches where there is room, split lines, stencils, and the dirt that gathers in all of these.
 import mech,bpy,bmesh,math,os,io,base64,json;from mech import *
@@ -87,6 +88,11 @@ def sheet(O,UV,keys,R=2048,mid=(),words=(),calm=False,ao=None):
     def groove(f,ok=1,w=1.,deep=1.):
       nonlocal g_,l_
       w=max(W*w,tx*.95);a=np.abs(f);g_=np.maximum(g_,deep*ss((w*1.75-a)/(w*.95))*ok);l_=np.maximum(l_,min(1,deep*1.15)*np.exp(-((a-w*2.35)/(w*.75))**2)*ok)
+    # two whites and a grey, slate beside the navy: which plate wears which goes by where it sits, the same left and right
+    m0=p.mean(0);ky=f"{name[first[c]]} {abs(m0[0]):.1f} {m0[1]:.1f} {m0[2]:.1f}";hv=zlib.crc32(ky.encode())%1000/1000
+    if not name[first[c]].startswith('gun') and area[c]<7:
+      if ML[first[c]]=='A':col+=-.25 if hv<.13 else -.125 if hv<.40 else 0
+      else:col+=.30 if hv<.22 else .12 if hv<.45 else 0
     if area[c]<.16 or dm<.09:C[q]+=col;continue
     small=name[first[c]].startswith('gun') # a weapon is milled from the solid: finer joints, no screws across it
     ins=min(.10,dm*.42);ctr=p.mean(0);w_,v_=np.linalg.eigh(np.cov((p-ctr).T)+1e-9*np.eye(3));ax=v_[:,2];e=(p-ctr)@ax;ex=np.percentile(e,[1.5,98.5]);span=ex[1]-ex[0];side=np.cross(nn.mean(0)+1e-6,ax)
@@ -101,7 +107,7 @@ def sheet(O,UV,keys,R=2048,mid=(),words=(),calm=False,ao=None):
       for k,u_ in enumerate(spots):
         e0=ex[0]+span*u_;way=rng.random();J=rng.choice([-1,1])*min(.16,max(.05,zr*.26));heavy=k%2==0
         f=tilt-e0 if way<.78 else tilt-e0-J*np.clip((z-zr*rng.uniform(-.5,.5))/abs(J)+.5,0,1)+J*.5
-        groove(f,inner,(.90 if heavy else .55)*(.7 if small else 1),(.80 if heavy else .42));cuts.append(f);col+=(f>0)*rng.choice([-1,1])*rng.uniform(.012,.034);free=np.minimum(free,np.abs(f))
+        groove(f,inner,(.90 if heavy else .55)*(.7 if small else 1),(.80 if heavy else .42));cuts.append(f);col+=(f>0)*rng.choice([-1,1])*rng.uniform(.012,.034)-(f*(1 if hv<.5 else -1)>0)*(.10 if heavy and k==0 and white and m_>1 and hv>.55 else 0);free=np.minimum(free,np.abs(f))
         if heavy and not small and rng.random()<.55: # a strap of the other tone beside it, masked and sprayed
           w_s=rng.uniform(.07,.13);side_=rng.choice([-1,1]);v=f*side_;band=ss((v-.022)/.006)*ss((w_s-v)/.006)*inner;col-=.060*band;groove(v-w_s,inner,.5,.30)
         if heavy and not small: # flush screws beside a joint, in one row
