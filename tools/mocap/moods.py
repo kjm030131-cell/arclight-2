@@ -53,7 +53,7 @@ OWN={
    (.90,K(hip=(0,6.6,4.5),pel=(.02,.05,0),chest=(.04,.04,0),fL=(-1.9,.85,3.5),tL=.25)),(1.16,K(hip=(0,5.3,5.0),pel=(-.22,.18,0),chest=(-.36,.10,0),head=(.16,-.10,0),fL=(-1.95,0,6.2),yL=.3,tL=0,hL=(-1.4,-2.5,-2.3),hR=(1.9,-2.7,-1.0))),(1.62,K(hip=(0,5.6,5.0),chest=(-.30,.10,0),head=(.30,-.12,0))),
    (2.1,K(hip=(0,7.1,5.1),pel=(-.10,.06,0),chest=(-.12,.04,0),head=(.06,0,0),fL=(-1.6,.45,5.6),hL=(-.9,-3.1,-1.2),hR=(.9,-3.1,-1.3))),(2.45,K(hip=(0,7.9,4.9),fL=(-1.5,0,4.7),fR=(1.5,.2,4.9))),(2.75,rest(4.95))]),
   # the eyes go down to the hip first, the hand follows, brings the pack up to the gun, strikes it home; the eyes are back ahead before the hand is
-  'reload':(28,[(0,{}),(.20,K(head=(-.26,.30,0))),(.40,K(chest=(-.04,.08,.03),hL=(-.40,-3.30,.80),head=(-.34,.38,0))),(.58,K(hL=(-.34,-3.48,.72))),(.96,K(chest=(-.06,-.14,0),head=(-.24,-.34,0),hL=(1.8,-2.6,-2.2))),(1.12,K(hL=(2.15,-1.90,-2.45))),(1.26,K(hL=(2.15,-2.12,-2.4))),(1.36,K(hL=(2.15,-1.66,-2.5),chest=(-.05,-.17,0))),(1.52,K(hL=(2.05,-1.85,-2.5),head=(-.02,-.06,0))),(1.78,K(hL=(.9,-2.6,-2.3),head=(0,0,0),chest=(-.03,-.04,0))),(2.1,rest())]),
+  'reload':(28,[(0,{}),(.20,K(head=(-.26,.30,0))),(.40,K(chest=(-.04,.08,.03),hL=(-.40,-3.30,.80),head=(-.34,.38,0))),(.58,K(hL=(-.34,-3.48,.72))),(.96,K(chest=(-.06,-.14,0),head=(-.24,-.34,0),hL=(.95,-2.5,-2.6))),(1.12,K(hL=(1.25,-1.85,-2.95))),(1.26,K(hL=(1.25,-2.08,-2.85))),(1.36,K(hL=(1.25,-1.62,-3.0),chest=(-.05,-.17,0))),(1.52,K(hL=(1.15,-1.85,-2.9),head=(-.02,-.06,0))),(1.78,K(hL=(.35,-2.6,-2.35),head=(0,0,0),chest=(-.03,-.04,0))),(2.1,rest())]),
   # nobody asks anything of it. It lifts the free hand, looks at it, closes it finger by finger and opens it again (js/mech/swift/life.js moves the fingers)
   'idleA':(34,[(0,{}),(.45,K(hip=(.10,8.05,0),pel=(0,.03,.02),chest=(-.03,.05,-.01),head=(-.14,.22,0),hL=(-.45,-2.9,-1.8))),(1.00,K(hip=(.16,8.0,0),chest=(-.06,.10,-.02),head=(-.36,.36,.04),hL=(.05,-1.95,-2.55))),(1.9,K(chest=(-.05,.11,-.02),hL=(.08,-1.88,-2.58),head=(-.37,.34,.05))),(2.9,K(chest=(-.06,.10,-.02),hL=(.04,-1.93,-2.55),head=(-.35,.36,.03))),(3.35,K(head=(.02,.05,0),hL=(-.1,-2.2,-2.3))),(4.0,K(hip=(.06,8.07,0),pel=(0,.01,0),chest=(-.03,.02,0),head=(0,0,0),hL=(-.62,-3.15,-1.1))),(4.6,rest())]),
   # the weight goes from one leg to the other; it searches the sky, then follows something down to the horizon on the other side
@@ -63,10 +63,17 @@ OWN={
  'arclight':{ # squares up: a foot set down ahead, the fist closed before its chest, and the head comes up last
   'clear':(32,[(0,{}),(.45,K(hip=(0,7.75,-.1),pel=(-.03,.08,0),chest=(-.08,.10,0),head=(-.16,0,0),fL=(-1.65,.45,-.8),hL=(-.7,-2.6,-2.0),hR=(.8,-3.5,-.6))),(.80,K(hip=(0,7.6,-.35),fL=(-1.75,0,-1.5),hL=(.35,-1.6,-2.6))),(1.15,K(chest=(.08,.06,0),head=(.10,0,0),hL=(.25,-1.3,-2.5))),(1.9,K(chest=(.10,.05,0),head=(.12,0,0))),(2.5,K(hip=(0,7.9,-.2),pel=(0,.02,0),chest=(.02,0,0),head=(.03,0,0),hL=(-.6,-2.9,-1.4),fL=(-1.6,.3,-.8))),(2.9,K(fL=(-1.5,0,-.3))),(3.2,rest())])},
 }
-def bake(D):
+def wide(c,by):
+    # a machine with plates at its hips: a hand that hangs there hangs further out, a hand that reaches for something does not
+    sm=lambda a,b,x:np.clip((x-a)/(b-a),0,1)**2*(3-2*np.clip((x-a)/(b-a),0,1))
+    for h,s in(('L',-1),('R',1)):
+        O=c['O']['chest'];q=np.einsum('nji,nj->ni',O,c['hands'][h]);x,y,z=q.T.copy();q[:,0]+=s*by*sm(2.3,3.0,-y)*(1-sm(.2,.7,z))*(1-sm(1.5,2.3,-z))*(1-sm(.9,1.6,x*s));c['hands'][h]=np.einsum('nij,nj->ni',O,q)
+    return c
+WIDE={'nightjar':.42}
+def bake(D,by=0):
     C={}
     for k,(n,ks,*hits) in D.items():
-        r=solve(keyed(ks),1);c=warp(r,np.linspace(0,r['n']-1,n));c['t']=ks[-1][0];C[k]=c
+        r=solve(wide(keyed(ks),by),1);c=warp(r,np.linspace(0,r['n']-1,n));c['t']=ks[-1][0];C[k]=c
         if hits:c['h']=hits[0] # when something meets the ground, and how hard
     return C
 def pack(C):
@@ -81,7 +88,7 @@ def pack(C):
     return json.dumps(o,separators=(',',':'))
 A=bake(ALL);open(f'{JS}/mooddata.js','w').write('// mooddata.js : what happens to a machine and how its body answers, for every machine that has no answer of its own. Keyed in Blender by tools/mocap/moods.py\nwindow.G.acts.more('+pack(A)+');\n')
 for id,D in OWN.items():
-    c=bake(D);open(f'{JS}/mech/{id.replace("nightjar","swift")}/acts.js','w').write(f'// {id} : answers that belong to this machine alone. Keyed in Blender by tools/mocap/moods.py\nwindow.G.acts.more('+pack(c)+f",'{id}');\n")
+    c=bake(D,WIDE.get(id,0));open(f'{JS}/mech/{id.replace("nightjar","swift")}/acts.js','w').write(f'// {id} : answers that belong to this machine alone. Keyed in Blender by tools/mocap/moods.py\nwindow.G.acts.more('+pack(c)+f",'{id}');\n")
     A.update({id+'_'+k:v for k,v in c.items()})
 print({k:c['n'] for k,c in A.items()})
 if PRE:acts.preview(A,PRE)
