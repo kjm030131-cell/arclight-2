@@ -154,3 +154,9 @@
   - bb - Toolbox Rummaging (Sept 2021)/Good Thunk.wav
   - bb - Toolbox Rummaging (Sept 2021)/SNAP.wav
   - metal_interactions/metal_button_press2.wav
+
+## 크기 맞추기
+
+- `tests/mix.js`: 모든 소리를 게임의 믹서로 내 보고 귀에 들리는 크기(K 가중, 가장 큰 0.2초)를 잽니다. `fit`을 붙이면 목표 크기에 가까워지도록 `js/mixdata.js`를 고칩니다.
+- `tests/scene.js`: 걷기, 부스트, 헤드 발칸, 총, 검, 폭발이 이어지는 34초 전투를 기록하고(`log`) 같은 기록을 소리로 만들어(`wav`) 고치기 전과 후를 비교합니다.
+- `js/mix.js`: 소리 종류별 동시 재생 수, 총과 폭발이 날 때 엔진과 음악을 물리는 정도를 정합니다.
