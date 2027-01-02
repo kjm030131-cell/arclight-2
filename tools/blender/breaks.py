@@ -125,9 +125,73 @@ def shard2(n,a,y,b,r):
   bm=bmesh.new();s=r.choice((-1,1));P=[(a+s*.07,b-.07),(a+s*.07,b+.06),(a+s*.03,b-.01),(a-s*.03,b-.045),(a-s*.05,b-.07)];A=[bm.verts.new((x,y-.01,z)) for x,z in P];B=[bm.verts.new((x,y+.01,z)) for x,z in P];k=len(P);bm.faces.new(A);bm.faces.new(B)
   for i in range(k):bm.faces.new((A[i],A[(i+1)%k],B[(i+1)%k],B[i]))
   put(n,bm,GD,1,flat=True)
-for n,f in dict(panel=panel,brickface=brickface,unit=unit,mull=mull,curtain=curtain,wallface=wallface).items():f(n)
+# a floor torn through where the side of a building went: it hangs from its own steel. z 0 = the edge that holds, 1 = the torn edge; y 0 = top of the floor, -1 = underside. Made for about 3.2 x .26 x 2.6 m
+def deck(n,sd,fin,tile):
+  import bmesh
+  r=random.Random(sd);X,Y,Z=3.2,.26,2.6;nz=lambda a,b:math.sin(a*5.1+sd)*.5+math.sin(a*13.7+b*3+sd*2)*.3+math.sin(a*29+sd*5)*.2
+  edge=lambda x:.86+.11*nz(x,0)-(.30 if abs(x-(.17 if sd%2 else -.21))<.13 else 0) # a bite out of the lip
+  sag=lambda x,z:-.55*max(0,z-.45)**1.6*(1+.5*math.sin(x*4+sd))-.06*math.sin(z*9+x*5+sd)
+  side=lambda z:.47+.045*math.sin(z*17+sd)+.02*math.sin(z*41+sd)
+  def layer(y0,y1,back,col,m,rough,z0=0.,k=16,l=12):
+    bm=bmesh.new();V=[]
+    for s in(0,1):
+      for i in range(k+1):
+        u=-1+2*i/k
+        for j in range(l+1):
+          t=j/l;zz=z0+(max(z0+.05,edge(u*.5)-back-.05*abs(nz(u*.5+.3,1))*(back>0))-z0)*t;x=u*side(zz)*(1-.05*back)
+          q=rough*(r.random()-.5) if 0<i<k or j==l else 0
+          if j==l and s:zz-=.05+.05*r.random()
+          V.append(bm.verts.new((x+(q*.03 if j==l else 0),(y0 if s==0 else y1)+sag(x,zz)+q*.10,zz+(q*.05 if j==l else 0))))
+    a=lambda s,i,j:V[s*(k+1)*(l+1)+i*(l+1)+j]
+    for i in range(k):
+      for j in range(l):bm.faces.new((a(0,i,j),a(0,i,j+1),a(0,i+1,j+1),a(0,i+1,j)));bm.faces.new((a(1,i,j),a(1,i+1,j),a(1,i+1,j+1),a(1,i,j+1)))
+      bm.faces.new((a(0,i,l),a(1,i,l),a(1,i+1,l),a(0,i+1,l)));bm.faces.new((a(0,i+1,0),a(1,i+1,0),a(1,i,0),a(0,i,0)))
+    for j in range(l):bm.faces.new((a(0,0,j+1),a(0,0,j),a(1,0,j),a(1,0,j+1)));bm.faces.new((a(0,k,j),a(0,k,j+1),a(1,k,j+1),a(1,k,j)))
+    return put(n,bm,col,m,ang=30)
+  layer(-.16,-1.,0,'#8b857b',6,1.) # the concrete
+  layer(-.02,-.17,.10,'#6f6a61',6,.7,.05) # screed
+  layer(.07,-.03,.24+.03*sd,fin,6,.25,.07,k=14,l=8) # what people walked on
+  for i in range(7): # tiles left lying at its lip
+    x=r.uniform(-.38,.38);z=edge(x)-r.uniform(.16,.34);box(n,tile,6,(.14,.07,.17),(x,.10+sag(x,z),z),(r.uniform(-.3,.3)*.1,r.uniform(-.6,.6),0),b=0)
+  def rod(P,t=.026,c='#5a2c18',w=None):strip(n,c,3,[(a*X,b*Y,q*Z) for a,b,q in P],w or t,t,(0,1,0) if abs(P[0][0]-P[-1][0])>.04 and abs(P[0][2]-P[-1][2])<.06 else (1,0,0)).data.transform(Matrix.Diagonal((1/X,1/Y,1/Z,1)))
+  for y in(-.34,-.82): # two nets of steel, bent the way the floor went
+    for i in range(11):
+      x=-.44+.88*i/10+r.uniform(-.012,.012);e=edge(x);L=r.uniform(.07,.30);d=r.uniform(-1.3,.25);w=r.uniform(-.05,.05);z0=e-.10
+      rod([(x,y+sag(x,z0),z0),(x+w*.2,y+sag(x,z0)+d*.10,z0+.10+L*.35),(x+w*.7,y+sag(x,z0)+d*.45,z0+.10+L*.70),(x+w*1.4,y+sag(x,z0)+d,z0+.10+L)])
+      rod([(x,y-.02,.06),(x,y+.05,-.05),(x,y+.30,-.13)]) # the ones that hold it
+  for z in(.16,.34,.52,.70):
+    for s in(-1,1):
+      if r.random()<.75:x=s*(side(z)-.03);rod([(x,-.5+sag(x,z),z),(x+s*.05,-.55+sag(x,z),z+.01),(x+s*r.uniform(.08,.13),-.5-r.uniform(0,.9)+sag(x,z),z+r.uniform(-.02,.05))])
+  # underneath: what is left of the ceiling
+  for x in(-.30,.02,.33):
+    if r.random()<.9:
+      z1=edge(x)-.05;box(n,'#b9bcbd',3,(.014,.10,z1-.15),(x,-1.45+sag(x,.6)*.6,.15+(z1-.15)/2),(r.uniform(-.25,.15),r.uniform(-.06,.06),0),b=0)
+      for z in(.25,z1-.15):cyl(n,ST,3,.002,.5,(x,-1.2,z),'y',4)
+  x=.14 if sd%2 else -.1;P=[(x,-1.35,.05),(x+.01,-1.4,.5),(x+.015,-1.7,edge(x)),(x+.03,-3.2,edge(x)+.16)];rod(P,.06,'#30343a');rod([(a+.03,b+.05,c*.97)for a,b,c in P],.022,'#8d2f22')
+# the end of a column that was pulled apart: the corners spalled off, a cage of steel splayed out. y up; 0 = where it still is whole, 1 = the tips. About 1.1 x 1.6 x 1.1 m
+def stump(n):
+  import bmesh
+  r=random.Random(9);bm=bmesh.new();K=16;R=[]
+  for j,(y,s) in enumerate([(-.02,.43),(.10,.42),(.20,.38),(.30,.30),(.40,.20),(.47,.09)]):
+    L=[]
+    for i in range(K):
+      a=i/K*2*PI+.2;q=1/max(abs(math.cos(a)),abs(math.sin(a)));w=s*min(q,1.28)*(1+(r.random()-.5)*.28*min(1,j));L.append(bm.verts.new((math.cos(a)*w,y+(r.random()-.5)*.08*min(1,j),math.sin(a)*w)))
+    R.append(L)
+  for A,B in zip(R,R[1:]):
+    for i in range(K):bm.faces.new((A[i],B[i],B[(i+1)%K],A[(i+1)%K]))
+  bm.faces.new(R[-1]);put(n,bm,'#8b857b',6,ang=24)
+  P=[(a,b) for a in(-.34,-.12,.12,.34) for b in(-.34,.34)]+[(a,b) for a in(-.34,.34) for b in(-.12,.12)]
+  for x,z in P:
+    o=r.uniform(.05,.30);h=r.uniform(.66,1.);u=r.uniform(-.16,.16);l=math.hypot(x,z);strip(n,'#5a2c18',3,[(x,.0,z),(x*1.05,.34,z*1.05),(x*(1+o)+u*.3,.34+(h-.34)*.55,z*(1+o)-u*.3),(x*(1+o*2.6)+u,h,z*(1+o*2.6)-u)],.030,.030,(x/l,0,z/l))
+  for y in(.16,.33,.47): # the hoops, sprung open
+    q=.37+y*.05;strip(n,'#5a2c18',3,[(-q,y,-q),(q,y+.02,-q),(q,y,q),(-q,y-.03,q),(-q-.05,y+.05,-q+.28)],.018,.018)
+for n,f in dict(panel=panel,brickface=brickface,unit=unit,mull=mull,curtain=curtain,wallface=wallface,deck1=lambda n:deck(n,1,'#57606b','#4b545f'),deck2=lambda n:deck(n,2,'#8a6a48','#7d5f40'),stump=stump).items():f(n)
 vk.WALL=0
 A=sys.argv[1:]
 if 'p' in A:preview(['panel','brickface','unit','mull'],'/tmp/b1.jpg',step=1.5,cam=(1.5,2.6,-3.2),look=(0,0,0),lens=32,paint=((.6,.58,.52),(.42,.36,.27),(.1,.1,.1),(.1,.1,.1)))
 if 'q' in A:preview(['curtain','wallface'],'/tmp/b2.jpg',step=11,cam=(9,9,-22),look=(0,5.4,0),lens=34,stand=(8.5,2.1,10),paint=((.6,.58,.52),(.6,.58,.52)))
+if 'd' in A:
+  for k,q in(('deck1',(3.2,.26,2.6)),('deck2',(3.2,.26,2.6)),('stump',(1.1,1.6,1.1))):
+    for o in OBJ[k]:o.data.transform((Matrix.Translation((0,2.9,0))@Matrix.Rotation(.95,4,'X') if k!='stump' else Matrix())@Matrix.Diagonal((*q,1)))
+  preview(['deck1','deck2','stump'],'/tmp/b3.jpg',step=4,cam=(3.5,3.2,9.5),look=(0,1.5,0),lens=34,paint=((.6,.58,.52),)*3)
 if 'w' in A:save(list(OBJ),os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../js/breakpack.js'),'BREAKPACK')
