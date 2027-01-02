@@ -468,6 +468,8 @@ def loose(gap=.03):
     G={}
     for i in range(len(L)):G.setdefault(g(i),[]).append(i)
     R=sorted(G.values(),key=lambda a:-sum(len(L[i]) for i in a))
+    for a in R[1:]: # how far off the nearest neighbour is, and where
+      q=min(((h[3],tuple(round(c,2) for c in v),tuple(round(c,2) for c in h[0])) for i in a for t in L[i] for v in V3[3*t:3*t+3] for j in range(len(L)) if j not in a for h in [tr[j].find_nearest(V(v),.6)] if h[0] is not None),default=None);print('  NEAR',q)
     for a in R[1:]:lo=np.min([bb[i][0] for i in a],0);hi=np.max([bb[i][1] for i in a],0);t0=T[L[a[0]][0]];print('LOOSE',part,t0[0],t0[1],'tris',sum(len(L[i]) for i in a),'at',((lo+hi)/2).round(2),'size',(hi-lo).round(2))
 if __name__=='__main__':
   A=sys.argv[1:];want=os.environ['ONLY'].split(',') if 'ONLY' in os.environ else A[2].split(',') if len(A)>2 and A[1]!='human' and A[2]!='all' else None

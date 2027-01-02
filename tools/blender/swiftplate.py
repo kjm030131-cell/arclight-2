@@ -247,7 +247,7 @@ def intake(n):
   c=V((sum(x for x,_ in INT)/4,sum(y for _,y in INT)/4));R=lambda k:[tuple(c+(V(p)-c)*k) for p in INT];In,Out=R(.98),R(1.20)
   for i in range(4): # the rim, a little proud of the plate, its inner side falls away into the duct
     a,b_=In[i],In[(i+1)%4];d,e=Out[i],Out[(i+1)%4];P=[(x,y,Z(x,y)-.035) for x,y in(a,b_)]+[(x,y,Z(x,y)-.012) for x,y in(d,e)]+[(x,y,Z(x,y)+.05) for x,y in(a,b_,d,e)]+[(c.x+(x-c.x)*.96,c.y+(y-c.y)*.96,Z(x,y)+.20) for x,y in(a,b_)];block(n,'D',P,.010,mir=True)
-  block(n,'K',[(x,y,Z(x,y)+z) for x,y in R(1.06) for z in(.235,.30)],0,mir=True)
+  block(n,'K',[(x,y,Z(x,y)+z) for x,y in R(1.16) for z in(.17,.36)],0,mir=True)
   L=lambda t:(V(INT[0]).lerp(V(INT[3]),t),V(INT[1]).lerp(V(INT[2]),t))
   for t in(.24,.50,.76):
     a,b_=L(t);u=.030;P=[]
@@ -278,7 +278,7 @@ def chest():
   f='chest.hatch'
   plate(f,'A',[(-.30,3.86,.0),(.30,3.86,.0),(.60,3.40,-.06),(.46,2.66,-.02),(.0,1.42,.06),(-.46,2.66,-.02),(-.60,3.40,-.06)],twin([(0,3.70,.26),(0,3.16,.48),(0,2.35,.33)],[.16,.23,.13],1),.12,(0,0,-1.16),cuts=[((0,2.62),(0,-1))],mats='AA')
   plate(f,'C',[(-.13,3.74,.26),(.13,3.74,.26),(.17,3.36,.40),(.0,2.92,.54),(-.17,3.36,.40)],[(0,3.60,.36),(0,3.2,.53)],.08,(0,0,-1.185),b=.012)
-  block(f,'D',[(s*x,y,z) for s in(1,-1) for x in(.22,) for y,z in((3.40,-.98),(2.7,-1.06),(3.40,-.86),(2.7,-.86))],.02)
+  block(f,'D',[(s*x,y,z) for s in(1,-1) for x in(.22,) for y,z in((3.38,-1.46),(2.72,-1.47),(3.40,-.86),(2.7,-.86))],.02)
   bell(n,(1.18,1.96,1.14),(1.06,0,0),.34,.72,True)
 def head():
   n='head'
