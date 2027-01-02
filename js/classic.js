@@ -1,7 +1,7 @@
 // classic.js : the first set of effects, the one the pilot asked to have back. Music, sword, shield and catapult sounds stay as they are in sfx.js.
-// The newer effects can still be chosen in the settings (G.audio.set = 'new')
+// The newer effects can still be chosen in the settings (G.audio.set = 'new'). 'real' is this set with the chosen recordings laid over it, see recorded.js
 (() => {
-const G = window.G, A = G.audio; A.set = 'classic'; try { A.set = localStorage.getItem('al-sfx') || 'classic'; } catch (e) {} A.classic = A.set !== 'new'; if (!A.classic) return;
+const G = window.G, A = G.audio; A.set = 'real'; try { A.set = localStorage.getItem('al-snd') || 'real'; } catch (e) {} A.classic = A.set !== 'new'; if (!A.classic) return;
 const TAU = Math.PI * 2, rnd = () => Math.random() * 2 - 1, SR0 = 44100;
 /* ---------- sample builders: (sr) => Float32Array ---------- */
 const make = (sr, sec, f) => { const n = sr * sec | 0, a = new Float32Array(n); for (let i = 0; i < n; i++) a[i] = f(i / sr, i, n); return a; };
@@ -98,6 +98,6 @@ A.classicLoops = (ctx, bus) => {
   const nb = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate); nb.getChannelData(0).forEach((_, i, a) => a[i] = rnd());
   const ns = (type, f, q, to) => { const s = ctx.createBufferSource(); s.buffer = nb; s.loop = true; const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; const v = ctx.createGain(); v.gain.value = 0; v.connect(to); s.connect(b).connect(v); s.start(0, Math.random() * 2); return { f: b.frequency, g: v.gain }; }, os = (type, f, to) => { const o = ctx.createOscillator(); o.type = type; o.frequency.value = f; const v = ctx.createGain(); v.gain.value = 0; v.connect(to); o.connect(v); o.start(); return { f: o.frequency, g: v.gain }; };
   const th1 = ns('lowpass', 200, .5, bus.int), th2 = ns('bandpass', 900, .7, bus.int), th3 = os('sawtooth', 46, bus.hull), wd = ns('bandpass', 500, .5, bus.int), se = os('triangle', 180, bus.int), se2 = os('sine', 540, bus.int), rain = ns('highpass', 2600, .3, bus.int), hum = os('sine', 50, bus.int), hum2 = os('triangle', 100.6, bus.int), set = (p, v, k = .06) => p.setTargetAtTime(v, ctx.currentTime, k);
-  return { thrust: v => { set(th1.g, v * .95); set(th1.f, 120 + v * 620); set(th2.g, v * v * .32); set(th2.f, 500 + v * 1500); set(th3.g, v * .10); set(th3.f, 34 + v * 38); }, wind: v => { const sp = G.orbit && G.orbit.on; set(wd.g, v * v * .5, .15); set(wd.f, 260 + v * 1700, .15); set(rain.g, sp ? 0 : .006 + v * .06, .2); }, servo: v => { set(se.g, v * .05); set(se.f, 130 + v * 330); set(se2.g, v * .022); set(se2.f, 420 + v * 900); }, hum: v => { set(hum.g, v * .09, .5); set(hum2.g, v * .022, .5); } };
+  return { thrust: v => { set(th1.g, v * .95); set(th1.f, 120 + v * 620); set(th2.g, v * v * .32); set(th2.f, 500 + v * 1500); set(th3.g, v * .10); set(th3.f, 34 + v * 38); }, wind: v => { const sp = G.orbit && G.orbit.on; set(wd.g, v * v * .22, .5); set(wd.f, 220 + v * 560, .5); set(rain.g, sp ? 0 : .003 + v * .010, .5); }, servo: v => { set(se.g, v * .05); set(se.f, 130 + v * 330); set(se2.g, v * .022); set(se2.f, 420 + v * 900); }, hum: v => { set(hum.g, v * .09, .5); set(hum2.g, v * .022, .5); } };
 };
 })();
