@@ -99,7 +99,7 @@ def pack(n,D):
 def save(names,path,var,**k):
   out={n:pack(n,bake(n,**k)) for n in names};s=f'window.{var}='+json.dumps(out,separators=(',',':'))+';';open(path,'w').write(s);print(path,len(s))
 
-def preview(names,out,step=4.2,cam=(9,5,-11),look=(0,1,0),paint=((.5,.03,.02),(.7,.71,.72),(.02,.05,.12),(.6,.6,.58),(.03,.03,.035),(.05,.2,.4)),res=(1600,620),lens=40):
+def preview(names,out,step=4.2,cam=(9,5,-11),look=(0,1,0),paint=((.5,.03,.02),(.7,.71,.72),(.02,.05,.12),(.6,.6,.58),(.03,.03,.035),(.05,.2,.4)),res=(1600,620),lens=40,stand=None):
   """a quick look with real light, to judge the shape before it goes in the game"""
   for o in list(SC.collection.objects):o.hide_render=True
   mats=[]
@@ -112,7 +112,9 @@ def preview(names,out,step=4.2,cam=(9,5,-11),look=(0,1,0),paint=((.5,.03,.02),(.
     D=bake(n);me=bpy.data.meshes.new(n);me.from_pydata([tuple(p) for p in D['P']],[],[tuple(D['I'][i:i+3]) for i in range(0,len(D['I']),3)]);C=D['C'].copy();pc=np.array(paint[k%len(paint)]);C[(D['M']==0)|(D['M']==8)]*=pc;C*=D['A'][:,None];L=me.color_attributes.new('C','FLOAT_COLOR','POINT');L.data.foreach_set('color',np.concatenate([C,np.ones((len(C),1))],1).ravel())
     for m in MT:me.materials.append(m)
     me.polygons.foreach_set('material_index',[int(D['M'][D['I'][i]]) for i in range(0,len(D['I']),3)]);me.polygons.foreach_set('use_smooth',[True]*len(me.polygons));me.normals_split_custom_set_from_vertices([tuple(q) for q in D['N']])
-    o=bpy.data.objects.new(n,me);o.location=((k-(len(names)-1)/2)*step,0,0);SC.collection.objects.link(o)
+    o=bpy.data.objects.new(n,me);o.location=((k-(len(names)-1)/2)*step,0,0)
+    if stand:o.rotation_euler=(-PI/2,0,0);o.scale=(stand[0],stand[1],stand[2]);o.location.y=stand[2]/2+.1
+    SC.collection.objects.link(o)
   bpy.ops.mesh.primitive_plane_add(size=200);p=bpy.context.object;p.rotation_euler=(PI/2,0,0);p.data.materials.append(bpy.data.materials.new('g'))
   w=bpy.data.worlds.new('w');SC.world=w;w.use_nodes=True;b=w.node_tree.nodes['Background'];b.inputs[0].default_value=(.55,.68,.85,1);b.inputs[1].default_value=.7
   l=bpy.data.lights.new('s','SUN');l.energy=3.2;l.angle=.02;lo=bpy.data.objects.new('s',l);lo.rotation_euler=(Vector((-.5,-.9,.55))).to_track_quat('-Z','Y').to_euler();SC.collection.objects.link(lo)
