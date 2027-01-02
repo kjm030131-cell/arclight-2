@@ -6,9 +6,9 @@ def turned(p,a,ax):
   x,y,z=p;c,s=math.cos(a),math.sin(a);return V((x,y*c-z*s,y*s+z*c)) if ax=='x' else V((x*c-y*s,x*s+y*c,z))
 # finished size, right side: letter, part with the barrel, pin, part with the rod, pin, joint seen from the first part, from, to, axis, thickness, which way the lugs reach for the bone
 def table(TH,SN,UA,HIP,SH,HEAD):
-  return [('A','thigh',(.25,-1.72,.46),'shin',(.25,-.92,.60),(0,-TH,0),-1.95,0,'x',1.0),('A','thigh',(-.25,-1.72,.46),'shin',(-.25,-.92,.60),(0,-TH,0),-1.95,0,'x',1.0),
-   ('B','shin',(.22,-3.36,.46),'foot',(.20,-.36,.80),(0,-SN,0),-.9,.8,'x',.85),('B','shin',(-.22,-3.36,.46),'foot',(-.20,-.36,.80),(0,-SN,0),-.9,.8,'x',.85),
-   ('C','uarm',(0,-.98,-.36),'farm',(0,-.72,-.44),(0,-UA,0),0,2.2,'x',.80),('D','pelvis',(.52,.46,-.60),'thigh',(-.18,-1.02,-.54),(HIP,-.3,0),-.9,1.3,'x',.90),
+  return [('A','thigh',(.25,-2.28,.56),'shin',(.25,-.22,.48),(0,-TH,0),-1.95,0,'x',1.0),('A','thigh',(-.25,-2.28,.56),'shin',(-.25,-.22,.48),(0,-TH,0),-1.95,0,'x',1.0),
+   ('B','shin',(.22,-3.45,.48),'foot',(.20,-.05,.52),(0,-SN,0),-.9,.8,'x',.85),('B','shin',(-.22,-3.45,.48),'foot',(-.20,-.05,.52),(0,-SN,0),-.9,.8,'x',.85),
+   ('C','uarm',(0,-1.38,-.42),'farm',(0,-.05,-.46),(0,-UA,0),0,2.2,'x',.80),('D','pelvis',(.45,-.50,-.46),'thigh',(-.18,-.90,-.66),(HIP,-.3,0),-.9,1.3,'x',.90),
    ('E','chest',(1.02,3.62,.66),'pad',(.10,-.30,.52),tuple(SH),-.45,1.1,'z',.62),('F','chest',(.26,3.66,.40),'head',(.16,-.14,.30),tuple(HEAD),-.5,.5,'x',.42)]
 def span(A,B,o,lo,hi,ax):
   L=[(turned(B,lo+(hi-lo)*t/48,ax)+V(o)-V(A)).length for t in range(49)];return min(L),max(L)
@@ -20,13 +20,14 @@ def one(c,lo,hi,k):
   lath(r,'ITTTTI',[(0,-.02),(R*.56,.10*k),(R*.56,.16*k),(R*.56,rl*.5),(R*.56,rl-.03),(R*.5,rl),(0,rl)],ax='z',k=18);lath(r,'IIIII',[(R*.35,-R*.55),(R*.95,-R*.5),(R*1.0,0),(R*.95,R*.5),(R*.35,R*.55)],ax='x',k=18);cyl(r,'T',R*.42,R*2.5,(0,0,0),'x',14,.01)
 def lug(n,p,k):
   """two cheeks from the bone out to the pin"""
-  B=BIG.get(n,(1,1,1));o=V(mech.PIVOT.get(n,(0,0,0)));R=.13*k;p=V(p);c=V((p.x*(.75 if n not in('chest','pelvis') else .9),p.y,p.z*.25))
+  # these are built after the parts got their finished size, so the pin is where the cylinder ends
+  o=V(mech.PIVOT.get(n,(0,0,0)));R=.13*k;p=V(p);c=V((p.x*(.75 if n not in('chest','pelvis') else .9),p.y,p.z*.25))
   for s in(1,-1):
     x=s*.185*k;P=[]
     for i in range(7):a=-PI/2+PI*i/6;d=V((0,0,math.copysign(1,p.z)));u=V((0,1,0));P+=[p+V((x+q,0,0))+d*(math.cos(a)*R)+u*(math.sin(a)*R) for q in(-.03,.03)]
     for e in(1,-1):P+=[c+V((x*.9+q,e*R*1.7,0)) for q in(-.04,.04)]
     bm=hull(P);paint(bm,'D');mill(bm,.012,1)
-    for v in bm.verts:v.co=V((v.co.x/B[0],v.co.y/B[1],v.co.z/B[2]))-o
+    for v in bm.verts:v.co=v.co-o
     bmesh.ops.recalc_face_normals(bm,faces=bm.faces);emit(n,bm,None,1)
   return
 def build(dim,want=None):

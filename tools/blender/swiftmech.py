@@ -1,16 +1,17 @@
 # swiftmech.py : the small machinery inside the SWIFT: bearings with their rollers, gears with teeth, wound motors, sprung dampers, cable looms in clamps, cooling fins, valve blocks.
 # Everything is a body of its own, set on a point and looking along a direction. O is copper and brass, Y the marked cable
+import mech
 from surf import *
 def _q(d,up=None):return V(d).to_track_quat('Z','Y')
 def turn(n,m,P,at,d=(0,1,0),k=16,mir=False,soft=32): # lathe work that looks along d
   for s in((1,-1) if mir else(1,)):w=(d[0]*s,d[1],d[2]);lath(n,m,P,(at[0]*s,at[1],at[2]),k=k,rot=tuple(_q(w).to_euler()),soft=soft)
 def prism(n,m,L,h0,h1,at,d,bevel=0): # an outline in the plane across d, from h0 to h1
   bm=new();R=[[bm.verts.new((x,y,h)) for x,y in L] for h in(h0,h1)];k=len(L);[bm.faces.new((R[0][i],R[0][(i+1)%k],R[1][(i+1)%k],R[1][i])) for i in range(k)];bm.faces.new(R[0]);bm.faces.new(R[1])
-  paint(bm,m);bmesh.ops.transform(bm,matrix=Matrix.Translation(at)@_q(d).to_matrix().to_4x4(),verts=bm.verts);bmesh.ops.recalc_face_normals(bm,faces=bm.faces);emit(n,bm,30)
+  paint(bm,m);R_=_q(d).to_matrix().to_4x4();bmesh.ops.transform(bm,matrix=R_,verts=bm.verts);mech.true(bm,R_,n);bmesh.ops.translate(bm,vec=at,verts=bm.verts);bmesh.ops.recalc_face_normals(bm,faces=bm.faces);emit(n,bm,30)
 def ringprism(n,m,A,B,h0,h1,at,d): # the same with a hole: two outlines of equal count
   bm=new();k=len(A);R=[[bm.verts.new((x,y,h)) for x,y in L] for L,h in((A,h0),(A,h1),(B,h1),(B,h0))]
   for a in range(4):[bm.faces.new((R[a][i],R[a][(i+1)%k],R[(a+1)%4][(i+1)%k],R[(a+1)%4][i])) for i in range(k)]
-  paint(bm,m);bmesh.ops.transform(bm,matrix=Matrix.Translation(at)@_q(d).to_matrix().to_4x4(),verts=bm.verts);bmesh.ops.recalc_face_normals(bm,faces=bm.faces);emit(n,bm,30)
+  paint(bm,m);R_=_q(d).to_matrix().to_4x4();bmesh.ops.transform(bm,matrix=R_,verts=bm.verts);mech.true(bm,R_,n);bmesh.ops.translate(bm,vec=at,verts=bm.verts);bmesh.ops.recalc_face_normals(bm,faces=bm.faces);emit(n,bm,30)
 def pol(r,a):return (math.cos(a)*r,math.sin(a)*r)
 def gear(n,at,d,r,w,z=18,m='T',bore=.6,mir=False):
   """teeth cut for real, a bored hub"""
@@ -25,11 +26,11 @@ def bearing(n,at,d,r,w,k=14,mir=False):
     c=(at[0]*s,at[1],at[2]);e=(d[0]*s,d[1],d[2]);h=w/2
     turn(n,'TIIIT',[(r*.86,h),(r*.98,h),(r,h*.8),(r,-h*.8),(r*.98,-h),(r*.86,-h)],c,e,28);turn(n,'DD',[(r*.88,-h*.5),(r*.50,-h*.5)],c,e,20);turn(n,'DD',[(r*.50,h*.35),(r*.88,h*.35)],c,e,20)
     turn(n,'TTT',[(r*.62,-h),(r*.62,h),(r*.50,h),(r*.50,-h)],c,e,24);M=_q(e).to_matrix()
-    for i in range(k):a=2*PI*i/k;p=V(c)+M@V((*pol(r*.74,a),0));turn(n,'TT',[(0,-h*.8),(r*.095,-h*.8),(r*.095,h*.8),(0,h*.8)][1:],p,e,7)
+    for i in range(k):a=2*PI*i/k;p=V(c)+mech.press(n,e,M@V((*pol(r*.74,a),0)));turn(n,'TT',[(0,-h*.8),(r*.095,-h*.8),(r*.095,h*.8),(0,h*.8)][1:],p,e,7)
 def boltring(n,at,d,r,k,q=.03,off=0,mir=False):
   for s in((1,-1) if mir else(1,)):
     e=(d[0]*s,d[1],d[2]);M=_q(e).to_matrix()
-    for i in range(k):p=V((at[0]*s,at[1],at[2]))+M@V((*pol(r,2*PI*(i+off)/k),0));turn(n,'TT',[(q,-.02),(q,.02),(q*.5,.022)],p,e,6)
+    for i in range(k):p=V((at[0]*s,at[1],at[2]))+mech.press(n,e,M@V((*pol(r,2*PI*(i+off)/k),0)));turn(n,'TT',[(q,-.02),(q,.02),(q*.5,.022)],p,e,6)
 def motor(n,a,b,r,mir=False,plug=True):
   """a wound motor: ribbed can, copper seen in a slot, end bells, terminal box"""
   for s in((1,-1) if mir else(1,)):

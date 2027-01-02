@@ -135,6 +135,17 @@ def box(n,m,s,at,rot=None,b=.03,mir=False,seg=1,ins=()):
   x,y,z=[q/2 for q in s];P=[(i*x,j*y,k*z) for i in(1,-1) for j in(1,-1) for k in(1,-1)]
   for q in((1,-1) if mir else(1,)):solid(n,m,P,min(b,min(s)*.3),seg=seg,at=(at[0]*q,at[1],at[2]),rot=rot and(rot[0],rot[1]*q,rot[2]*q),ins=ins)
 AX={'z':(0,0,0),'x':(0,PI/2,0),'y':(-PI/2,0,0)}
+def press(n,w,p):
+  """the last sizing (BIG in swiftplate) stretches a part unevenly. What is round about the axis w is pressed the other way first, so that it leaves truly round"""
+  from swiftplate import BIG
+  k=BIG.get(n.split('.')[0].rstrip('!?2') if not n.startswith('gun') else n)
+  if not k:return p
+  w=V(w).normalized();i=max(range(3),key=lambda j:abs(w[j]))
+  if abs(w[i])<.94:return p
+  a,b=[j for j in range(3) if j!=i];g=math.sqrt(k[a]*k[b]);q=V(p);q[a]*=g/k[a];q[b]*=g/k[b];return q
+def true(bm,M,n):
+  w=M.to_3x3()@V((0,0,1))
+  for v in bm.verts:v.co=press(n,w,v.co)
 def lath(n,m,P,at=(0,0,0),ax='y',k=28,rot=None,mir=False,soft=32,tone=1):
   """turned on a lathe: (radius, height) along the axis. stuff may change on the way: m is a letter or one letter per step"""
   for s in((1,-1) if mir else(1,)):
@@ -146,7 +157,7 @@ def lath(n,m,P,at=(0,0,0),ax='y',k=28,rot=None,mir=False,soft=32,tone=1):
         if len(q)>2:bm.faces.new(q)[lm]=MAT.index(m[min(i,len(m)-1)])
     for A,i in((R[0],0),(R[-1],-1)):
       if len(A)>2:bm.faces.new(A)[lm]=MAT.index(m[i])
-    M=E3(rot if rot else AX[ax]).to_4x4();bmesh.ops.transform(bm,matrix=M,verts=bm.verts);bmesh.ops.translate(bm,vec=at,verts=bm.verts)
+    M=E3(rot if rot else AX[ax]).to_4x4();bmesh.ops.transform(bm,matrix=M,verts=bm.verts);true(bm,M,n);bmesh.ops.translate(bm,vec=at,verts=bm.verts)
     if s<0:bmesh.ops.transform(bm,matrix=Matrix.Scale(-1,4,(1,0,0)),verts=bm.verts)
     bmesh.ops.recalc_face_normals(bm,faces=bm.faces);emit(n,bm,soft,tone)
 def cyl(n,m,r,h,at,ax='y',k=24,b=.03,rot=None,mir=False,r2=None):
