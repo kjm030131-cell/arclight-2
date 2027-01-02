@@ -333,6 +333,7 @@ def look(mode,out,cam,res=(1100,1000),lens=50,names=None,samples=24,spot=None):
   MX=Matrix.Scale(-1,4,(1,0,0))
   for n in ME:
     key=n;n=n.rstrip('!?');b=n.split('.')[0]
+    if 'ALT' in os.environ and b!='gun2':b=b.rstrip('2')
     if names and b not in names or FRAME and key[-1]=='!' or not FRAME and key[-1]=='?':continue
     if n in('fa','th','fa.tip','th.tip'):
       b0=TR(PK['palm'])
@@ -341,6 +342,9 @@ def look(mode,out,cam,res=(1100,1000),lens=50,names=None,samples=24,spot=None):
         if '.tip' in n:M=M@Matrix.Translation((0,0,-.60 if n[0]=='f' else -.54))@Matrix.Rotation(-1.3,4,'X')
         puto(n,M);puto(n,MX@M)
       continue
+    if 'ALT' in os.environ and n!='gun2': # the owner's other plates, seen in their place
+      if n+'2' in {q.rstrip('!?') for q in ME}:continue
+      n=n.rstrip('2')
     if b not in PK or n[-1]=='2' and n!='gun2':
       if names or spot:puto(n,Matrix.Translation(V((1.7 if b=='gearm' else 0,0,0))+V({'rod':(0,-1.15,0),'wheel':(0,-2.1,0),'la':(0,-1.03,.27),'lb':(0,-1.76,.27),'door':(-.8,-1,0)}.get(n.split('.')[-1],(0,0,0)))) if b[:4]=='gear' else Matrix.Identity(4))
       continue
