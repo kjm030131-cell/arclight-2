@@ -1,0 +1,156 @@
+# 실제 녹음으로 만든 소리
+
+재민님이 샘플을 듣고 고른 44종입니다(2027-01-02). 모두 CC0 녹음을 자르고, 속도를 바꾸고, 겹쳐서 만들었습니다. 기존 작품의 음원은 쓰지 않았습니다.
+
+- `game.py`: 게임에서 쓰는 한 발씩의 소리. 여러 변주를 만들고, 바꾸는 소리의 크기에 맞춥니다.
+- `pack.py <출력 폴더>`: 모두 `snd.bin` 하나로 묶고 음악 네 곡을 mp3로 만듭니다.
+- `lib.py`, `make6.py`, `make7.py`, `make9.py`: 재료를 다루는 함수. `songs.py`, `eng.py`: 음악.
+- 경로는 만든 작업 환경 기준입니다. 원본 녹음은 커서 저장소에 넣지 않았습니다.
+- 검사: `tests/rec.js`, `tests/recplay.js`.
+
+## 게임 안의 이름과 고른 소리
+- step: 걷기 새 3
+- gat: 기관포 실전
+- railG: 레일건 실전
+- chargeUp, lance: 차지샷 중장
+- beamH, bolt: 빔 라이플 새 2
+- bmh: 중빔 새 2
+- gun90: 90mm 포 실전
+- shotg: 산탄포 새 1
+- pd: 근접 방어포 새 11 (60mm)
+- rocketG: 로켓포 실전
+- plasmaG: 플라즈마포 실전
+- raiderShot: 적 사격 새 1
+- utShot: 드론 사격 새 9
+- spinUp: 총열 회전 새 7
+- reload, swap: 재장전과 무기 교체 새 1
+- missile, dartOut: 미사일 새 1
+- flare: 플레어 새 1
+- flyby: 스쳐 지나감 새 6
+- charge, bossBeam: 대형 적의 빔 새 1
+- saberOn: 광선검 켜기 실전
+- saberOff: 광선검 끄기 실전
+- swing, brand, talon: 광선검 휘두르기 첫 실전
+- cut: 광선검 베기 새 1
+- clash: 칼날 부딪힘 새 1
+- hullhit, hit: 피격 중장
+- boom, bigboom: 폭발 새 1
+- collapse: 건물 붕괴 새 2
+- glass: 유리 새 1
+- thunder: 천둥 중장
+- boot1~4: 시동 첫 실전
+- dash, jetOn: 추진기 중장
+- jetOff: 추진기 끄기 새 2
+- servoUp, joint, L_drive: 관절 새 5
+- scan: 탐지 펄스 실전
+- rwr1~4: RWR 새 1
+- acq, fixed, lost, lock, L_tone: 락온 새 1
+- warnTone, overheat: 경고 새 2
+- L_thr, L_whine: 추진기 유지 실전
+- L_air: 바람 실전
+- L_rain: 빗소리 실전
+- L_edge: 광선검 켜기 실전의 이어지는 부분
+- mus-calm, mus-fight, mus-boss, mus-space: 평상시 관현악, 전투 관현악, 강적 강철, 우주 새 4
+
+아직 합성음인 것(후보를 다시 고르는 중): 착지, 조작음, 방패 막기, 변형, 해치, 캐터펄트, 유도 병기 분리, 부양 장치, 콕핏 배경음, 조작판, 조종사 호흡, 기체 삐걱임, 벽 충돌, 음속 돌파, 무전, 알림.
+
+## 출처 (모두 CC0)
+- 음악 악기: VSCO 2 Community Edition, Versilian Studios (github.com/sgossner/VSCO-2-CE). 그 밖의 타악기는 `eng.py`와 `songs.py`에 적힌 경로를 봅니다.
+- The Free Firearm Sound Library (opengameart.org): Model 12/K_22P, Mosin Nagant/M_21P, Savage 10 .300 Blackout/T_27P, Tikka/W_29P
+- USC Optical Sound Effects Library (archive.org, usc-sound-effect-archive):
+  - GOLD_TAPE_08_09_10_11_Aircraft-Jets__G09-17-Jet_Starts_and_Leaves.wav
+  - GOLD_TAPE_08_09_10_11_Aircraft-Jets__G10-06-Constant_Jet_Noise_-_Interior.wav
+  - GOLD_TAPE_08_09_10_11_Aircraft-Jets__G11-22_B-52_Ejection_Seat.wav
+  - GOLD_TAPE_33_Explosions_and_War__G33-02_37mm_Anti-Tank_Gun.wav
+  - GOLD_TAPE_33_Explosions_and_War__G33-10-Missile_Explosion.wav
+  - GOLD_TAPE_33_Explosions_and_War__G33-31-Distorted_Explosion.wav
+  - GOLD_TAPE_43_Seismic_Effects__G43-04-AvalancheRockslide.wav
+  - GOLD_TAPE_43_Seismic_Effects__G43-07-Rocks_Fall_in_Quarry.wav
+  - Red_Air_Industry__R30-15-Gas_Torch_Lights_and_Burns.wav
+  - Red_Aircraft_Misc__R19-38-Rocket_Fly_By.wav
+  - Red_Aircraft_Misc__R19-41-Rocket_Fly_By.wav
+  - Red_Crashes__R01-01-Long_Sustained_Wood_Crash.wav
+  - Red_Crashes__R28-11-Glass_Windows_Break.wav
+  - Red_Doors__R09-17-Sliding_Door_Slam.wav
+  - Red_Explosions__R11-54-Thunderous_Blasts.wav
+  - Red_Impacts__R19-29-Banging_Open_and_Close_Large_Metal_Door.wav
+  - Red_Machines_2__R19-49-Old_Tape_Recorder_On_and_Off.wav
+  - Red_Machines_2__R21-36-Vari-Speed_Motor.wav
+  - Red_Metal__R16-34-Banging_Metal_Pipe.wav
+  - Red_Nature_Wind__R21-38-Good_Mechanical_Wind.wav
+  - Red_Nature_Wind__R27-28-Big_Cold_Winter_Wind.wav
+  - Red_Tools__R18-01-Large_Ratchet_Turn_and_Spin.wav
+  - SSE_AIRCRAFT__AERORckt_Atlas_missile_launch_CS_USC.wav
+  - SSE_AIRCRAFT__AERORckt_Titan_missile_launch_long_CS_USC.wav
+  - SSE_AIRCRAFT__AERORckt_V2_rocket_fires_CS_USC.wav
+  - SSE_AIR__AIRBrst_Carbon_dioxide_fire_extinguisher_CS_USC.wav
+  - SSE_AIR__AIRBrst_Steam_or_fire_extinguisher_blasts_CS_USC.wav
+  - SSE_DOORS__DOORElec_Electric_garage_door_motor_open_close_CHS_USC.wav
+  - SSE_DOORS__DOORMetl_Elevator_doors_or_large_metal_cabinet_latches_CS_USC.wav
+  - SSE_DOORS__DOORPrisn_Jail_door_squeak_could_be_other_large_door_CS_USC.wav
+  - SSE_ELECTRICITY__ELECArc_Electrical_arcing_and_sparking_CS_USC.wav
+  - SSE_ELECTRICITY__ELECArc_Electrical_arcs_arcing_metal_vibration_squeals_CS_USC.wav
+  - SSE_ELECTRICITY__ELECBuzz_Tesla_coil_hum_CHS_USC.wav
+  - SSE_ELECTRICITY__ELECSprk_Huge_hissing_electric_sparks_nearby_CS_USC.wav
+  - SSE_ELECTRICITY__ELECSprk_Loud_electrical_effect_sparks_and_hum_CS_USC.wav
+  - SSE_ELECTRICITY__ELECZap_Machine_made_electrical_lightning_explosions_CS_USC.wav
+  - SSE_EXPLOSIONS__EXPLReal_Heavy_sharp_explosion_with_reverb_CS_USC.wav
+  - SSE_EXPLOSIONS__EXPLReal_Napalm_bomb_explosion_CS_USC.wav
+  - SSE_EXPLOSIONS__EXPLReal_Violent_explosion_and_debris_2_takes_CHS_USC.wav
+  - SSE_FIRE__FIRESizz_Fire_bomb_lights_and_hisses_fuse_CS_USC.wav
+  - SSE_FIRE__FIREWhsh_Flare_whoosh_CS_USC.wav
+  - SSE_GUNS__GUNArtl_Bazooka_shooting_CS_USC.wav
+  - SSE_GUNS__GUNArtl_squad_firing_37mm_anti_tank_guns_CS_USC.wav
+  - SSE_GUNS__GUNCano_6_inch_navel_cannon_fired_up_close_CS_USC.wav
+  - SSE_GUNS__GUNMech_Loading_a_clip_into_a_rifle_CS_USC.wav
+  - SSE_GUNS__GUNMech_Loading_shotgun_indoors_CS_USC.wav
+  - SSE_GUNS__GUNMech_Slide_breech_pistol_indoors_CS_USC.wav
+  - SSE_GUNS__GUNMech_Spinning_the_cylinder_for_Russian_Roulette_CS_USC.wav
+  - SSE_GUNS__GUNMisc-FLARE_Flare_gun_fires_CS_USC.wav
+  - SSE_GUNS__GUNMisc-TEAR_GAS_Tear_gas_gun_CS_USC.wav
+  - SSE_MACHINES__MACHMed_EKG_monitor_speeds_up_then_steady_tone_CS_USC.wav
+  - SSE_MACHINES__MACHMed_Iron_lung_start_stop_CS_USC.wav
+  - SSE_MECHANICAL__MECHLock_Lock_opens_could_be_door_gun_or_other_small_CS_USC.wav
+  - SSE_METAL__METLImpt_Blacksmith_hitting_anvil_with_hammer_two_CS_USC.wav
+  - SSE_METAL__METLImpt_Metal_foley_for_car_crash_much_crunching_CS_USC.wav
+  - SSE_METAL__METLMisc-CAR_CRUSHER_Car_body_crushed_by_machine_leaks_and_moans_CS_USC.wav
+  - SSE_METAL__METLMvmt-GIRDERS_Steel_girders_wrench_and_tear_creaking_metal_CS_USC.wav
+  - SSE_METAL__METLMvmt_Moving_large_metal_objects_around_in_building_CS_USC.wav
+  - SSE_METAL__METLMvmt_Mtetal_objects_spilling_out_of_car_beer_CS_USC.wav
+  - SSE_MOTORS__MOTRTurb_Engine_room_high_whine_from_turbines_CS_USC.wav
+  - SSE_RAIN__RAINInt_Rain_on_a_flat_roof_CS_USC.wav
+  - SSE_VEHICLES__VEHMil_Army_tank_starts_drives_CS_USC.wav
+  - SSE_WEAPONS__WEAPArro_Five_arrows_whoosh_by_CS_USC.wav
+  - SSE_WEAPONS__WEAPWhip_Whip_swishes_several_CS_USC.wav
+- CC0-Public-Domain-Sounds (github.com/lavenderdotpet/CC0-Public-Domain-Sounds):
+  - 100-CC0-SFX/bell_01.ogg
+  - 100-CC0-SFX/spring_06.ogg
+  - 100-CC0-SFX/switch_01.ogg
+  - 100-CC0-SFX/switch_02.ogg
+  - 100-CC0-wood-metal-SFX/hammer_04.ogg
+  - 100-CC0-wood-metal-SFX/metal_close_01.ogg
+  - 100-CC0-wood-metal-SFX/metal_open_01.ogg
+  - 100-CC0-wood-metal-SFX/metal_slam_01.ogg
+  - 100-cc0-sfx-2/sfx100v2_air_01.ogg
+  - 100-cc0-sfx-2/sfx100v2_thunder_01.ogg
+  - 25-CC0-bang-sfx/bang_03.ogg
+  - 25-CC0-bang-sfx/bang_08.ogg
+  - 25-CC0-bang-sfx/cannon_02.ogg
+  - 25-CC0-bang-sfx/cannon_03.ogg
+  - 25-CC0-bang-sfx/shot_01.ogg
+  - 25-CC0-bang-sfx/shot_02.ogg
+  - 25-CC0-bang-sfx/shot_03.ogg
+  - 30-cc0-sfx-loops/alarm_02.ogg
+  - 30-cc0-sfx-loops/machine_05.ogg
+  - 30-cc0-sfx-loops/pump_01.ogg
+  - 30-cc0-sfx-loops/rain.ogg
+  - Micro Pack - NazdyNate - Electromagnetic Sounds/NazdyNate - Cell Phone 3.wav
+  - Micro Pack - Organic Wooshes/Swish 2.wav
+  - Micro Pack - Organic Wooshes/Swish 3.wav
+  - Micro Pack - Organic Wooshes/Twirl 1.wav
+  - bb - Fans and Drones (Jul 2021)/Microwave.wav
+  - bb - Fans and Drones (Jul 2021)/Small Fan.wav
+  - bb - Toolbox Rummaging (Sept 2021)/Flashlight Clicky 1.wav
+  - bb - Toolbox Rummaging (Sept 2021)/Good Thunk.wav
+  - bb - Toolbox Rummaging (Sept 2021)/SNAP.wav
+  - metal_interactions/metal_button_press2.wav
