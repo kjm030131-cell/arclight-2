@@ -17,11 +17,15 @@ W.at = (x, z, pad = 0) => { const l = W.blockList(x, z); if (l) for (const b of 
 // surface height below a body whose feet are at y. A small pad lets a foot hang over the parapet
 W.floor = (x, z, y) => { let f = W.ground(x, z); const l = W.blockList(x, z); if (l) for (const b of l) if (b.alive && b.top <= y + 2.6 && b.top > f && Math.abs(x - b.x) < b.w / 2 + 1.4 && Math.abs(z - b.z) < b.d / 2 + 1.4) f = b.top; return f; };
 // keep a body of radius r outside every wall it is not standing on. Returns the hardest contact
+const shut = (p, x, z, feet) => { const b = W.at(p.x + x, p.z + z); return !!b && p.y - feet <= b.top - 2.6; };
 W.collide = (p, v, r, feet, dt) => {
   let out = null; const l = W.blockList(p.x, p.z); if (!l) return null;
   for (const b of l) {
     if (!b.alive || p.y - feet > b.top - 2.6) continue; const dx = p.x - b.x, dz = p.z - b.z, px = b.w / 2 + r - Math.abs(dx), pz = b.d / 2 + r - Math.abs(dz); if (px <= 0 || pz <= 0) continue;
-    const x = px < pz, n = new T.Vector3(x ? Math.sign(dx) || 1 : 0, 0, x ? 0 : Math.sign(dz) || 1), pen = Math.min(px, pz), vn = -(v.x * n.x + v.z * n.z); p.addScaledVector(n, pen > 1.6 ? pen - 1.6 + Math.min(1.6, 24 * dt) : Math.min(pen, 24 * dt)); if (vn > 0) v.addScaledVector(n, vn * 1.08); if (!out || vn > out.v) out = { b, n, v: Math.max(0, vn) };
+    let x = px < pz;
+    // deep inside: the near way out may lead straight into the next block, which throws the body back on the next step. Take the other way, or climb out over the top
+    if (Math.min(px, pz) > 1.6) { const sx = (Math.sign(dx) || 1) * px, sz = (Math.sign(dz) || 1) * pz; if (shut(p, x ? sx : 0, x ? 0 : sz, feet)) { if (Math.max(px, pz) > 9 || shut(p, x ? 0 : sx, x ? sz : 0, feet)) { p.y = Math.min(b.top + feet, p.y + 40 * dt); if (v.y < 0) v.y = 0; continue; } x = !x; } }
+    const n = new T.Vector3(x ? Math.sign(dx) || 1 : 0, 0, x ? 0 : Math.sign(dz) || 1), pen = x ? px : pz, vn = -(v.x * n.x + v.z * n.z); p.addScaledVector(n, pen > 1.6 ? pen - 1.6 + Math.min(1.6, 24 * dt) : Math.min(pen, 24 * dt)); if (vn > 0) v.addScaledVector(n, vn * 1.08); if (!out || vn > out.v) out = { b, n, v: Math.max(0, vn) };
   }
   return out;
 };
