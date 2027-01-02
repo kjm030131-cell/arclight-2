@@ -46,6 +46,6 @@ python3 -m http.server 8000
 - 고도: Mapzen Terrain Tiles
 - 위성 사진: Copernicus Sentinel-2
 - 건물, 도로, 물길, 행정구역: Overture Maps Foundation, OpenStreetMap contributors (ODbL)
-- 가게 위치와 업종(geo/shops.bin): Overture Maps places 2026-12-16 (Meta, Microsoft, Foursquare 등, CDLA-Permissive-2.0 / Apache-2.0). 상호는 쓰지 않으며 간판의 이름은 모두 지어낸 것
+- 가게 위치와 업종(geo/shops.bin): Overture Maps places 2026-12-16 (Meta·Microsoft 등 CDLA-Permissive-2.0, Foursquare Apache-2.0: Copyright 2024 Foursquare Labs, Inc. All rights reserved.). 상호는 쓰지 않으며 간판의 이름은 모두 지어낸 것
 - 간판 글꼴: Pretendard, 검은고딕, 도현, 주아, 구기, 나눔고딕, 나눔명조, 함렡, 연성, 송명, 나눔손글씨 펜, 해바라기, 기랑해랑 (모두 SIL OFL 1.1)
 - 지구 사진: NASA Blue Marble, Black Marble (three-globe, MIT)

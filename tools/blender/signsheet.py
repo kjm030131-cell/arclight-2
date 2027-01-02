@@ -97,9 +97,11 @@ def blade(i,t,cs): # 1 by 2.75, a light box on edge; the block at the top is lef
     return
   L=list(t);n=len(L);st=(top-bot-.10)/n;hh=min(.66,st*.86);fk=r.choice(['han','doh','pxb','jua','got'])
   for j,ch in enumerate(L):text(ch,fk,X+.5,top-.05-(j+.5)*st,.74,hh,z,.001,mat(a,'flex'))
-FILM=['#f4f4f0','#f4f4f0','#f2c53a','#d8362c','#f4f4f0','#4f9be0','#f4f4f0','#f2c53a']
-def film(i,t): # letters stuck on a pane, 2 by .5
-  X=(i%16)*2.;Y=-(i//16+1)*.5;text(t,['pxb','doh','got','han'][i%4],X+1,Y+.25,1.9,.40,0,.001,mat(FILM[i*3%8],'lit'))
+PANE='치과 피부과 한의원 안과 정형외과 의원 태권도 음악학원 미술학원 독서실 학원 헬스장 노래연습장 당구장 피시방 마사지 네일 미용실 세무회계 호프 커피'.split()
+FILM=['#f4f4f0','#d8362c','#f4f4f0','#f2c53a','#f4f4f0','#4f9be0','#f4f4f0']
+def film(i,t): # one letter a pane: 9 trades of 5 letters a row, 84 dots a letter
+  fk=['pxb','doh','got','han'][i%4]
+  for j,ch in enumerate(t):X=(i%9*5+j)*84/PX;Y=-(i//9+1)*84/PX;text(ch,fk,X+42/PX,Y+42/PX,74/PX,74/PX,0,.001,mat(FILM[i*3%7],'lit'))
 BAN=[('임대 문의','1층 상가 40평 · 권리금 없음','#f3f2ec','#b3201f','#1c1d1f'),('겨울방학 특강 모집','초등 · 중등 · 고등 수학','#12305f','#ffd34d','#ffffff'),('축 개업','오늘 오픈 · 전 메뉴 할인','#b3161c','#ffffff','#ffd34d'),('신규 회원 모집','3개월 등록 시 1개월 더','#1b1c1f','#ffe14d','#ffffff'),('점포 정리','마지막 세일 · 전 품목 50%','#ffdf2e','#b3161c','#1c1d1f'),('주민총회 안내','1월 15일 저녁 7시 주민센터','#f3f2ec','#0d4a92','#1c1d1f'),('재건축 조합 설립','동의서 접수 중','#0e5233','#ffffff','#ffe08a'),('대피소 안내','지하철역 2번 출구 방향','#0f6b57','#ffffff','#ffe08a')]
 def banner(i,a,b,g,c1,c2): # printed cloth, 8 by 1.625
   X=(i%4)*8.;Y=-(i//4+1)*1.625;r=random.Random(i);box(X+.02,Y+.03,X+7.98,Y+1.595,0,.012,mat(g,'flex'),0);text(a,['han','doh','jua','pxb'][i%4],X+4,Y+1.02,7.0,.72,.013,.001,mat(c1,'flex'));text(b,'got',X+4,Y+.33,6.6,.34,.013,.001,mat(c2,'flex'))
@@ -122,7 +124,7 @@ if __name__=='__main__':
     for i in range(64):t,q=T[i%50][0],T[i%50][1];blade(i,t,q[0][3] if i<50 else CS[i*5%len(CS)])
     shoot(32.,5.5,'/tmp/sg/blade.png')
   if p=='film':
-    for i,(t,_) in enumerate(T):film(i,t)
+    for i,t in enumerate(PANE):film(i,t)
     shoot(32.,2.,'/tmp/sg/film.png',8)
   if p=='ban':
     for i,q in enumerate(BAN):banner(i,*q)
