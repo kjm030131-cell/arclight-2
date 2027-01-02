@@ -484,8 +484,8 @@ if __name__=='__main__':
       if not want or f.__name__ in want:f()
   mech.LAYER[0]='!' # from here on it is armour: a layer of its own, that can be taken off
   import swiftplate as SP;s0=swiftskin.skin;swiftskin.skin=lambda n,m,*a,**q:None if m=='B' else s0(n,m,*a,**q) # one colour to a plate: no stripes
-  import swiftpack
-  for f in (SP.pelvis,SP.chest,SP.head,SP.pad,SP.uarm,SP.farm,SP.thigh,SP.shin,SP.foot,swiftpack.wa,swiftpack.wb,swiftskin.nose)+swiftskin.ARMS:
+  import swiftpack,swiftarms
+  for f in (SP.pelvis,SP.chest,SP.head,SP.pad,SP.uarm,SP.farm,SP.thigh,SP.shin,SP.foot,swiftpack.wa,swiftpack.wb,swiftskin.nose)+swiftarms.ARMS:
     if not want or f.__name__ in want:f()
   import swifttrim
   if not want or 'nose' in want:swiftpack.tail()

@@ -5,7 +5,7 @@ import numpy as np;import mech;from mech import *
 import surf;from surf import bell,nozzle
 from mathutils.geometry import delaunay_2d_cdt as cdt
 neg=lambda c:(c[0],tuple(-x for x in c[1]))
-def root(n):return DRAWN[n.split('.')[0].rstrip('2')]
+def root(n):return DRAWN[n if n in DRAWN else n.split('.')[0].rstrip('2')]
 def out(n,bm,tone=1):
   """everything here is drawn at the finished size, measured from the joint of the whole part; swift.py big() stretches what it is given, so it is given back shrunk"""
   k=root(n);o=V(mech.PIVOT.get(n,(0,0,0)));big_=[f for f in bm.faces if len(f.verts)>4]
