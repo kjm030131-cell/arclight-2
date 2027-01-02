@@ -73,9 +73,9 @@ D.end = win => { D.on = false; G.setState('result'); $('rTitle').textContent = w
 /* controls: runs just before the player's own update */
 const up = P.update; let held = false; P.update = dt => {
   const i = P.inp; if (G.op === 'duel' && G.state === 'play' && !D.only()) {
-    if (!D.live) { i.fire = i.heavy = i.paint = i.opt = i.under = i.flare = i.morph = i.melee = i.boost = i.up = i.dash = false; i.mx = i.mz = 0; } const c = D.centre || P.pos, dx = P.pos.x - c.x, dz = P.pos.z - c.z, r = Math.hypot(dx, dz) || 1; D.out = r > D.size - 30; if (r > D.size) { P.vel.x -= dx / r * 170 * dt; P.vel.z -= dz / r * 170 * dt; }
+    if (!D.live) { i.fire = i.heavy = i.paint = i.under = i.flare = i.morph = i.melee = i.boost = i.up = i.dash = false; i.mx = i.mz = 0; } const c = D.centre || P.pos, dx = P.pos.x - c.x, dz = P.pos.z - c.z, r = Math.hypot(dx, dz) || 1; D.out = r > D.size - 30; if (r > D.size) { P.vel.x -= dx / r * 170 * dt; P.vel.z -= dz / r * 170 * dt; }
   } else if (G.op === 'duel' && G.state === 'play') {
-    const f = i.fire || i.melee, g = i.paint || i.heavy || i.guard; i.fire = i.heavy = i.paint = i.opt = i.under = i.flare = i.morph = i.ciws = false; i.melee = false; if (!D.live) { i.mx = i.mz = 0; i.boost = i.up = i.dash = false; }
+    const f = i.fire || i.melee, g = i.paint || i.heavy || i.guard; i.fire = i.heavy = i.paint = i.under = i.flare = i.morph = i.ciws = false; i.melee = false; if (!D.live) { i.mx = i.mz = 0; i.boost = i.up = i.dash = false; }
     const on = D.live && P.stun <= 0; if (on && g && P.mel < 0 && D.pw > 4) { if (!D.gOn) { D.gOn = true; D.gAt = G.time; G.audio.play('talon', { gain: .7, rate: 1.3 }); } } else D.gOn = false;
     if (on && f && !held && !D.gOn && (P.mel < 0 || P.mel > .63)) { if (D.pw < 12) G.hud.alert('출력 부족'); else { D.pw -= 13; { const L = G.sword.book(P.F.id); P.cutDir = i.mz > .4 ? 's' : i.mz < -.4 ? 'v' : i.mx > .3 ? 'r' : i.mx < -.3 ? 'h' : L[P.melN % L.length]; } i.melee = true; G.stats.shots++; } } held = f;
     if (i.dash && P.dashT <= 0) D.pw = Math.max(0, D.pw - 8); D.pw = Math.min(100, D.pw + (D.gOn ? 5 : P.mel >= 0 ? 7 : 24) * dt); P.prop = Math.max(P.prop, 30);

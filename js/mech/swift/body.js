@@ -17,7 +17,7 @@ const join = (L, s) => { const gs = L.map(d => shape(d, s)), N = L.reduce((a, d)
 const ALT = S.ALT = { 'head.fin': 'ear', pad: 'cowl', 'farm.fin': 'brace', 'shin.flap': 'jet' };
 const bank = {}, piece = (n, s = 1) => { open(); const g = new T.Group(), put = (id, L, hull, u) => { if (!L) return; const m = new T.Mesh(bank[id + s] ||= join(L, s), G.coat.base()); m.castShadow = hull || !geo[n + '!']; m.receiveShadow = true; m.userData = { hull, ...u }; if (u?.alt) m.visible = false; g.add(m); }, k = ALT[n], two = k && geo[n + '2']; put(n, geo[n], false, two ? { std: k } : null); put(n + '!', geo[n + '!'], true, k ? { std: k } : null); g.userData.gut = [n, s]; if (k) { put(n + '2', geo[n + '2'], false, { alt: k }); put(n + '2!', geo[n + '2!'], true, { alt: k }); } return g; };
 /* the body alone: what it carries is never undressed */
-const CARRY = ['gun', 'shield', 'store', 'flash'], skin = (o, f) => { if (CARRY.includes(o.name)) return; f(o); for (const c of o.children) skin(c, f); };
+const CARRY = ['gun', 'shield', 'flash'], skin = (o, f) => { if (CARRY.includes(o.name)) return; f(o); for (const c of o.children) skin(c, f); };
 /* what is on show: armour on or off, and which of two plates is fitted */
 S.show = r => { const K = r.kitOn || {}, off = r.bareK > .98; for (const n in r.p) skin(r.p[n], o => { const u = o.userData; if (!o.isMesh || u.hull === undefined) return; o.visible = !(u.hull && off) && !(u.std && K[u.std]) && !(u.alt && !K[u.alt]); o.castShadow = u.hull || off || !o.parent.children.some(q => q !== o && q.userData.hull); if (o.geometry.userData.cast && G.fuse) { o.onBeforeShadow = G.fuse.dim; o.onAfterShadow = G.fuse.lit; } }); for (const f of r.flames) { if (f.std) f.dead = !!K[f.std]; if (f.alt) f.dead = !K[f.alt]; } };
 S.fit = (r, on) => { r.kitOn = {}; for (const k in on) if (on[k]) r.kitOn[on[k]] = 1; S.show(r); };
@@ -89,8 +89,8 @@ const SRC = { lance9: 'gun', twin9: 'gun2' }, pc = X.skin.piece; X.skin.piece = 
 open(); const M = window.SKINS.arms; for (const k in SRC) { const q = muz(SRC[k]); M.muz[k] = [q[0], q[1]]; A[k].muz = q[1] - .1; }
 G.sword.SHIELDS.vane = { name: '칼날 쉴드', only: 'nightjar', price: 0, w: .01, hp: 300, back: 34, text: '스위프트 전용. 팔 바깥에 붙는 화살촉 모양 방패. 가볍고 단단하다.', bars: [6, 7, 9], from: 'nightjar' };
 const us = G.sword.usual; G.sword.usual = id => id === 'nightjar' ? 'vane' : us(id);
-/* what hangs on the hip, and the remote guns: shaped with the machine, and in its colours */
-S.store = id => { const g = new T.Group(); g.add(piece('o_' + id, -1)); return g; }; S.bit = () => { const g = new T.Group(); g.inner = new T.Group(); g.inner.add(piece('bit')); g.outer = piece('bit.ring'); const a = PIV['bit.ring']; if (a) g.outer.position.set(...a); g.add(g.inner, g.outer); const m = P.rigs?.nightjar?.coat; if (m) g.traverse(o => { if (o.isMesh) o.material = m; }); return g; };
+/* the remote guns: shaped with the machine, and in its colours */
+S.bit = () => { const g = new T.Group(); g.inner = new T.Group(); g.inner.add(piece('bit')); g.outer = piece('bit.ring'); const a = PIV['bit.ring']; if (a) g.outer.position.set(...a); g.add(g.inner, g.outer); const m = P.rigs?.nightjar?.coat; if (m) g.traverse(o => { if (o.isMesh) o.material = m; }); return g; };
 S.piece = piece; S.shape = shape; S.coats = mats;
 /* coming home it lies on the air belly first, nose held high, and drops the nose again as the fire dies */
 let tilt = 0; const place0 = G.player.place; G.player.place = () => { place0(); const q = G.saga.seq, w = q && q.k === 'down' && q.sw ? .62 * sm(2, 7, q.t) : 0; tilt += (w - tilt) * .04; if (tilt > .002 && S.me() && G.view !== 'cockpit') G.player.mech.root.rotateX(tilt * G.player.form); };

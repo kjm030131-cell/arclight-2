@@ -479,7 +479,7 @@ def loose(gap=.03):
       q=min(((h[3],tuple(round(c,2) for c in v),tuple(round(c,2) for c in h[0])) for i in a for t in L[i] for v in V3[3*t:3*t+3] for j in range(len(L)) if j not in a for h in [tr[j].find_nearest(V(v),.6)] if h[0] is not None),default=None);print('  NEAR',q)
     for a in R[1:]:lo=np.min([bb[i][0] for i in a],0);hi=np.max([bb[i][1] for i in a],0);t0=T[L[a[0]][0]];print('LOOSE',part,t0[0],t0[1],'tris',sum(len(L[i]) for i in a),'at',((lo+hi)/2).round(2),'size',(hi-lo).round(2))
 if __name__=='__main__':
-  A=sys.argv[1:];want=os.environ['ONLY'].split(',') if 'ONLY' in os.environ else A[2].split(',') if len(A)>2 and A[1]!='human' and A[2]!='all' else None
+  A=sys.argv[1:];want=os.environ['ONLY'].split(',') if 'ONLY' in os.environ else None if A[:1]==['s'] else A[2].split(',') if len(A)>2 and A[1]!='human' and A[2]!='all' else None
   bolts0=mech.bolts;solid0=mech.solid;box0=mech.box;bell0=mech.bell;g=globals();still=lambda f,K=KEEP:(lambda n,*a,**k:f(n,*a,**k) if n in K else None);g.update(rod=strut,bolts=still(bolts0),solid=lambda n,m,*a,**k:solid0(n,m,*a,**k) if n in KEEP or n in('gun','gun2') and m not in 'ABC' else None,box=still(box0),bell=still(bell0),slats=still(mech.slats),lamp=still(mech.lamp)) # of the first drawing only the joints, rams and hoses are used
   for n,f in ALL.items():
     if not want or n in want or n=='hand' and 'palm' in want:f()
@@ -504,6 +504,7 @@ if __name__=='__main__':
   if A[0] in 'wc' or FRAME:prune()
   if A[0]=='t':sys.exit()
   if A[0]=='j':import swiftclash;swiftclash.jets(N,PIV,A[1],swiftskin.BELL,swiftskin.VERN);sys.exit()
+  if A[0]=='s':import swiftclash;swiftclash.place(N,PIV,A[1],A[2+0].split('+'),A[3],[c for c in eval(A[4])],A[5].split(','),int(A[6]));sys.exit()
   if A[0]=='x':import swiftclash;swiftclash.run(N,PIV,A[1],os.environ['PAIR'].split(',') if 'PAIR' in os.environ else None);sys.exit()
   if A[0]=='c':
     if 'SEEK' in os.environ:
@@ -533,7 +534,7 @@ if __name__=='__main__':
       c=eval(A[3]) if len(A)>3 else [((-5,2,-9),(0,0,0))];look('parts','/tmp/w/p',c,(1000,900),50,want,24,True)
   else:
     buried();import livery;O=bake(56 if A[0]=='w' else 4);own=[n for n in O if n[-1]=='!' and O[n]];UV=livery.unfold(O,own)
-    ao=livery.shade(O,UV,own,2048);im=livery.sheet(O,UV,own,int(os.environ.get('SHEET','4096')),('chest!','chest.hatch','chest.step','nose','gun','shield','o_'),(),True,ao);here=os.path.dirname(os.path.abspath(__file__));[i.save(f'/tmp/w/sheet{k}.png') for k,i in enumerate(im) if os.path.isdir('/tmp/w')]
+    ao=livery.shade(O,UV,own,2048);im=livery.sheet(O,UV,own,int(os.environ.get('SHEET','4096')),('chest!','chest.hatch','chest.step','nose','gun','shield'),(),True,ao);here=os.path.dirname(os.path.abspath(__file__));[i.save(f'/tmp/w/sheet{k}.png') for k,i in enumerate(im) if os.path.isdir('/tmp/w')]
     if A[0]=='w':
       livery.write(im,os.path.join(here,'../../js/mech/swift/sheet.js'),'SWIFTSHEET')
       save({n:L for n,L in O.items() if n[-1]=='?'},os.path.join(here,'../../js/mech/swift/gutpack.js'),'SWIFTGUT',{});O={n:L for n,L in O.items() if n[-1]!='?'}

@@ -28,7 +28,6 @@ const DEF = [
     { k: 'key', n: '재장전', st: () => { const g = G.guns.label(G.guns.i); return g.rl ? '장전 중' : `${g.n}/${g.res}`; }, col: AMB, on: () => !!G.guns.label(G.guns.i).rl, go: () => { if (live()) G.guns.reload(); } },
     { k: 'key', n: '자동 요격', st: () => D.pd ? '켜짐' : '꺼짐', on: () => D.pd, go: () => { D.pd = !D.pd; } },
     { k: 'key', n: '교란탄', st: () => `${P.flares}발`, go: () => { if (live()) P.inp.flare = true; } },
-    { k: 'key', n: '보조 무장', st: () => G.arms.OPT[G.arms.id].n ? `${G.arms.n}발` : '없음', go: () => { if (live() && D.safe()) P.inp.opt = true; } },
     { k: 'key', n: '탐색', st: () => G.av.scanC > 0 ? `${Math.ceil(G.av.scanC)}초` : '준비', on: () => G.av.scanT > 0, go: () => G.av.scan() },
     { k: 'key', n: '표적 카메라', st: () => '오른쪽 화면', on: () => G.av.R === 0, go: () => { G.av.R = 0; } }] },
   { s: 1, a: 1.80, n: '항법과 시점', it: [

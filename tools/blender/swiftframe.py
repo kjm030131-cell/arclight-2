@@ -81,7 +81,8 @@ def chest():
   tube(n,'T',[o_(p,3.13,1.02,-.01) for p in pb+pb[:1]],.020,8,1);tube(n,'H',[o_(p,3.13,.955,-.012) for p in pb+pb[:1]],.016,6,1)
   for s in(1,-1):tube(n,'T',[(s*.335,3.34,-.94),(s*.285,3.32,-.95),(s*.285,3.06,-.93),(s*.325,3.04,-.92)],.013,8,2);solid(n,'L',[(s*x,y,z) for x in(.318,.330) for y in(3.44,3.56) for z in(-.97,-.94)],0)
   solid(n,'T',[(s*.30,y,z) for s in(1,-1) for y in(2.625,2.65) for z in(-1.06,-.86)],.006)
-  # the pilot: white suit, dark harness, hands on the sticks
+  # the pilot: white suit, dark harness, hands on the sticks. Drawn a little larger, then brought down so that the helmet shows under the rim of the port
+  was={k:len(v) for k,v in mech.N.items()}
   ball_=lambda m,c,r,k=16:turn(n,m,[(r*math.sin(PI*i/10),-r*math.cos(PI*i/10)) for i in range(1,10)],c,(0,1,0),k)
   ball_('A',(0,3.315,-.135),.078,20);solid(n,'G',[(x*.9,y,z) for x in(-.062,.062) for y,z in((3.345,-.196),(3.290,-.204),(3.345,-.150),(3.285,-.150))]+[(0,3.34,-.222),(0,3.295,-.224)],.006);solid(n,'H',[(s*x,y,z) for s in(1,-1) for x in(.05,) for y,z in((3.235,-.10),(3.262,-.20),(3.25,-.08),(3.235,-.18))],.01)
   solid(n,'A',[(s*x,y,z) for s in(1,-1) for x,y,z in((.085,2.80,-.14),(.085,2.80,-.25),(.135,3.14,-.06),(.120,3.13,-.205),(.06,3.225,-.07),(.06,3.215,-.165))],.022)
@@ -89,6 +90,12 @@ def chest():
   for s in(1,-1):
     tube(n,'A',[(s*.135,3.155,-.125),(s*.190,3.02,-.170),(s*.200,2.985,-.255),(s*.205,3.01,-.395)],.036,10,3);ball_('H',(s*.205,3.012,-.415),.036,10);ball_('C',(s*.140,3.160,-.125),.047,12)
     tube(n,'A',[(s*.060,2.825,-.17),(s*.085,2.865,-.33),(s*.088,2.850,-.43)],.050,10,3);tube(n,'A',[(s*.088,2.850,-.43),(s*.088,2.70,-.455),(s*.088,2.66,-.46)],.038,10,2);ball_('C',(s*.088,2.856,-.435),.049,12);tube(n,'H',[(s*.050,3.205,-.172),(s*.042,3.02,-.236),(s*.030,2.84,-.262)],.011,6,3)
+  done=set()
+  for k_,T_ in mech.N.items():
+    for q_ in T_[was.get(k_,0):]:
+      for p_ in q_[1]:
+        v_=p_[0]
+        if id(v_) not in done:done.add(id(v_));v_.x*=.90;v_.y=2.70+(v_.y-2.70)*.86;v_.z=-.30+(v_.z+.30)*.90
   # two rams that lift the upper leaf: the barrels stand in the sill, the rods hang on the leaf (js/mech/swift/body.js points them at each other)
   for s in(1,-1):
     m_='chest.ram';cyl(m_,'D',.040,.075,(s*.292,0,0),'x',16);cyl(m_,'I',.030,.90,(s*.292,.46,0),'y',16);cyl(m_,'T',.035,.05,(s*.292,.89,0),'y',16)

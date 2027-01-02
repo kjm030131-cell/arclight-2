@@ -105,3 +105,37 @@ def tuck(N,PIV,deep=.075,tell=False):
               if h>.0005 and h>d*.72 and w.x*c.x+w.z*c.z>.15*math.hypot(c.x,c.z):mv[k]=c-w*.03-o
         if mv:N[n]=[(m,[(mv.get(tuple(round(c,4) for c in q[0]),q[0]),*q[1:]) for q in x],g) for m,x,g in T]
         if tell:print('TUCK',n,'pressed in',len(mv),'| through:',{m:(len(l),max(l)) for m,l in far.items()})
+def place(N,PIV,path,ids,host,cands,poses,step=1,top=8):
+  """where can a store hang? Every place in cands [(x,y,z,pitch,yaw)] on the part `host` is tried in every pose: how deep and how often it cuts into the rest of the machine"""
+  from mathutils import Euler
+  d=json.load(open(path));d=json.loads(d) if isinstance(d,str) else d;G={}
+  for n,T in N.items():
+    k=n.rstrip('!?')
+    if n[-1]=='?' or k.endswith('2') or n[:3]=='ram':continue
+    G.setdefault(k,[]).extend(tuple(p[0]) for _,t,_ in T for p in t)
+  G={k:np.array(v) for k,v in G.items()};S={i:(np.concatenate([G[i]]),) for i in ids};L=[(p,q) for p,q in d['poses'].items() if p.startswith(tuple(poses))][::step];W=[]
+  for pose,Q in L:
+    H=None;P=[]
+    for n,s,b,m,vis in Q:
+      if b==host:H=np.array(m).reshape(4,4).T if H is None and n==host.rstrip('LR') or n==host.rstrip('LR') else H
+    if H is None:continue
+    Hi=np.linalg.inv(H)
+    for n,s,b,m,vis in Q:
+      if not vis or n not in G or n[:4]=='gear':continue
+      M=Hi@np.array(m).reshape(4,4).T;p=(G[n]*(s,1,1))@M[:3,:3].T+M[:3,3];P.append((n+'LR'[s>0],p,p.min(0),p.max(0),[None]))
+    W.append((pose,P))
+  for i in ids:
+    R=[]
+    for c in cands:
+      x,y,z,a,w=c;M=np.array(Euler((a,w,0)).to_matrix());s=S[i][0]@M.T+np.array((x,y,z));lo,hi=s.min(0),s.max(0);t=B.FromPolygons(s.tolist(),[(3*j,3*j+1,3*j+2) for j in range(len(s)//3)]);tot=0;by={}
+      for pose,P in W:
+        for n,p,a0,a1,tr in P:
+          if (a0>hi).any() or (a1<lo).any():continue
+          if tr[0] is None:tr[0]=B.FromPolygons(p.tolist(),[(3*j,3*j+1,3*j+2) for j in range(len(p)//3)])
+          o=t.overlap(tr[0])
+          if not o:continue
+          A=s.reshape(-1,3,3)[[q for q,_ in o]];C=p.reshape(-1,3,3)[[q for _,q in o]];e=np.minimum(A.max(1),C.max(1)).max(0)-np.maximum(A.min(1),C.min(1)).min(0);l=float(np.linalg.norm(e))
+          if l>.15:tot+=l;b=by.setdefault(n,[0,0,'']);b[0]+=1;b[2]=pose if l>b[1] else b[2];b[1]=max(b[1],round(l,2))
+      R.append((tot,c,by))
+    R.sort(key=lambda q:q[0]);print('PLACE',i,host,'poses',len(W))
+    for tot,c,by in R[:top]:print('  %7.1f'%tot,c,by,flush=True)

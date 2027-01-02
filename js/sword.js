@@ -119,7 +119,7 @@ const TIME = { h: .80, r: .74, v: .98, s: .92, u: .80, w: 1.10, o: 1.12, d: 1.0,
 /* three strokes that follow one another: across, back, and down from overhead. A machine may be given a book of its own here */
 const BOOK = Z.BOOK = {}; Z.book = id => BOOK[id] || ['h', 'r', 'v']; Z.pace = d => .8 / (TIME[d] || .8); const two = Z.two = d => d === 'v' || d === 'o';
 Z.reset = () => { const p = P(); Object.assign(p, { saber: false, sb: 0, gOn: false, gAt: -9, combo: 0, comboT: 9, melQ: 0, melSet: new Set(), flash: 0 }); p.shB = 0; p.shHp = SH[Z.id].hp; p.shT = 9; };
-Z.id = 'none'; Z.fit = id => { Z.id = SH[id] ? id : 'none'; const p = P(); if (p.mech) X.bear(p.mech, Z.id); p.shHp = SH[Z.id].hp; p.shB = 0; if (p.mech) G.arms.fit(G.arms.id); };
+Z.id = 'none'; Z.fit = id => { Z.id = SH[id] ? id : 'none'; const p = P(); if (p.mech) X.bear(p.mech, Z.id); p.shHp = SH[Z.id].hp; p.shB = 0; if (p.mech) G.arms.fit(); };
 Z.draw = v => { const p = P(); if (p.saber === v) return; if (v && !G.wreck.hands()) return G.hud.alert('광선검을 쥘 팔이 없습니다'); p.saber = v; p.charge = 0; G.audio.stop('chargeUp'); G.audio.play('servoUp', { gain: .5, rate: 1.3 }); if (v) p.sbS = false; else G.audio.play('saberOff', { gain: .6 }); };
 /* the right button belongs to whatever can stop a shot: the shield on the arm, with the rifle out as well, or the sword. Without either it marks targets, as the missile key always does */
 Z.rmb = () => { const p = P(); return !p.formOn && (p.saber || Z.id !== 'none' && p.shB < 1e4); };
