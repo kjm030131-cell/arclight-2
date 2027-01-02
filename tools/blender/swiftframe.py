@@ -73,6 +73,26 @@ def chest():
   solid(n,'T',[(x,y,z) for x in(-.045,.045) for y,z in((2.84,-.170),(2.90,-.150),(2.84,-.185),(2.90,-.165))],.006);solid(n,'T',[(x,y,z) for x in(-.13,.13) for y,z in((3.19,-.045),(3.23,-.03),(3.19,.03),(3.23,.03))],.008)
   for s in(1,-1):
     solid(n,'D',[(s*x,y,z) for x in(.16,.25) for y,z in((2.88,-.44),(2.94,-.44),(2.84,-.06),(2.92,-.06))],.012);solid(n,'I',[(s*x,y,z) for x in(.13,.20) for y,z in((2.74,-.20),(2.88,-.20),(2.74,-.10),(2.88,-.10))],.01);tube(n,'T',[(s*.205,2.93,-.40),(s*.205,3.0,-.42)],.016,8,2);solid(n,'T',[(s*x,2.945+e,z) for x in(.165,.245) for e in(-.004,.006) for z in(-.43,-.36)],0);solid(n,'L',[(s*x,2.935+e,z) for x in(.175,.235) for e in(0,.006) for z in(-.34,-.24)],0)
+  # the way in: a throat of pressed plates from the port to the sill between the breasts, a seal and a steel rim round it, a grip on each side
+  K_=20;pa=[(.355*math.sin(2*PI*i/K_),3.02+.355*math.cos(2*PI*i/K_),-.735) for i in range(K_)];sq=lambda c,e:math.copysign(abs(c)**e,c);pb=[(.345*sq(math.sin(2*PI*i/K_),.45),3.13+.50*sq(math.cos(2*PI*i/K_),.45),-1.03) for i in range(K_)]
+  o_=lambda p,c,k,d=0:(p[0]*k,c+(p[1]-c)*k,p[2]+d)
+  for i in range(K_):
+    j=(i+1)%K_;solid(n,'DI'[i%5==0],[pa[i],pa[j],pb[i],pb[j],o_(pa[i],3.02,1.07),o_(pa[j],3.02,1.07),o_(pb[i],3.13,1.07),o_(pb[j],3.13,1.07)],0)
+  tube(n,'T',[o_(p,3.13,1.02,-.01) for p in pb+pb[:1]],.020,8,1);tube(n,'H',[o_(p,3.13,.955,-.012) for p in pb+pb[:1]],.016,6,1)
+  for s in(1,-1):tube(n,'T',[(s*.335,3.34,-.94),(s*.285,3.32,-.95),(s*.285,3.06,-.93),(s*.325,3.04,-.92)],.013,8,2);solid(n,'L',[(s*x,y,z) for x in(.318,.330) for y in(3.44,3.56) for z in(-.97,-.94)],0)
+  solid(n,'T',[(s*.30,y,z) for s in(1,-1) for y in(2.625,2.65) for z in(-1.06,-.86)],.006)
+  # the pilot: white suit, dark harness, hands on the sticks
+  ball_=lambda m,c,r,k=16:turn(n,m,[(r*math.sin(PI*i/10),-r*math.cos(PI*i/10)) for i in range(1,10)],c,(0,1,0),k)
+  ball_('A',(0,3.315,-.135),.078,20);solid(n,'G',[(x*.9,y,z) for x in(-.062,.062) for y,z in((3.345,-.196),(3.290,-.204),(3.345,-.150),(3.285,-.150))]+[(0,3.34,-.222),(0,3.295,-.224)],.006);solid(n,'H',[(s*x,y,z) for s in(1,-1) for x in(.05,) for y,z in((3.235,-.10),(3.262,-.20),(3.25,-.08),(3.235,-.18))],.01)
+  solid(n,'A',[(s*x,y,z) for s in(1,-1) for x,y,z in((.085,2.80,-.14),(.085,2.80,-.25),(.135,3.14,-.06),(.120,3.13,-.205),(.06,3.225,-.07),(.06,3.215,-.165))],.022)
+  solid(n,'C',[(s*x,y,z) for s in(1,-1) for x,y,z in((.055,3.02,-.232),(.060,3.13,-.215),(.055,3.02,-.20),(.060,3.13,-.19))],.008)
+  for s in(1,-1):
+    tube(n,'A',[(s*.135,3.155,-.125),(s*.190,3.02,-.170),(s*.200,2.985,-.255),(s*.205,3.01,-.395)],.036,10,3);ball_('H',(s*.205,3.012,-.415),.036,10);ball_('C',(s*.140,3.160,-.125),.047,12)
+    tube(n,'A',[(s*.060,2.825,-.17),(s*.085,2.865,-.33),(s*.088,2.850,-.43)],.050,10,3);tube(n,'A',[(s*.088,2.850,-.43),(s*.088,2.70,-.455),(s*.088,2.66,-.46)],.038,10,2);ball_('C',(s*.088,2.856,-.435),.049,12);tube(n,'H',[(s*.050,3.205,-.172),(s*.042,3.02,-.236),(s*.030,2.84,-.262)],.011,6,3)
+  # two rams that lift the upper leaf: the barrels stand in the sill, the rods hang on the leaf (js/mech/swift/body.js points them at each other)
+  for s in(1,-1):
+    m_='chest.ram';cyl(m_,'D',.040,.075,(s*.292,0,0),'x',16);cyl(m_,'I',.030,.90,(s*.292,.46,0),'y',16);cyl(m_,'T',.035,.05,(s*.292,.89,0),'y',16)
+    m_='chest.rod';cyl(m_,'D',.034,.070,(s*.292,0,0),'x',16);cyl(m_,'T',.017,.90,(s*.292,-.46,0),'y',12)
   # it hangs on two trunnions between the reactors and on four dampers from the spine
   for s in(1,-1):
     turn(n,'DIITTID',[(.05,.56),(.16,.57),(.16,.62),(.12,.63),(.12,.66),(.17,.67),(.17,.72),(.05,.73)],tuple(C0),(s,0,0),22)

@@ -6,7 +6,7 @@ import mech;from mech import *
 from swiftmech import ball,hub,gear,boltring,boltring_,bearing,motor
 HIP=1.2;TH=3.45;SN=3.65;SH=(2.85,3.95,.1);UA=2.2;FA=2.35;HEAD=(0,5.2,-.15) # as drawn; lean() below draws the whole machine finer and moves these with it
 PIV={'pelvis.skf':(.92,.62,-.82),'pelvis.sks':(1.78,.55,.05),'pelvis.skb':(.80,.55,.78),'pad.top':(.05,1.18,0),'shin.knee':(0,.05,-.25),'shin.flap':(.80,-.85,.35),'shin.back':(0,-.70,1.02),'shin.jet':(0,-2.42,.84),'foot.toe':(0,-.42,-.72),
- 'wa.tip':(3.87,.02,.35),'wa.slat':(.9,0,-1.55),'nose.fore':(0,.05,-1.3),'head.fin':(.40,.36,.18),'chest.hatch':(0,3.72,-1.62),'farm.fin':(.62,-.55,.30),
+ 'wa.tip':(3.87,.02,.35),'wa.slat':(.9,0,-1.55),'nose.fore':(0,.05,-1.3),'head.fin':(.40,.36,.18),'chest.hatch':(0,3.72,-1.62),'chest.step':(0,2.60,-1.13),'chest.ram':(0,2.72,-.98),'chest.rod':(0,3.62,-1.30),'farm.fin':(.62,-.55,.30),
  'pad.duct':(0,1.0,0),'nose.jaw':(0,-.30,0),'nose.spine':(0,.0,1.25)}
 def pelvis():
   n='pelvis'
@@ -354,6 +354,9 @@ def look(mode,out,cam,res=(1100,1000),lens=50,names=None,samples=24,spot=None):
       if n=='wa.tip' and mode!='flight':M=M@Matrix.Rotation(-.10,4,'Z')
       if n=='nose.jaw' and mode!='flight':M=M@Matrix.Diagonal((1,.20,1,1))
       if n=='nose.spine' and mode!='flight':M=M@Matrix.Translation((0,-.77,0))@Matrix.Rotation(PI,4,'Y')@Matrix.Diagonal((1,.7,1,1))
+      if n in('chest.hatch','chest.ram','chest.rod'): # the door as the game moves it (js/mech/swift/body.js gate())
+        o=float(os.environ.get('HATCH','0'));H_=V(PIV['chest.hatch']);R_=Matrix.Rotation(2.0*o,4,'X');U_=V((0,.46*o,-.10*o));B_=H_+U_+R_@(V(PIV['chest.rod'])-H_);A_=V(PIV['chest.ram']);a_=math.atan2(B_.z-A_.z,B_.y-A_.y)
+        M=TR(PK[b])@(Matrix.Translation(H_+U_)@R_ if n=='chest.hatch' else Matrix.Translation(A_ if n=='chest.ram' else B_)@Matrix.Rotation(a_,4,'X'))
       if n=='nose.fore' and mode!='flight':M=M@Matrix.Translation((0,0,1.9))
       if r:M=M@TR((0,0,0,*r))
     puto(n,M)
@@ -530,7 +533,7 @@ if __name__=='__main__':
       c=eval(A[3]) if len(A)>3 else [((-5,2,-9),(0,0,0))];look('parts','/tmp/w/p',c,(1000,900),50,want,24,True)
   else:
     buried();import livery;O=bake(56 if A[0]=='w' else 4);own=[n for n in O if n[-1]=='!' and O[n]];UV=livery.unfold(O,own)
-    ao=livery.shade(O,UV,own,2048);im=livery.sheet(O,UV,own,int(os.environ.get('SHEET','4096')),('chest!','chest.hatch','nose','gun','shield','o_'),(),True,ao);here=os.path.dirname(os.path.abspath(__file__));[i.save(f'/tmp/w/sheet{k}.png') for k,i in enumerate(im) if os.path.isdir('/tmp/w')]
+    ao=livery.shade(O,UV,own,2048);im=livery.sheet(O,UV,own,int(os.environ.get('SHEET','4096')),('chest!','chest.hatch','chest.step','nose','gun','shield','o_'),(),True,ao);here=os.path.dirname(os.path.abspath(__file__));[i.save(f'/tmp/w/sheet{k}.png') for k,i in enumerate(im) if os.path.isdir('/tmp/w')]
     if A[0]=='w':
       livery.write(im,os.path.join(here,'../../js/mech/swift/sheet.js'),'SWIFTSHEET')
       save({n:L for n,L in O.items() if n[-1]=='?'},os.path.join(here,'../../js/mech/swift/gutpack.js'),'SWIFTGUT',{});O={n:L for n,L in O.items() if n[-1]!='?'}

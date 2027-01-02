@@ -68,7 +68,7 @@ def jets(N,PIV,path,BELL,VERN):
     for q,l in h.items():print('JET',k.ljust(24),q.ljust(20),len(l),' '.join(l[:6]))
   print('jets done',len(BELL),'bells',len(VERN),'small')
 
-DEEP={'chest':(.40,lambda p:p.z<-.15 and .1<abs(p.x)<1.75 and 1.9<p.y<(3.95 if abs(p.x)<.9 else 2.95)),'pelvis.sks':(.30,lambda p:True),'chest.hatch':(.35,lambda p:True),'foot':(.25,lambda p:p.z<-.2 and p.y<.1),'foot.toe':(.25,lambda p:True)}
+DEEP={'chest':(.40,lambda p:p.z<-.15 and .1<abs(p.x)<1.75 and 1.9<p.y<(3.95 if abs(p.x)<.9 else 2.95)),'pelvis.sks':(.30,lambda p:True),'chest.hatch':(.35,lambda p:True),'chest.step':(.35,lambda p:True),'foot':(.25,lambda p:p.z<-.2 and p.y<.1),'foot.toe':(.25,lambda p:True)}
 def tuck(N,PIV,deep=.075,tell=False):
   """heads of bolts and corners of ribs that just come through the armour of their own part are pressed back under it. What comes through further is meant to, or is told"""
   base={}
