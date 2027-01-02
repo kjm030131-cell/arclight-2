@@ -8,6 +8,7 @@ X.begin = () => { X.mode = window.__TEST ? 'clear' : (document.querySelector('[n
 let noise = null, gain = null, hiss = null;
 const sound = (v, dt) => {
   const A = G.audio, c = A && A.ctx; if (!c || !A.bus.ext) return;
+  if (!noise && A.rec?.L_rain) { noise = c.createBufferSource(); noise.buffer = A.rec.L_rain[0]; noise.loop = true; hiss = c.createBiquadFilter(); hiss.type = 'lowpass'; gain = c.createGain(); gain.gain.value = 0; noise.connect(hiss).connect(gain).connect(A.bus.ext); noise.start(); }
   if (!noise) { const n = c.sampleRate * 3 | 0, b = c.createBuffer(2, n, c.sampleRate); for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); let y = 0; for (let i = 0; i < n; i++) { const r = Math.random() * 2 - 1; y += (r - y) * .35; d[i] = y * .5 + (Math.random() < .0009 ? r * .9 : 0); } for (let i = 0; i < 2000; i++) { const f = i / 2000; d[i] = d[i] * f + d[n - 2000 + i] * (1 - f); } }
     noise = c.createBufferSource(); noise.buffer = b; noise.loop = true; noise.loopEnd = (n - 2000) / c.sampleRate; hiss = c.createBiquadFilter(); hiss.type = 'lowpass'; hiss.frequency.value = 2600; gain = c.createGain(); gain.gain.value = 0; noise.connect(hiss).connect(gain).connect(A.bus.ext); noise.start(); }
   gain.gain.setTargetAtTime(v, c.currentTime, .4); hiss.frequency.setTargetAtTime(G.view === 'cockpit' ? 1500 : 5200, c.currentTime, .3);

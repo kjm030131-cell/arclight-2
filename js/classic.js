@@ -1,7 +1,7 @@
 // classic.js : the first set of effects, the one the pilot asked to have back. Music, sword, shield and catapult sounds stay as they are in sfx.js.
-// The newer effects can still be chosen in the settings (G.audio.set = 'new')
+// The newer effects can still be chosen in the settings (G.audio.set = 'new'). 'real' is this set with the chosen recordings laid over it, see recorded.js
 (() => {
-const G = window.G, A = G.audio; A.set = 'classic'; try { A.set = localStorage.getItem('al-sfx') || 'classic'; } catch (e) {} A.classic = A.set !== 'new'; if (!A.classic) return;
+const G = window.G, A = G.audio; A.set = 'real'; try { A.set = localStorage.getItem('al-snd') || 'real'; } catch (e) {} A.classic = A.set !== 'new'; if (!A.classic) return;
 const TAU = Math.PI * 2, rnd = () => Math.random() * 2 - 1, SR0 = 44100;
 /* ---------- sample builders: (sr) => Float32Array ---------- */
 const make = (sr, sec, f) => { const n = sr * sec | 0, a = new Float32Array(n); for (let i = 0; i < n; i++) a[i] = f(i / sr, i, n); return a; };
