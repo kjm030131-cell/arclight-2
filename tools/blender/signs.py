@@ -116,7 +116,11 @@ def roofboardfar(n):
   w,h,y0=12.,5.,2.4;box(n,'#e4e3dd',6,(w,h,.10),(0,y0+h/2,-.05),b=0)
   for i in range(4):x=-w/2+.4+i*(w-.8)/3;bar(n,(x,0,.25),(x,y0+h-.2,.25),.13,ST,3);bar(n,(x,0,3.0),(x,y0+h*.72,.30),.11,ST,3)
   box(n,ST,3,(w+.3,.05,.7),(0,y0-.35,-.45),b=0)
-OBJS=dict(entryfar=entryfar,signbarfar=signbarfar,stackfar=stackfar,ledfar=ledfar,roofboardfar=roofboardfar,blade=blade,stack=stack,signbar=signbar,led=led,roofboard=roofboard,entry=entry,awning=awning,rail=rail,fan=fan)
+def flat(n): # the plain folded tray most boards are today, 4.0 by .95: no lamps, a drip edge, a cable and two brackets showing at the ends
+  w,h=4.0,.95;box(n,WH,0,(w,h,.14),(0,h/2,-.137),b=.01);box(n,DA,3,(w+.015,.018,.17),(0,h+.006,-.125),b=0);box(n,DA,3,(w*.97,.05,.07),(0,h*.5,-.035),b=0)
+  for s in(-1,1):box(n,ST,3,(.05,.34,.07),(s*w*.36,h*.5,-.035),b=0);strip(n,DA,2,[(s*w*.47,.06,-.06),(s*w*.48,-.05,-.03),(s*w*.485,-.16,-.01)],.012,.012,(1,0,0))
+def flatfar(n):box(n,WH,0,(4.0,.95,.14),(0,.475,-.137),b=0)
+OBJS=dict(flat=flat,flatfar=flatfar,entryfar=entryfar,signbarfar=signbarfar,stackfar=stackfar,ledfar=ledfar,roofboardfar=roofboardfar,blade=blade,stack=stack,signbar=signbar,led=led,roofboard=roofboard,entry=entry,awning=awning,rail=rail,fan=fan)
 for n,f in OBJS.items():f(n)
 vk.WALL=1
 A=sys.argv[1:]

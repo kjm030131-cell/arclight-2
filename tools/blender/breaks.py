@@ -47,7 +47,7 @@ def brickface(n): # a piece of brickwork, toothed where it tore, mortar and ties
       x=-.5+(i+.5)*w+(w/2 if j%2 else 0)
       e=max(abs(x)/.5,abs(y)/.5)
       if abs(x)>.52 or e>.80 and r.random()<.42 or e>.62 and r.random()<.10:continue
-      k=.78+.4*r.random();box(n,(.33*k,.14*k,.09*k),6,(w*.94,.62,h*.88),(x+r.uniform(-.006,.006),.16+r.uniform(-.06,.06),y),(0,r.uniform(-.02,.02),0),b=0)
+      k=.78+.4*r.random();box(n,(k,k,k),8,(w*.94,.62,h*.88),(x+r.uniform(-.006,.006),.16+r.uniform(-.06,.06),y),(0,r.uniform(-.02,.02),0),b=0)
   sheet(n,lambda x,z:-.08+.10*math.sin(x*23+z*17)*math.cos(z*31),11,6,'#8a8378',.30,-.47,.47,-.47,.47,hole=lambda x,z:max(abs(x),abs(z))>.36+.10*math.sin(x*19+z*13))
   for x,z in((-.2,-.3),(.25,.1),(-.1,.35)):cyl(n,ST,3,.008,.5,(x,-.4,z),'y',5)
 def shard(n,P):
@@ -55,10 +55,23 @@ def shard(n,P):
   bm=bmesh.new();A=[bm.verts.new((x,-.05,z)) for x,z in P];B=[bm.verts.new((x,.05,z)) for x,z in P];k=len(P);bm.faces.new(A);bm.faces.new(B)
   for i in range(k):bm.faces.new((A[i],A[(i+1)%k],B[(i+1)%k],B[i]))
   put(n,bm,GD,1,flat=True)
-def unit(n): # one bay of curtain wall: frame bent out of square, transom, what glass the gasket still holds
-  for s in(-1,1):box(n,DA,3,(.055,1,1.0),(s*.47,0,0),(0,.012*s,0),b=0);box(n,DA,3,(.94,1,.055),(0,0,s*.47),(0,.02*s,0),b=0)
-  box(n,DA,3,(.90,.7,.04),(.0,0,.14),(0,-.03,0),b=0);box(n,ST,3,(.10,.9,.06),(-.3,-.3,-.47),b=0);box(n,ST,3,(.10,.9,.06),(.3,-.3,-.47),b=0)
-  for P in(((-.44,-.44),(-.05,-.44),(-.20,-.25),(-.34,-.20),(-.44,.02)),((.44,.44),(.10,.44),(.22,.30),(.30,.33),(.44,.18)),((.44,-.44),(.25,-.44),(.33,-.30),(.44,-.24)),((-.44,.44),(-.44,.24),(-.33,.30),(-.18,.44))):shard(n,P)
+def unit(n): # one bay of curtain wall as it lies after the blow: thin alloy, two sides buckled, one joint sprung open, slivers in the gasket
+  r=random.Random(3);AL2='#5d646a'
+  def prof(P,w,d): # an alloy tube seen edge on, in short straights
+    for a,e in zip(P,P[1:]):
+      dx,dz=e[0]-a[0],e[2]-a[2];al=abs(dx)>abs(dz);L=math.hypot(dx,dz)*1.03;c=((a[0]+e[0])/2,(a[1]+e[1])/2,(a[2]+e[2])/2)
+      box(n,AL2,3,(L,d,w*.42) if al else (w,d,L),c,(0,-math.atan2(dz,dx),0) if al else (0,math.atan2(dx,dz),0),b=0)
+  prof([(-.48,0,-.5),(-.47,.1,-.2),(-.40,.9,.06),(-.46,.3,.3),(-.49,0,.5)],.030,.80);prof([(.48,0,-.5),(.49,0,0),(.47,-.2,.28),(.37,-1.0,.47)],.030,.80)
+  prof([(-.48,0,-.49),(0,.1,-.485),(.48,0,-.49)],.030,.8);prof([(-.49,0,.49),(-.1,.5,.46),(.20,.1,.50)],.030,.8);prof([(-.44,.5,.12),(.0,.15,.15),(.47,0,.14)],.024,.6)
+  # what the gasket still holds: a few wide, low splinters, no two alike
+  for x,z,sx,sz in((-.465,-.475,1,1),(.465,.12,-1,-1)):
+    shard(n,[(x,z),(x+sx*r.uniform(.16,.26),z),(x+sx*r.uniform(.02,.06),z+sz*r.uniform(.16,.24))]);u=r.uniform(.30,.40);shard(n,[(x+sx*u,z),(x+sx*(u+r.uniform(.08,.14)),z),(x+sx*(u+.02),z+sz*r.uniform(.03,.06))])
+def mull(n): # a length of alloy torn out of a front: bent where the bracket held it, a stub of the crossing bar, strips of gasket; lies along z
+  P=[(0,0,-.5),(.02,.03,-.22),(.16,.10,-.02),(.10,.02,.20),(-.10,-.10,.5)]
+  for a,e in zip(P,P[1:]):
+    dx,dy,dz=(e[i]-a[i] for i in range(3));L=math.hypot(dx,dz)*1.02;c=tuple((a[i]+e[i])/2 for i in range(3));box(n,'#767d82',3,(.34,.62,L),c,(0,math.atan2(dx,dz),0),b=0);box(n,'#26292c',2,(.40,.12,L),(c[0],c[1]+.30,c[2]),(0,math.atan2(dx,dz),0),b=0)
+  box(n,'#767d82',3,(1.1,.5,.03),(.55,.06,-.03),(0,.3,0),b=0);box(n,ST,3,(.5,.9,.05),(.0,-.5,-.24),(.2,0,0),b=0)
+  strip(n,'#1c1e20',2,[(.1,.3,-.4),(.6,.5,-.33),(.5,.2,-.22),(.9,-.2,-.2)],.05,.05,(0,1,0))
 def bar(n,a,b,t,c,m):
   strip(n,c,m,[a,b],t,t,(0,1,0) if abs(a[0]-b[0])+abs(a[2]-b[2])>.01 else (1,0,0))
 # two whole stretches of a front, four bays by three storeys: they come down in one piece, folded where the slabs held them
@@ -112,9 +125,9 @@ def shard2(n,a,y,b,r):
   bm=bmesh.new();s=r.choice((-1,1));P=[(a+s*.07,b-.07),(a+s*.07,b+.06),(a+s*.03,b-.01),(a-s*.03,b-.045),(a-s*.05,b-.07)];A=[bm.verts.new((x,y-.01,z)) for x,z in P];B=[bm.verts.new((x,y+.01,z)) for x,z in P];k=len(P);bm.faces.new(A);bm.faces.new(B)
   for i in range(k):bm.faces.new((A[i],A[(i+1)%k],B[(i+1)%k],B[i]))
   put(n,bm,GD,1,flat=True)
-for n,f in dict(panel=panel,brickface=brickface,unit=unit,curtain=curtain,wallface=wallface).items():f(n)
+for n,f in dict(panel=panel,brickface=brickface,unit=unit,mull=mull,curtain=curtain,wallface=wallface).items():f(n)
 vk.WALL=0
 A=sys.argv[1:]
-if 'p' in A:preview(['panel','brickface','unit'],'/tmp/b1.jpg',step=1.5,cam=(1.5,2.6,-3.2),look=(0,0,0),lens=32,paint=((.6,.58,.52),(.5,.5,.5),(.1,.1,.1)))
+if 'p' in A:preview(['panel','brickface','unit','mull'],'/tmp/b1.jpg',step=1.5,cam=(1.5,2.6,-3.2),look=(0,0,0),lens=32,paint=((.6,.58,.52),(.42,.36,.27),(.1,.1,.1),(.1,.1,.1)))
 if 'q' in A:preview(['curtain','wallface'],'/tmp/b2.jpg',step=11,cam=(9,9,-22),look=(0,5.4,0),lens=34,stand=(8.5,2.1,10),paint=((.6,.58,.52),(.6,.58,.52)))
 if 'w' in A:save(list(OBJ),os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../js/breakpack.js'),'BREAKPACK')
