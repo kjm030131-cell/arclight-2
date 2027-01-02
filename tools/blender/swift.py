@@ -531,3 +531,4 @@ if __name__=='__main__':
       livery.write(im,os.path.join(here,'../../js/mech/swift/sheet.js'),'SWIFTSHEET')
       save({n:L for n,L in O.items() if n[-1]=='?'},os.path.join(here,'../../js/mech/swift/gutpack.js'),'SWIFTGUT',{});O={n:L for n,L in O.items() if n[-1]!='?'}
       save(O,os.path.join(here,'../../js/mech/swift/pack.js'),'SWIFTPACK',dict(piv=PIV,ram=RAMS,fl=FL,sub=SUBF,hu={k:[round(c,4) for c in v] for k,v in HU.items()},bell=swiftskin.BELL,vern=swiftskin.VERN,dim=dict(hip=HIP,th=TH,sn=SN,sh=SH,ua=UA,fa=FA,head=HEAD)),{n:np.where(UV[n]<0,65535,np.round(UV[n]*65000)).astype(int).tolist() for n in own})
+      import shade;shade.main(os.path.join(here,'../../js/mech/swift/pack.js'),'SWIFTPACK',.45)
