@@ -95,7 +95,28 @@ def fan(n): # big roof unit: louvred case, two fans under guards, pipes
     for z in(-1.105,1.105):
       for i in range(7):box(n,'#7e8381',3,(1.8,.05,.03),(s*1.02,.55+.2*i,z),(.5,0,0),b=0)
   for i,y in enumerate((.45,.62)):cyl(n,('#c9cbc8','#a33a2c')[i],3,.07,1.5,(2.6,y,.3+.25*i),'x',8)
-OBJS=dict(blade=blade,stack=stack,signbar=signbar,led=led,roofboard=roofboard,entry=entry,awning=awning,rail=rail,fan=fan)
+# the same pieces as seen from across the street: same outline, a dozen blocks or fewer
+def entryfar(n):
+  w,h=7.2,4.6
+  for s in(-1,1):box(n,'#3a3d40',6,(.55,h,.55),(s*(w/2-.27),h/2,-.27),b=0);box(n,'#4c5a46',6,(1.0,.85,1.0),(s*(w/2+.9),.42,-1.6),b=0)
+  box(n,'#3a3d40',6,(w-1.1,.75,.50),(0,h-.37,-.25),b=0);box(n,GD,1,(w-1.1,h-.75,.03),(0,(h-.75)/2,-.04),b=0)
+  box(n,'#b9bdbf',3,(w-1.1,.10,.14),(0,2.5,-.10),b=0);cyl(n,'#4b5358',2,1.12,2.5,(0,1.25,-.55),'y',8)
+  for x in(-2.2,2.2):box(n,'#b9bdbf',3,(.07,h-.75,.14),(x,(h-.75)/2,-.10),b=0)
+  box(n,'#2a2d30',3,(w+1.4,.16,3.3),(0,3.72,-1.72),b=0);box(n,'#d5d7d6',3,(w+1.5,.10,.05),(0,3.72,-3.38),b=0);box(n,'#9c9a94',6,(w+.4,.14,2.4),(0,.03,-1.2),b=0)
+def signbarfar(n):
+  w,h=4.0,.95;box(n,WH,0,(w,h,.16),(0,h/2,-.12),b=0);box(n,AL,3,(w+.06,.05,.24),(0,h+.02,-.13),b=0)
+def stackfar(n):
+  h=3.2
+  for z in(-.34,-1.50):box(n,ST,3,(.09,h,.09),(0,h/2,z),b=0)
+  box(n,'#e9e9e4',6,(.26,2.70,1.02),(0,1.68,-.92),b=0);box(n,ST,3,(.07,.07,1.4),(0,.04,-.75),b=0)
+def ledfar(n):
+  w,h=12.,7.;box(n,DA,3,(w+.3,h+.3,.24),(0,h/2,-.60),b=0);box(n,ST,3,(w+.6,.05,.85),(0,-.42,-.45),b=0);box(n,ST,3,(w+.5,.04,.04),(0,.52,-.88),b=0)
+  for x in(-5,5):box(n,ST,3,(.14,.14,.5),(x,h*.5,-.25),b=0)
+def roofboardfar(n):
+  w,h,y0=12.,5.,2.4;box(n,'#e4e3dd',6,(w,h,.10),(0,y0+h/2,-.05),b=0)
+  for i in range(4):x=-w/2+.4+i*(w-.8)/3;bar(n,(x,0,.25),(x,y0+h-.2,.25),.13,ST,3);bar(n,(x,0,3.0),(x,y0+h*.72,.30),.11,ST,3)
+  box(n,ST,3,(w+.3,.05,.7),(0,y0-.35,-.45),b=0)
+OBJS=dict(entryfar=entryfar,signbarfar=signbarfar,stackfar=stackfar,ledfar=ledfar,roofboardfar=roofboardfar,blade=blade,stack=stack,signbar=signbar,led=led,roofboard=roofboard,entry=entry,awning=awning,rail=rail,fan=fan)
 for n,f in OBJS.items():f(n)
 vk.WALL=1
 A=sys.argv[1:]
