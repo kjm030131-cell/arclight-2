@@ -1,0 +1,2 @@
+// runs a check written for the page inside the game. node inpage.js units.js ['window.AXI="arclight"']
+(async()=>{const fs=require('fs'),path=require('path'),s=await require('./shot.js')({vp:{width:320,height:180}}),pre=process.argv[3]||'';const r=await s.p.evaluate(([c,pre])=>{(0,eval)(pre);try{return (0,eval)(c)}catch(e){if(!/return/.test(e.message))throw e;return new Function(c)()}},[fs.readFileSync(path.join(__dirname,process.argv[2]),'utf8'),pre]);console.log(typeof r==='string'?r:JSON.stringify(r,null,1));await s.done()})()
