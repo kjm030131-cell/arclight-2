@@ -416,20 +416,25 @@ def prune(most=420,gap=.03):
       else:print('HANGS',part,n,N[n][i][0],'tris',t,'at',((lo[a].min(0)+hi[a].max(0))/2).round(2),'size',(hi[a].max(0)-lo[a].min(0)).round(2))
     if dead:print('pruned',part,{n:len(d) for n,d in dead.items()})
     for n,d in dead.items():N[n]=[t for i,t in enumerate(N[n]) if i not in d]
-def buried(rays=14,dist=.6):
-  """faces of the armour that lie against one another or shut in between two sheets are never seen: they are left out"""
+def buried(rays=18,dist=.5):
+  """faces of the armour that lie against one another or shut in between two sheets are never seen: they are left out. A face goes only if every spot on it, its corners and edges too, is shut in on all sides"""
   from mathutils.bvhtree import BVHTree as B
   g=(1+5**.5)/2;H=[]
-  for i in range(rays):z=math.sqrt((i+.5)/rays);r=math.sqrt(1-z*z);a=2*PI*i/g;H.append(V((r*math.cos(a),r*math.sin(a),z)))
+  for i in range(rays):z=math.sqrt((i+.3)/rays);r=math.sqrt(1-z*z);a=2*PI*i/g;H.append(V((r*math.cos(a),r*math.sin(a),z)))
   a=b=0
   for n in list(N):
     if n[-1]!='!' or n.startswith('gear'):continue
     P=[tuple(q[0]) for k in(n,n[:-1]) for _,t,_ in N.get(k,[]) for q in t];bv=B.FromPolygons(P,[(i,i+1,i+2) for i in range(0,len(P),3)]);K=[]
     for m,t,c in N[n]:
-      u=(t[1][0]-t[0][0]).cross(t[2][0]-t[0][0])
+      A,C,D=[q[0] for q in t];u=(C-A).cross(D-A)
       if u.length<1e-9:continue
-      u.normalize();M=u.to_track_quat('Z','Y').to_matrix();o=(t[0][0]+t[1][0]+t[2][0])/3+u*.006
-      if any(bv.ray_cast(o,M@h,dist)[0] is None for h in H):K.append((m,t,c))
+      u.normalize();M=u.to_track_quat('Z','Y').to_matrix();L=[M@h for h in H];k=min(14,max(2,int(max((C-A).length,(D-A).length,(D-C).length)/.045)+1));see=False
+      for i in range(k+1):
+        for j in range(k+1-i):
+          x,y=(i/k)*.97+.01,(j/k)*.97+.01;o=A+(C-A)*x+(D-A)*y+u*.004
+          if any(bv.ray_cast(o,h,dist)[0] is None for h in L):see=True;break
+        if see:break
+      if see:K.append((m,t,c))
     a+=len(N[n]);b+=len(K);N[n]=K
   print('buried',a-b,'of',a)
 def loose(gap=.03):
